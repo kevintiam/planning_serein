@@ -26,8 +26,9 @@
   --gold-ink: #74561b;
   --focus: #3c7bbf;
   /* Typographie */
-  --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --body: 'Ysabeau', 'Hanken Grotesk', 'Avenir Next', 'Segoe UI', sans-serif;
+  /* --font-display et --font-body : Fraunces et Hanken Grotesk, posées par next/font (layout.jsx). */
+  --display: var(--font-display), 'Iowan Old Style', Georgia, serif;
+  --body: var(--font-body), 'Avenir Next', 'Segoe UI', sans-serif;
   /* Formes */
   --r-sm: 8px;
   --r-md: 12px;

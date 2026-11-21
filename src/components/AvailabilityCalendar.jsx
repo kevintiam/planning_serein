@@ -6,8 +6,11 @@ import Feedback from './Feedback.jsx';
  * @param declaration état et actions renvoyés par useDeclaration
  */
 export default function AvailabilityCalendar({ month, declaration }) {
-  const { days, toggle, toggleWeek, save, busy, confirmed, dirty, error, message } = declaration;
+  const { days, toggle, toggleWeek, save, busy, confirmed, dirty, error, message, warning, closed } =
+    declaration;
   const today = todayKey();
+  // Verrouillé pendant un envoi, ou définitivement si le mois est terminé.
+  const locked = busy || closed;
   return (
     <>
       <div className="explanation">
@@ -17,14 +20,18 @@ export default function AvailabilityCalendar({ month, declaration }) {
           sélectionner toutes ses dates.
         </p>
       </div>
-      <Feedback error={error} message={message} />
+      <Feedback
+        error={error}
+        message={message}
+        warning={closed ? 'Ce mois est terminé : sa déclaration ne peut plus être modifiée.' : warning}
+      />
       <div className="calendar-scroll">
         {/* En-têtes cliquables : un clic coche ou décoche tous les jours de cette colonne. */}
         <div className="week-grid">
           {WEEKDAYS.map((day, index) => (
             <button
               key={day}
-              disabled={busy}
+              disabled={locked}
               /* index 0 = lundi ; getDay() utilise 0 = dimanche, d'où le décalage « + 1 » puis « % 7 ». */
               onClick={() => toggleWeek((index + 1) % 7)}
               title={`Sélectionner ou retirer tous les ${day}`}
@@ -41,7 +48,7 @@ export default function AvailabilityCalendar({ month, declaration }) {
           {monthDays(month).map((day) => (
             <button
               key={day}
-              disabled={busy}
+              disabled={locked}
               onClick={() => toggle(day)}
               aria-pressed={days.includes(day)}
               aria-label={`${day} : ${days.includes(day) ? 'indisponible' : 'disponible'}`}
@@ -63,10 +70,10 @@ export default function AvailabilityCalendar({ month, declaration }) {
           </small>
         </div>
         <div className="actions">
-          <button disabled={busy || (!dirty && confirmed)} onClick={() => save(false)}>
+          <button disabled={locked || (!dirty && confirmed)} onClick={() => save(false)}>
             Enregistrer le brouillon
           </button>
-          <button className="primary" disabled={busy || confirmed} onClick={() => save(true)}>
+          <button className="primary" disabled={locked || confirmed} onClick={() => save(true)}>
             {busy ? 'Enregistrement…' : '2. Valider le mois'}
           </button>
         </div>

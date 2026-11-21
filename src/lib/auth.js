@@ -6,6 +6,8 @@
  * - pageUser(role)             : pages serveur → utilisateur, ou redirection.
  * - createSession(userId)      : crée la ligne Session et renvoie le jeton du cookie.
  * - isRateLimited(key, max)    : compteur anti force brute (table RateLimit).
+ * - clientIp(request)          : adresse IP du client (derrière un proxy de confiance).
+ * - purgeExpired()             : supprime sessions expirées et compteurs échus.
  */
 
 import { NextResponse } from 'next/server';
@@ -113,23 +115,57 @@ export async function pageUser(role) {
 
 /**
  * Compte une tentative pour `key` sur une fenêtre de 15 minutes.
+ *
+ * Une seule requête SQL atomique (INSERT … ON CONFLICT DO UPDATE … RETURNING) :
+ * lire le compteur puis l'écrire en deux temps laisserait des requêtes simultanées
+ * lire la même valeur et contourner la limite. Ici, PostgreSQL incrémente ligne par ligne.
+ * - aucun compteur : création à 1, fenêtre de 15 minutes ;
+ * - fenêtre écoulée : retour à 1 et nouvelle fenêtre ;
+ * - sinon : +1, fenêtre inchangée.
  * @param {string} key - par exemple « login:courriel »
  * @param {number} max - nombre de tentatives autorisées
  * @returns {Promise<boolean>} true si la limite est dépassée.
  */
 export async function isRateLimited(key, max) {
-  const hashedKey = sha256(key);
-  const now = new Date();
-  const counter = await prisma.rateLimit.findUnique({ where: { key: hashedKey } });
-  const expired = !counter || counter.reset_at <= now;
-  const attempts = expired ? 1 : counter.attempts + 1;
-  const reset_at = expired ? new Date(now.getTime() + 15 * 60 * 1000) : counter.reset_at;
-
-  await prisma.rateLimit.upsert({
-    where: { key: hashedKey },
-    create: { key: hashedKey, attempts, reset_at },
-    update: { attempts, reset_at },
-  });
-
+  const [{ attempts }] = await prisma.$queryRaw`
+    INSERT INTO rate_limits (key, attempts, reset_at)
+    VALUES (${sha256(key)}, 1, now() + interval '15 minutes')
+    ON CONFLICT (key) DO UPDATE SET
+      attempts = CASE WHEN rate_limits.reset_at <= now() THEN 1 ELSE rate_limits.attempts + 1 END,
+      reset_at = CASE
+        WHEN rate_limits.reset_at <= now() THEN now() + interval '15 minutes'
+        ELSE rate_limits.reset_at
+      END
+    RETURNING attempts`;
   return attempts > max;
+}
+
+/**
+ * Adresse IP du client, pour limiter les tentatives par IP (et pas seulement par courriel).
+ * - x-real-ip : posé par Vercel et par les reverse proxies (nginx : proxy_set_header X-Real-IP $remote_addr) ;
+ * - sinon la DERNIÈRE valeur de x-forwarded-for, celle ajoutée par le proxy juste devant Next.js :
+ *   les premières valeurs de la liste peuvent être inventées par le client.
+ * Fiable seulement derrière un proxy de confiance (Vercel le garantit). Sans en-tête
+ * (développement local, tests) : null, et la limite par IP est ignorée.
+ * @param {Request} request
+ * @returns {string|null}
+ */
+export function clientIp(request) {
+  const real = request.headers.get('x-real-ip')?.trim();
+  if (real) return real;
+  const last = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  return last || null;
+}
+
+/**
+ * Ménage : supprime les sessions expirées et les compteurs de tentatives échus.
+ * Appelée après chaque connexion réussie, sans tâche planifiée : les deux tables restent petites.
+ * Sans effet fonctionnel : ces lignes étaient déjà ignorées (même règle « <= maintenant »).
+ */
+export async function purgeExpired() {
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.session.deleteMany({ where: { expires_at: { lte: now } } }),
+    prisma.rateLimit.deleteMany({ where: { reset_at: { lte: now } } }),
+  ]);
 }

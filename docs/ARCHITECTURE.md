@@ -4,17 +4,18 @@
 
 | Couche | Responsabilité | Interdit |
 |---|---|---|
-| `components/*.jsx` | Rendu, champs, interactions visuelles | SQL, fetch, import src/api |
-| `hooks/*.js` | État React, chargement, validation de parcours | SQL, fetch direct |
-| `api/*.js` | Requêtes HTTP et décodage des erreurs | JSX, accès base |
-| `app/api/*/route.js` | Authentification, validation des entrées | Règles métier volumineuses |
-| `server/*-service.js` | Règles métier et requêtes Prisma | Interface React |
-| `domain/*.js` | Calculs purs, schémas Zod | Cookies, accès réseau |
+| `components/*.jsx` | Rendu, champs, interactions visuelles | SQL, fetch |
+| `hooks/*.js` | État React, chargement, appels `fetch` vers `/api` | SQL, accès base |
+| `proxy.js` | Refus des mutations d'une autre origine (CSRF) | Accès base |
+| `app/api/*/route.js` | Session, validation des entrées, règles métier, requêtes Prisma | Interface React |
+| `lib/*.js` | Sessions, hachage, client Prisma, filtres du planning, validateurs | JSX |
+| `domain/*.js` | Calculs purs (calendrier, format), liste des activités | Cookies, accès réseau, base |
 
 `useWorkspace` compose `usePlanning` et `useDeclaration`.
 `useTaskForm` recharge les personnes éligibles quand la date ou l'horaire change.
 Un AbortController annule les réponses devenues inutiles.
-`src/api/client.js` est l'unique fonction utilisant fetch côté navigateur.
+Côté navigateur, `fetch` n'apparaît que dans les hooks : `npm run check` refuse
+un appel `fetch` dans un fichier `.jsx`.
 
 ## Modèle de données
 
@@ -30,23 +31,48 @@ Un AbortController annule les réponses devenues inutiles.
 
 Les clés étrangères `(user_id, team_id)` empêchent l'association d'une absence
 à la mauvaise équipe. L'affectation vérifie aussi le rôle participant.
-Les requêtes passent par Prisma ; le verrou SQL utilise un template paramétré Prisma.
+Les requêtes passent par Prisma ; les deux requêtes SQL brutes (verrou du mois,
+compteur de tentatives) utilisent des templates paramétrés `$queryRaw`.
 
 ## Authentification et autorisations
 
 - Inscription publique avec code d'équipe à forte entropie.
 - Le rôle créé par le serveur est toujours `participant`.
 - Les administrateurs sont créés uniquement via le script opérateur.
-- Mot de passe : bcrypt (coût 12, sel inclus), après condensation SHA-256 pour dépasser la limite de 72 octets de bcrypt. Les anciens hachages scrypt restent vérifiables et sont convertis en bcrypt à la connexion suivante.
+- Mot de passe : bcrypt (coût 12, sel inclus), après condensation SHA-256 pour dépasser la limite de 72 octets de bcrypt. Seuls les hachages bcrypt sont reconnus : un ancien hachage scrypt ne permet pas de se connecter (voir `REPRISE_BASE_EXISTANTE.md`).
 - Session : jeton aléatoire de 32 octets, seul son SHA-256 est stocké en base.
 - Cookie HttpOnly, SameSite=Lax, Secure en production, durée 7 jours.
-- Les mutations HTTP exigent un en-tête Origin égal à APP_URL.
+- Les mutations HTTP exigent un en-tête Origin égal à l'origine du site servi ou à
+  APP_URL (contrôle fait par `src/proxy.js`).
 - Les pages et chaque route administrative vérifient le rôle serveur.
 - Les listes participant ne contiennent ni les courriels ni les absences des autres.
 - Une réinitialisation de mot de passe révoque toutes les sessions du compte.
 
-La connexion limite les tentatives par courriel en base, sur 15 minutes.
+La connexion limite les tentatives sur 15 minutes : 10 par courriel (force brute
+sur un compte) et 100 par adresse IP (même mot de passe essayé sur beaucoup de
+comptes). L'IP vient de `x-real-ip`, sinon de la dernière valeur de
+`x-forwarded-for` : elle n'est fiable que derrière un proxy de confiance (Vercel,
+ou nginx avec `proxy_set_header X-Real-IP $remote_addr`). Sans proxy, seule la
+limite par courriel protège réellement.
 La création limite les tentatives par courriel et par code d'invitation.
+Chaque tentative est comptée par une seule requête SQL atomique
+(`INSERT … ON CONFLICT DO UPDATE … RETURNING`) : des requêtes simultanées ne
+peuvent pas lire le même compteur et dépasser la limite (`tests/rate-limit.test.mjs`).
+Après chaque connexion réussie, les sessions expirées et les compteurs échus sont
+supprimés (`purgeExpired`) : les tables restent petites sans tâche planifiée.
+
+En production, `next.config.mjs` ajoute deux en-têtes :
+- `Content-Security-Policy` : scripts, styles, polices, requêtes et formulaires
+  limités au site lui-même. `'unsafe-inline'` reste nécessaire pour les petits
+  scripts en ligne de Next.js, faute de nonce.
+- `Strict-Transport-Security` : HTTPS obligatoire pendant 2 ans, sous-domaines inclus.
+Ils sont absents en développement, où Next.js a besoin d'eval, d'un websocket et du HTTP.
+
+Les polices (Fraunces pour les titres, Hanken Grotesk pour le texte) sont chargées
+par `next/font/google` dans `src/app/layout.jsx` : téléchargées au build, puis
+servies par le site depuis `/_next/static/media`. Aucune requête ne part vers Google
+pendant la visite. Un `@import` CSS vers Google Fonts ne doit pas revenir : il était
+supprimé au build de production.
 Le code doit être transmis à des personnes autorisées ; il n'expire pas mais peut
 être remplacé. Sa rotation n'affecte pas les membres déjà inscrits.
 
@@ -65,8 +91,16 @@ Une erreur annule toute la transaction.
 
 Un brouillon ne rend personne disponible. Confirmer un mois sans aucune absence
 signifie « disponible tous les jours de ce mois ».
-Modifier une déclaration remet la publication en brouillon, et l'admin doit
-résoudre les tâches désormais incompatibles avant de publier à nouveau.
+Modifier une déclaration ne touche pas la publication, sauf si une tâche déjà
+attribuée à ce participant devient incompatible (absence ce jour-là ou mois
+dévalidé, même définition `taskConflict` que l'écran admin et la publication).
+Le planning repasse alors en brouillon, la réponse indique `conflict: true`, et
+l'admin doit résoudre la tâche avant de publier à nouveau. Le planning n'est
+jamais republié automatiquement. Ainsi, publié implique toujours sans conflit.
+
+Un mois terminé n'est plus modifiable par les participants. « Terminé » signifie
+terminé dans tous les fuseaux horaires (référence UTC−12, `oldestOpenMonth`) :
+l'heure du serveur ne ferme jamais trop tôt le mois en cours d'un participant.
 
 ## Faire évoluer le schéma avec Prisma
 

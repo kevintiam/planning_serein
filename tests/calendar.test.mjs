@@ -4,6 +4,16 @@ import assert from 'node:assert/strict';
 import { dailyAvailability, monthDays, shiftMonth, toggleWeekday } from '../src/domain/calendar.js';
 import { isValidDate, isValidMonth, isValidTime, isValidEmail, isValidUuid } from '../src/lib/validation.js';
 import { hashPassword, verifyPassword } from '../src/lib/crypto.js';
+import { oldestOpenMonth } from '../src/lib/planning.js';
+
+test('Mois terminé : seulement lorsqu’il est fini dans tous les fuseaux (UTC−12)', () => {
+  // 1er décembre 05:00 UTC = 30 novembre 17:00 en UTC−12 : novembre est encore ouvert.
+  assert.equal(oldestOpenMonth(new Date('2026-12-01T05:00:00Z')), '2026-11');
+  // 1er décembre 12:00 UTC = minuit en UTC−12 : novembre est terminé partout.
+  assert.equal(oldestOpenMonth(new Date('2026-12-01T12:00:00Z')), '2026-12');
+  // Passage d'une année à l'autre.
+  assert.equal(oldestOpenMonth(new Date('2027-01-01T11:59:59Z')), '2026-12');
+});
 
 test('Calendrier bissextile et passage en janvier', () => {
   assert.equal(monthDays('2028-02').length, 29);

@@ -9,8 +9,11 @@
 5. Désactivez le pooling : copiez l'URL directe dans `DATABASE_URL_UNPOOLED`.
 6. Gardez les paramètres SSL fournis par Neon. Ne désactivez pas TLS.
 
+Copiez `.env.example` vers `.env` et placez-y ces valeurs. `.env` est lu par
+Next.js, la CLI Prisma (`prisma.config.ts`) et les scripts, et il est ignoré par Git.
+`.env.example`, lui, est commité : il ne doit contenir que des valeurs d'exemple.
 Ne mettez jamais ces valeurs dans une variable `NEXT_PUBLIC_*`, un fichier JSX,
-un message public ou le dépôt Git. `.env.local` est ignoré par Git.
+un message public ou le dépôt Git.
 L'URL peut contenir un mot de passe encodé : utilisez celle copiée depuis Neon.
 
 ## 2. Installer et initialiser
@@ -40,7 +43,9 @@ le code d'invitation une seule fois. Vous pouvez en générer un autre dans
 7. Attribuez une tâche à Bob de 19h à 21h.
 8. Un autre créneau chevauchant cet horaire ne doit plus proposer Bob.
 9. Publiez le mois : Bob voit sa tâche dans son espace.
-10. Modifiez une disponibilité : le planning retourne en brouillon.
+10. Avec Bob, cochez un autre jour comme indisponible : le planning reste publié.
+11. Avec Bob, cochez le jour de sa tâche : le planning retourne en brouillon, un
+    avertissement l'explique à Bob, et l'admin voit la tâche en conflit.
 
 ## 4. Mettre en production
 
@@ -51,10 +56,16 @@ Le projet se déploie sur un hébergeur Next.js Node compatible PostgreSQL
   de l'hébergeur. `APP_URL` est l'origine publique exacte, sans slash final.
 - Appliquez `npm run db:migrate` avec la connexion de production, une seule fois
   par migration, avant de servir la nouvelle version.
-- Exécutez `npm run build`, puis `npm start` si l'hébergeur ne le fait pas.
-- Utilisez HTTPS : les cookies de production sont Secure.
+- Exécutez `npm run build`, puis `npm start` si l'hébergeur ne le fait pas. Le build
+  a besoin d'Internet : `next/font` y télécharge les polices, ensuite servies par le site.
+- Utilisez HTTPS : les cookies de production sont Secure, et l'en-tête HSTS
+  impose HTTPS au domaine **et à ses sous-domaines** pendant 2 ans. Si un
+  sous-domaine doit rester en HTTP, retirez `includeSubDomains` dans `next.config.mjs`.
+- Hors Vercel, placez Next.js derrière un reverse proxy qui transmet l'IP réelle
+  (nginx : `proxy_set_header X-Real-IP $remote_addr;`). Sinon la limite de
+  connexion par IP peut être contournée ; la limite par courriel reste active.
 - Sur Vercel, gardez le runtime Node.js. Aucun runtime Edge n'est utilisé.
-- Ne publiez jamais `.env.local`, les logs sensibles ou les fichiers de test locaux.
+- Ne publiez jamais `.env`, les logs sensibles ou les fichiers de test locaux.
 
 Ne lancez pas un export statique : l'authentification et les API nécessitent Node.
 Le build ne doit pas appliquer automatiquement les migrations.
@@ -64,8 +75,8 @@ Le build ne doit pas appliquer automatiquement les migrations.
 - `npm run password:reset` réinitialise un compte avec accès opérateur à la base.
 - Les migrations ne détruisent pas les tables existantes.
 - Configurez sauvegardes et récupération selon votre offre Neon.
-- Une maintenance périodique peut supprimer les sessions expirées et les vieux
-  compteurs de tentatives. Les lignes expirées sont ignorées fonctionnellement.
+- Les sessions expirées et les vieux compteurs de tentatives sont supprimés
+  automatiquement à chaque connexion réussie ; aucune tâche planifiée n'est nécessaire.
 - Pour empêcher de nouvelles inscriptions, remplacez le code d'invitation et
   ne distribuez pas le nouveau code.
 
@@ -73,7 +84,7 @@ Le build ne doit pas appliquer automatiquement les migrations.
 
 | Symptôme | Vérification |
 |---|---|
-| DATABASE_URL manque | Nom du fichier `.env.local`, puis redémarrage du serveur |
+| DATABASE_URL manque | Nom du fichier `.env` (pas `.env.example`), puis redémarrage du serveur |
 | Connexion PostgreSQL refusée | URL, SSL, projet Neon actif et réseau de l'hébergeur |
 | Relation « users » inexistante | Exécuter `npm run db:migrate` sur la même base |
 | Origine refusée | APP_URL doit correspondre exactement au protocole, hôte et port |

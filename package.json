@@ -41,5 +41,8 @@
     "@electric-sql/pglite-socket": "0.2.18",
     "prettier": "3.9.10",
     "prisma": "7.10.1"
-  }
+  },
+  "overrides": {
+  "effect": "^3.22.1"
+}
 }

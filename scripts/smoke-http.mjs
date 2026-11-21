@@ -35,6 +35,20 @@ try {
     await delay(250);
   }
   assert.ok(ready, 'Le serveur n’a pas démarré : ' + output);
+  // En-têtes de sécurité de production : CSP et HSTS en plus des en-têtes de base.
+  const home = await fetch(origin + '/');
+  const csp = home.headers.get('content-security-policy') ?? '';
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(home.headers.get('strict-transport-security') ?? '', /max-age=\d+/);
+  assert.equal(home.headers.get('x-frame-options'), 'DENY');
+  // Aucun script externe : la CSP (script-src 'self') ne bloque rien dont la page a besoin.
+  const homeHtml = await home.text();
+  const scripts = [...homeHtml.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(scripts.length && scripts.every((src) => src.startsWith('/_next/')), scripts.join(', '));
+  // Polices hébergées par le site (next/font) : préchargées depuis /_next/static/media, rien chez Google.
+  assert.match(homeHtml, /<link[^>]+href="\/_next\/static\/media\/[^"]+\.woff2"/);
+  assert.doesNotMatch(homeHtml + csp, /fonts\.(googleapis|gstatic)\.com/);
   // Les pages publiques répondent.
   for (const path of ['/', '/connexion', '/inscription']) {
     const response = await fetch(origin + path);
@@ -63,7 +77,7 @@ try {
   });
   assert.equal(invalid.status, 400);
   console.log(
-    'PASS HTTP : pages publiques, redirections, session obligatoire, protection Origin et validation.',
+    'PASS HTTP : en-têtes de sécurité, pages publiques, redirections, session obligatoire, protection Origin et validation.',
   );
 } finally {
   // Arrête toujours le serveur, même si un test échoue.

@@ -10,17 +10,19 @@ import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { NextRequest } from 'next/server';
 import { sha256 } from '../src/lib/crypto.js';
+import { ACTIVITIES } from '../src/domain/activities.js';
 
 /**
  * Appelle une route comme le ferait le navigateur.
  * @returns {{ status: number, data: Object, token?: string }} token = nouveau cookie de session
  */
-async function call(handler, { method = 'GET', url = '/api', body, token } = {}) {
+async function call(handler, { method = 'GET', url = '/api', body, token, headers = {} } = {}) {
   const request = new NextRequest('http://localhost' + url, {
     method,
     headers: {
       'content-type': 'application/json',
       ...(token ? { cookie: `planning_session=${token}` } : {}),
+      ...headers,
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
@@ -92,9 +94,30 @@ test('Inscription, connexion, rôles, déclarations, tâches et publication', as
     const loginBody = (email, password) => ({ method: 'POST', body: { email, password } });
     assert.equal((await call(login, loginBody('alice@lacitec.on.ca', 'mauvais-mot-de-passe'))).status, 401);
     assert.equal((await call(login, loginBody('inconnu@lacitec.on.ca', 'nimporte-quoi-123'))).status, 401);
+    // Ménage à la connexion : une session expirée et un compteur échu vont disparaître.
+    const aliceUserId = (await call(me, { token: alice.token })).data.user.id;
+    const past = new Date(Date.now() - 1000);
+    await prisma.session.create({
+      data: { token_hash: sha256('session-expiree'), user_id: aliceUserId, expires_at: past },
+    });
+    await prisma.rateLimit.create({ data: { key: sha256('vieux-compteur'), attempts: 3, reset_at: past } });
+
     const admin = await call(login, loginBody('Admin@LaCitec.on.ca ', 'admin-password-test'));
     assert.equal(admin.status, 200);
     assert.equal(admin.data.user.role, 'admin');
+    assert.equal(await prisma.session.count({ where: { token_hash: sha256('session-expiree') } }), 0);
+    assert.equal(await prisma.rateLimit.count({ where: { key: sha256('vieux-compteur') } }), 0);
+    assert.equal((await call(me, { token: alice.token })).status, 200); // les sessions valides restent
+
+    // Limite par IP : une adresse qui a épuisé ses 100 essais est refusée, même avec le bon
+    // mot de passe ; la même connexion sans cette adresse passe.
+    await prisma.rateLimit.create({
+      data: { key: sha256('login-ip:203.0.113.7'), attempts: 100, reset_at: new Date(Date.now() + 60_000) },
+    });
+    const adminLogin = loginBody('admin@lacitec.on.ca', 'admin-password-test');
+    const fromIp = { ...adminLogin, headers: { 'x-forwarded-for': '203.0.113.7' } };
+    assert.equal((await call(login, fromIp)).status, 429);
+    assert.equal((await call(login, adminLogin)).status, 200);
 
     // Déconnexion : le jeton ne fonctionne plus.
     const temp = await call(login, loginBody('alice@lacitec.on.ca', 'alice-password-test'));
@@ -102,26 +125,35 @@ test('Inscription, connexion, rôles, déclarations, tâches et publication', as
     assert.equal((await call(me, { token: temp.token })).status, 401);
 
     // --- Disponibilités et déclarations ---
-    const slot = '?day=2026-11-09&start=19:00&end=21:00';
+    // Mois lointain (2099-11) : les mois terminés étant fermés, le test ne dépend pas de la date du jour.
+    const slot = '?day=2099-11-09&start=19:00&end=21:00';
     const availableAt = (query = slot) =>
       call(available, { url: '/api/available' + query, token: admin.token });
     assert.deepEqual((await availableAt()).data.members, []);
     assert.equal((await call(available, { url: '/api/available' + slot, token: alice.token })).status, 403);
 
     const declare = (who, days, confirm) =>
-      call(declarations, { method: 'PUT', token: who.token, body: { month: '2026-11', days, confirm } });
+      call(declarations, { method: 'PUT', token: who.token, body: { month: '2099-11', days, confirm } });
     assert.equal((await declare(admin, [], true)).status, 403);
     assert.equal(
       (
         await call(declarations, {
           method: 'PUT',
           token: alice.token,
-          body: { month: '2026-11', days: ['2026-12-01'], confirm: true },
+          body: { month: '2099-11', days: ['2099-12-01'], confirm: true },
         })
       ).status,
       400,
     );
-    await declare(alice, ['2026-11-09'], true);
+    // Mois terminé : la déclaration n'est plus modifiable.
+    const closed = await call(declarations, {
+      method: 'PUT',
+      token: alice.token,
+      body: { month: '2000-01', days: [], confirm: true },
+    });
+    assert.equal(closed.status, 400);
+    assert.match(closed.data.error, /terminé/);
+    await declare(alice, ['2099-11-09'], true);
     await declare(bob, [], true);
     const free = await availableAt();
     assert.deepEqual(
@@ -136,7 +168,8 @@ test('Inscription, connexion, rôles, déclarations, tâches et publication', as
     const task = (participantId) => ({
       method: 'POST',
       token: admin.token,
-      body: { participantId, day: '2026-11-09', start: '19:00', end: '21:00', title: 'Accueil' },
+      // Activité de la liste fixe : le test suit automatiquement ses changements.
+      body: { participantId, day: '2099-11-09', start: '19:00', end: '21:00', title: ACTIVITIES[0] },
     });
     // Activité hors de la liste fixe : refusée.
     const outsideList = task(bobId);
@@ -146,23 +179,48 @@ test('Inscription, connexion, rôles, déclarations, tâches et publication', as
     const created = await call(tasks.POST, task(bobId));
     assert.equal(created.status, 201);
     assert.equal((await call(tasks.POST, task(bobId))).status, 409); // déjà occupé
-    assert.equal((await availableAt('?day=2026-11-09&start=21:00&end=22:00')).data.members.length, 1);
+    assert.equal((await availableAt('?day=2099-11-09&start=21:00&end=22:00')).data.members.length, 1);
 
     // --- Publication ---
-    const monthOf = (who) => call(planning, { url: '/api/planning?month=2026-11', token: who.token });
+    const monthOf = (who) => call(planning, { url: '/api/planning?month=2099-11', token: who.token });
     assert.equal((await monthOf(bob)).data.tasks.length, 0); // pas encore publié
     assert.equal(
-      (await call(publish, { method: 'POST', token: admin.token, body: { month: '2026-11' } })).status,
+      (await call(publish, { method: 'POST', token: admin.token, body: { month: '2099-11' } })).status,
       200,
     );
     assert.equal((await monthOf(bob)).data.tasks.length, 1);
     assert.equal((await monthOf(alice)).data.tasks.length, 0);
 
-    // Bob se déclare absent : le planning repasse en brouillon et la publication est refusée.
-    await declare(bob, ['2026-11-09'], true);
+    // Changements sans conflit : le planning reste publié pour toute l'équipe.
+    // Alice (aucune tâche) change ses absences, puis dévalide même son mois.
+    assert.deepEqual((await declare(alice, ['2099-11-09', '2099-11-10'], true)).data, {
+      saved: true,
+      conflict: false,
+    });
+    assert.equal((await declare(alice, ['2099-11-09'], false)).data.conflict, false);
+    // Bob s'absente un autre jour que sa tâche, puis réenregistre à l'identique.
+    assert.equal((await declare(bob, ['2099-11-20'], true)).data.conflict, false);
+    assert.equal((await declare(bob, ['2099-11-20'], true)).data.conflict, false);
+    assert.equal((await monthOf(admin)).data.published, true);
+    assert.equal((await monthOf(bob)).data.tasks.length, 1);
+
+    // Bob dévalide son mois alors qu'il a une tâche : conflit, le planning est dépublié.
+    assert.equal((await declare(bob, ['2099-11-20'], false)).data.conflict, true);
+    assert.equal((await monthOf(admin)).data.published, false);
+    assert.equal((await monthOf(bob)).data.tasks.length, 0);
+    // Il revalide : plus de conflit, mais le planning n'est republié que par l'admin.
+    assert.equal((await declare(bob, ['2099-11-20'], true)).data.conflict, false);
     assert.equal((await monthOf(admin)).data.published, false);
     assert.equal(
-      (await call(publish, { method: 'POST', token: admin.token, body: { month: '2026-11' } })).status,
+      (await call(publish, { method: 'POST', token: admin.token, body: { month: '2099-11' } })).status,
+      200,
+    );
+
+    // Bob se déclare absent le jour de sa tâche : conflit, brouillon, et publication refusée.
+    assert.equal((await declare(bob, ['2099-11-09'], true)).data.conflict, true);
+    assert.equal((await monthOf(admin)).data.published, false);
+    assert.equal(
+      (await call(publish, { method: 'POST', token: admin.token, body: { month: '2099-11' } })).status,
       409,
     );
     const del = { method: 'DELETE', token: admin.token, body: { id: created.data.id } };

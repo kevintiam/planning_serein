@@ -5,7 +5,12 @@
  * PUT /api/declarations — corps { month, days, confirm }
  * - days    : liste de dates « AAAA-MM-JJ » du mois choisi.
  * - confirm : true valide la déclaration ; false la garde en brouillon.
- * Toute modification repasse le planning du mois en brouillon.
+ *
+ * Règles :
+ * - un mois terminé (voir oldestOpenMonth) n'est plus modifiable ;
+ * - le planning publié reste publié, SAUF si la modification rend incompatible une tâche
+ *   déjà attribuée à ce participant (absence ce jour-là ou mois dévalidé). Il repasse
+ *   alors en brouillon pour que l'admin corrige ; les autres changements ne gênent personne.
  */
 
 export const runtime = 'nodejs';
@@ -14,11 +19,20 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma.js';
 import { requireUser } from '@/lib/auth.js';
 import { isValidMonth, isValidDate } from '@/lib/validation.js';
-import { asDate, monthRange, markDraft, lockMonth } from '@/lib/planning.js';
+import {
+  asDate,
+  monthRange,
+  markDraft,
+  lockMonth,
+  oldestOpenMonth,
+  participantFacts,
+  taskConflict,
+} from '@/lib/planning.js';
 
 /**
  * @param {import("next/server").NextRequest} request
- * @returns {Promise<NextResponse>} { saved: true } ou { error }.
+ * @returns {Promise<NextResponse>} { saved: true, conflict } ou { error }.
+ *   conflict = true si une tâche du participant est devenue incompatible (planning dépublié).
  */
 export async function PUT(request) {
   try {
@@ -32,6 +46,13 @@ export async function PUT(request) {
     const days = body?.days;
     if (!isValidMonth(month)) {
       return NextResponse.json({ error: 'Mois invalide.' }, { status: 400 });
+    }
+    // Comparaison de textes « AAAA-MM » : l'ordre alphabétique est aussi l'ordre chronologique.
+    if (month < oldestOpenMonth()) {
+      return NextResponse.json(
+        { error: 'Ce mois est terminé : sa déclaration ne peut plus être modifiée.' },
+        { status: 400 },
+      );
     }
     if (!Array.isArray(days) || days.length > 31 || !days.every(isValidDate)) {
       return NextResponse.json({ error: 'Dates invalides.' }, { status: 400 });
@@ -47,7 +68,7 @@ export async function PUT(request) {
     }
 
     // Étape 3 : remplacement des absences du mois, dans une transaction verrouillée
-    await prisma.$transaction(async (tx) => {
+    const conflict = await prisma.$transaction(async (tx) => {
       await lockMonth(tx, user.team_id, month);
 
       await tx.absence.deleteMany({ where: { user_id: user.id, day: monthRange(month) } });
@@ -65,10 +86,19 @@ export async function PUT(request) {
         update: { confirmed_at, updated_at: new Date() },
       });
 
-      await markDraft(tx, user.team_id, month);
+      // Étape 4 : les tâches de CE participant sont-elles encore compatibles ?
+      // Relu dans la transaction : on voit les absences et la validation qui viennent d'être écrites.
+      // Même définition du conflit que l'écran admin et la publication (taskConflict).
+      const tasks = await tx.task.findMany({
+        where: { team_id: user.team_id, participant_id: user.id, day: monthRange(month) },
+        include: { participant: participantFacts(month) },
+      });
+      const broken = tasks.some((task) => taskConflict(task, month));
+      if (broken) await markDraft(tx, user.team_id, month);
+      return broken;
     });
 
-    return NextResponse.json({ saved: true });
+    return NextResponse.json({ saved: true, conflict });
   } catch (error) {
     console.error('Erreur lors de la déclaration :', error.code || error.name);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });

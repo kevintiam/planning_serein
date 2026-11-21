@@ -1,5 +1,5 @@
-/* Point d'entrée des styles : polices, fondations, puis vues. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=Hanken+Grotesk:wght@400..700&display=swap');
+/* Point d'entrée des styles : fondations, puis vues. Les polices sont chargées par next/font
+   dans layout.jsx (un @import vers Google Fonts était supprimé au build de production). */
 @import './styles/tokens.css';
 @import './styles/controls.css';
 @import './styles/auth.css';

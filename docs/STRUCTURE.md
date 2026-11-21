@@ -24,7 +24,7 @@ planning_serein/
 │
 ├── src/
 │   ├── app/                    ── PAGES ET ROUTES (Next.js App Router)
-│   │   ├── layout.jsx          ← squelette HTML commun à toutes les pages
+│   │   ├── layout.jsx          ← squelette HTML commun + polices (next/font)
 │   │   ├── globals.css         ← importe tous les styles de styles/
 │   │   ├── page.jsx            ← /             accueil public
 │   │   ├── connexion/page.jsx  ← /connexion
@@ -71,33 +71,26 @@ planning_serein/
 │   │   ├── PlanningPreview.jsx ← colonne décorative de l'accueil
 │   │   └── Feedback.jsx        ← messages d'erreur / de succès
 │   │
-│   ├── hooks/                  ── L'ÉTAT ET LES ACTIONS (logique côté navigateur)
+│   ├── hooks/                  ── L'ÉTAT ET LES ACTIONS (navigateur ; seuls à faire fetch())
 │   │   ├── useWorkspace.js     ← assemble les autres hooks pour Workspace
 │   │   ├── usePlanning.js      ← mois affiché, chargement, publier, retirer…
 │   │   ├── useDeclaration.js   ← sélection des jours d'absence
 │   │   ├── useTaskForm.js      ← formulaire de tâche + personnes libres
 │   │   └── useAuthForm.js      ← envoi connexion / inscription
 │   │
-│   ├── api/                    ── APPELS RÉSEAU (navigateur → serveur)
-│   │   ├── client.js           ← le SEUL fichier qui fait fetch()
-│   │   ├── auth.js             ← authApi.login(), register()…
-│   │   └── planning.js         ← planningApi.overview(), createTask()…
+│   ├── lib/                    ── CODE SERVEUR PARTAGÉ (jamais envoyé au navigateur)
+│   │   ├── auth.js             ← sessions, cookie, contrôle des rôles, limite de tentatives
+│   │   ├── crypto.js           ← bcrypt, jetons aléatoires, empreintes SHA-256
+│   │   ├── prisma.js           ← client Prisma (connexion à Neon)
+│   │   ├── planning.js         ← dates, filtres Prisma (qui est disponible ?), conflits, verrou
+│   │   └── validation.js       ← validateurs (courriel, mot de passe, dates, heures, UUID)
 │   │
-│   ├── server/                 ── LOGIQUE SERVEUR (jamais envoyée au navigateur)
-│   │   ├── planning-service.js ← règles métier : disponibilités, tâches, publication
-│   │   ├── planning-queries.js ← filtres Prisma partagés (qui est disponible ?)
-│   │   ├── auth-service.js     ← inscription, connexion, sessions
-│   │   ├── crypto.js           ← bcrypt, jetons aléatoires, empreintes
-│   │   ├── http.js             ← enveloppe des routes : CSRF, cookies, erreurs
-│   │   ├── page-access.js      ← protège les pages (/admin, /participant)
-│   │   ├── rate-limit.js       ← limite les tentatives de connexion
-│   │   ├── database.js         ← client Prisma (connexion à Neon)
-│   │   └── errors.js           ← classe d'erreur affichable
+│   ├── domain/                 ── OUTILS PURS (utilisables partout)
+│   │   ├── activities.js       ← liste fixe des activités (menu + contrôle serveur)
+│   │   ├── calendar.js         ← jours du mois, mois suivant, dispos par jour…
+│   │   └── format.js           ← initiales des avatars
 │   │
-│   └── domain/                 ── OUTILS PURS (utilisables partout)
-│       ├── calendar.js         ← jours du mois, mois suivant, dispos par jour…
-│       ├── validation.js       ← schémas Zod (formats acceptés)
-│       └── format.js           ← initiales des avatars
+│   └── proxy.js                ← contrôle de l'en-tête Origin avant toutes les routes /api (CSRF)
 │
 ├── scripts/                    ── COMMANDES OPÉRATEUR ET VÉRIFICATIONS
 │   ├── create-admin.mjs        ← npm run admin:create
@@ -108,8 +101,10 @@ planning_serein/
 │   └── test-prisma-migrations.mjs ← npm run test:migrations
 │
 ├── tests/
+│   ├── alias.mjs               ← résout « @/… » et « next/… » pour les tests Node
 │   ├── calendar.test.mjs       ← tests du calendrier, validation, mots de passe
-│   └── integration.test.mjs    ← scénario complet sur une base PostgreSQL jetable
+│   ├── integration.test.mjs    ← scénario complet sur une base PostgreSQL jetable
+│   └── rate-limit.test.mjs     ← limite de tentatives sous requêtes simultanées
 │
 └── docs/                       ← API.md, ARCHITECTURE.md, INSTALLATION.md, STRUCTURE.md…
 ```
@@ -119,14 +114,13 @@ planning_serein/
 Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste en dessous.
 
 ```
- NAVIGATEUR                                         SERVEUR
-┌──────────────────┐   ┌──────────────┐   ┌──────────────┐        ┌───────────────────┐   ┌────────────┐
-│ components/      │ → │ hooks/       │ → │ api/         │ ─HTTP→ │ app/api/tasks/    │ → │ server/    │ → Prisma → Neon
-│ TaskDialog.jsx   │   │ useTaskForm  │   │ planning.js  │        │ route.js          │   │ planning-  │
-│ (affiche)        │   │ (état)       │   │ client.js    │        │ (vérifie session, │   │ service.js │
-│                  │   │              │   │ (fetch)      │        │  valide les       │   │ (règles)   │
-└──────────────────┘   └──────────────┘   └──────────────┘        │  données)         │   └────────────┘
-                                                                  └───────────────────┘
+ NAVIGATEUR                                  SERVEUR
+┌──────────────────┐   ┌───────────────┐        ┌───────────┐   ┌─────────────────────┐   ┌─────────────┐
+│ components/      │ → │ hooks/        │ ─HTTP→ │ proxy.js  │ → │ app/api/tasks/      │ → │ lib/        │ → Prisma → Neon
+│ TaskDialog.jsx   │   │ useTaskForm   │        │ (Origin,  │   │ route.js            │   │ auth.js     │
+│ (affiche)        │   │ (état, fetch) │        │  CSRF)    │   │ (session, données,  │   │ planning.js │
+│                  │   │               │        └───────────┘   │  règles, verrou)    │   │ (filtres)   │
+└──────────────────┘   └───────────────┘                        └─────────────────────┘   └─────────────┘
 ```
 
 ## 3. Où travailler selon ce que tu veux changer
@@ -140,17 +134,17 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | La page d'accueil | `src/app/page.jsx` + `PlanningPreview.jsx` |
 | Le formulaire de connexion ou d'inscription | `src/components/AuthForm.jsx` |
 | La fenêtre « Attribuer une tâche » | `TaskDialog.jsx` (affichage) + `useTaskForm.js` (comportement) |
-| Une règle métier (qui est disponible ? quand publier ?) | `src/server/planning-service.js` et `planning-queries.js` |
-| Les formats acceptés (longueur du mot de passe, dates…) | `src/domain/validation.js` |
+| Une règle métier (qui est disponible ? quand publier ?) | `src/app/api/*/route.js` et `src/lib/planning.js` |
+| La liste des activités proposées | `src/domain/activities.js` |
+| Les formats acceptés (longueur du mot de passe, dates…) | `src/lib/validation.js` |
 | Une nouvelle table ou colonne | `prisma/schema.prisma`, puis `npm run db:dev -- --name nom` |
-| Une nouvelle route API | un dossier dans `src/app/api/` + une fonction dans `src/api/` + un service dans `src/server/` |
+| Une nouvelle route API | un dossier dans `src/app/api/` (`route.js`) + l'appel `fetch` dans un hook de `src/hooks/` |
 
 ## 4. Les règles du projet (vérifiées par `npm run check`)
 
 1. **300 lignes maximum** par fichier.
 2. **Au moins un commentaire** par fichier.
-3. Les **composants `.jsx` n'appellent jamais le réseau** : ils passent par un hook.
-4. Les **hooks n'utilisent pas `fetch`** : seul `src/api/client.js` le fait.
+3. Les **composants `.jsx` n'appellent jamais le réseau** : le `fetch` se fait dans un hook.
 
 ## 5. Les commandes du quotidien
 

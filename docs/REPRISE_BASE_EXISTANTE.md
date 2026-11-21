@@ -6,7 +6,7 @@ Pour une base vide, utilisez simplement `npm run db:migrate`.
 ## Préserver les données
 
 1. Faites une sauvegarde ou une branche de votre base Neon.
-2. Travaillez d'abord sur cette copie, avec ses URL dans `.env.local`.
+2. Travaillez d'abord sur cette copie, avec ses URL dans `.env`.
 3. Installez les dépendances : `npm ci`.
 4. Vérifiez que les tables correspondent à la migration initiale fournie :
    teams, users, sessions, declarations, absences, tasks, schedules, rate_limits.
@@ -26,8 +26,11 @@ L'ancienne table `schema_migrations`, utilisée par le premier script, peut rest
 présente ; elle n'est plus utilisée par l'application Prisma.
 
 Les noms de tables, colonnes, clés et contraintes métier ont été conservés.
-Les condensats de mots de passe scrypt restent compatibles : ils sont convertis
-en bcrypt à la prochaine connexion réussie. Aucun compte n'est recréé automatiquement. Ne relancez pas `admin:create` pour un admin existant.
+**Attention : les condensats de mots de passe scrypt du premier ZIP ne sont pas
+reconnus** par cette version (seul bcrypt est vérifié à la connexion). Après la
+reprise, réinitialisez le mot de passe de chaque compte concerné avec
+`npm run password:reset`. Aucun compte n'est recréé automatiquement. Ne relancez
+pas `admin:create` pour un admin existant.
 
 ## Si vous avez modifié le schéma
 

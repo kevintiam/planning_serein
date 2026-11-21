@@ -1,7 +1,7 @@
 'use client';
 /** Sélection locale puis envoi explicite du mois : aucune sauvegarde cachée. */
 import { useEffect, useState } from 'react';
-import { toggleWeekday } from '../domain/calendar.js';
+import { currentMonth, toggleWeekday } from '../domain/calendar.js';
 /**
  * Déclaration d'absences du participant pour le mois affiché.
  * Les clics modifient une sélection locale ; rien n'est envoyé avant « Enregistrer » ou « Valider ».
@@ -13,13 +13,20 @@ export function useDeclaration(user, month, data, reload) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  // À chaque chargement de mois, on repart des absences enregistrées sur le serveur.
+  // Avertissement : l'enregistrement a rendu incompatible une tâche déjà attribuée.
+  const [warning, setWarning] = useState('');
+  // À chaque chargement des données, on repart des absences enregistrées sur le serveur.
   useEffect(() => {
     setDays(data?.absences.filter((row) => row.user_id === user.id).map((row) => row.day) || []);
     setDirty(false);
+  }, [data, user.id, month]);
+  // Les messages sont effacés au changement de mois seulement : save() recharge les données
+  // juste avant d'afficher son message, qui serait sinon effacé aussitôt.
+  useEffect(() => {
     setError('');
     setMessage('');
-  }, [data, user.id, month]);
+    setWarning('');
+  }, [month]);
   // Avertit le navigateur avant de quitter la page s'il reste des changements non enregistrés.
   useEffect(() => {
     const warn = (event) => {
@@ -36,6 +43,7 @@ export function useDeclaration(user, month, data, reload) {
     setDays(transform);
     setDirty(true);
     setMessage('');
+    setWarning('');
   };
   /**
    * Envoie la sélection au serveur.
@@ -45,6 +53,7 @@ export function useDeclaration(user, month, data, reload) {
     setBusy(true);
     setError('');
     setMessage('');
+    setWarning('');
     try {
       // PUT /api/declarations : remplace les absences du mois.
       const response = await fetch('/api/declarations', {
@@ -61,6 +70,13 @@ export function useDeclaration(user, month, data, reload) {
           ? 'Disponibilités validées et transmises.'
           : 'Brouillon enregistré. Pensez à valider le mois.',
       );
+      // Le serveur signale qu'une tâche déjà attribuée n'est plus compatible : planning dépublié.
+      if (result.conflict) {
+        setWarning(
+          'Ce changement touche une tâche qui vous était déjà attribuée : le planning de l’équipe ' +
+            'repasse en préparation jusqu’à ce que l’administrateur le corrige.',
+        );
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,6 +89,9 @@ export function useDeclaration(user, month, data, reload) {
     busy,
     error,
     message,
+    warning,
+    // Mois terminé : plus modifiable (le serveur applique la même règle, fuseau le plus tardif).
+    closed: month < currentMonth(),
     // Validée = enregistrée côté serveur ET aucun changement local depuis.
     confirmed: !dirty && Boolean(data?.declarations.find((row) => row.user_id === user.id)?.confirmed_at),
     // Ajoute ou retire un jour de la sélection (la liste reste triée).

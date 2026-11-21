@@ -9,9 +9,11 @@ participant, indisponibilités mensuelles et attribution des tâches.
 Prérequis : Node.js 22.13+ (Node 24 conseillé), npm et un projet Neon.
 Décompressez le ZIP et ouvrez le dossier dans VS Code.
 
-1. Copiez `.env.example` vers `.env.local`.
-   - Windows : `Copy-Item .env.example .env.local`
-   - macOS/Linux : `cp .env.example .env.local`
+1. Copiez `.env.example` vers `.env` (lu par Next.js, la CLI Prisma et les scripts).
+   - Windows : `Copy-Item .env.example .env`
+   - macOS/Linux : `cp .env.example .env`
+   - `.env` est ignoré par Git ; `.env.example` est commité et ne doit contenir
+     **que des valeurs d'exemple**, jamais vos vraies URL.
 2. Dans Neon > Connect, renseignez :
    - `DATABASE_URL` : URL poolée, utilisée par Prisma Client dans l'application.
    - `DATABASE_URL_UNPOOLED` : URL directe, utilisée par Prisma Migrate.
@@ -34,22 +36,23 @@ Ouvrez http://localhost:3000. Aucun compte ChatGPT n'est nécessaire.
 `docs/REPRISE_BASE_EXISTANTE.md`. N'appliquez pas la migration initiale dessus
 comme s'il s'agissait d'une base vide.**
 
-## Architecture conservée
+## Architecture
 
 | Dossier | Rôle |
 |---|---|
-| `src/components` | Composants JSX sans fetch ni appels directs aux API |
-| `src/hooks` | État React et fonctions appelant les fonctions réseau |
-| `src/api` | Fonctions HTTP côté navigateur ; fetch uniquement dans client.js |
-| `src/app/api` | Routes serveur Next.js : session, validation et délégation |
-| `src/server` | Services métier utilisant Prisma Client |
-| `src/domain` | Calculs du calendrier et validation Zod |
+| `src/app` | Pages (App Router) et styles ; les pages protégées vérifient la session côté serveur |
+| `src/app/api` | Routes serveur Next.js : session, validation, règles métier et requêtes Prisma |
+| `src/components` | Composants JSX d'affichage, sans fetch |
+| `src/hooks` | État React et appels réseau (`fetch`) vers les routes API |
+| `src/lib` | Code serveur partagé : sessions, mots de passe, client Prisma, filtres du planning, validateurs |
+| `src/domain` | Calculs purs du calendrier, liste des activités, formatage |
+| `src/proxy.js` | Refus des mutations venant d'une autre origine (CSRF), avant toutes les routes `/api` |
 | `prisma` | schema.prisma et migrations SQL versionnées |
 | `scripts` | Initialisation administrateur, mot de passe et contrôles |
-| `tests` | Tests unitaires et intégration Prisma/PostgreSQL |
-| `docs` | Guides installation, architecture, API et reprise des données |
+| `tests` | Tests unitaires et intégration Prisma/PostgreSQL (PGlite) |
+| `docs` | Guides installation, architecture, API, structure et reprise des données |
 
-Flux : **JSX → hook → src/api → route Next → service → Prisma → Neon**.
+Flux : **JSX → hook (fetch) → proxy (Origin) → route Next (session, validation, règles) → Prisma → Neon**.
 Tous les fichiers sources sont commentés et limités à 300 lignes.
 Les fichiers générés (package-lock.json et Prisma Client) sont exclus de cette
 limite ; les JSON ne contiennent pas de commentaires non valides.
@@ -58,16 +61,18 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
 
 - `prisma/schema.prisma` : modèles Team, User, Session, Declaration, Absence,
   Task, Schedule et RateLimit, avec relations et clés composées.
-- `prisma.config.ts` : configuration de la CLI et chargement de `.env.local`.
-- `src/server/database.js` : singleton Prisma Client et adaptateur PostgreSQL.
+- `prisma.config.ts` : configuration de la CLI et chargement de `.env`.
+- `src/lib/prisma.js` : singleton Prisma Client et adaptateur PostgreSQL.
 - `prisma/migrations/20261108000000_init/migration.sql` : tables et contraintes.
 
 Les opérations métier utilisent `findMany`, `findUnique`, `create`, `update`,
 `upsert`, `deleteMany` et `$transaction`. Il n'y a plus de requêtes `pg.query`
 dans les services ou les scripts opérateur.
 Le pilote `pg` reste une dépendance technique de `@prisma/adapter-pg`.
-Une seule requête SQL brute paramétrée, exécutée par Prisma, acquiert le verrou
-transactionnel PostgreSQL qui protège les affectations concurrentes.
+Deux requêtes SQL brutes paramétrées (`$queryRaw`) restent nécessaires :
+le verrou transactionnel PostgreSQL qui protège les affectations concurrentes
+(`src/lib/planning.js`) et l'incrément atomique du compteur de tentatives
+(`src/lib/auth.js`), qui empêche des requêtes simultanées de contourner la limite.
 
 ## Commandes
 
@@ -106,15 +111,19 @@ horaire, il voit uniquement les personnes ayant validé le mois, sans absence
 ce jour-là et sans tâche qui chevauche le créneau. La vérification est refaite
 côté serveur au moment de l'enregistrement.
 
-Une modification de déclaration remet le planning en brouillon. L'admin résout
-les conflits puis publie le mois. Les participants voient uniquement leurs tâches
-publiées. Une date non cochée n'est pas disponible avant validation du mois.
+Un planning publié reste publié quand un participant modifie sa déclaration, sauf
+si la modification rend incompatible une tâche qui lui est déjà attribuée (absence
+ce jour-là ou mois dévalidé). Le planning repasse alors en brouillon ; l'admin
+résout le conflit puis republie. Un mois terminé n'est plus modifiable.
+Les participants voient uniquement leurs tâches publiées. Une date non cochée
+n'est pas disponible avant validation du mois.
 
 ## Personnalisation et limites
 
-- Styles : `src/app/globals.css` ; titre : `src/app/layout.jsx`.
+- Styles : `src/app/styles/*.css` (importés par `globals.css`) ; titre : `src/app/layout.jsx`.
 - Interface : `src/components/Workspace.jsx`.
-- Règles métier : `src/server/planning-service.js` et `planning-queries.js`.
+- Activités proposées : `src/domain/activities.js` (menu et contrôle serveur).
+- Règles métier : `src/app/api/*/route.js` et `src/lib/planning.js`.
 - Schéma : `prisma/schema.prisma`.
 
 Les URL Neon réelles restent à fournir : aucune base distante n'est créée ni
