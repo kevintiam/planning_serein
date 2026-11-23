@@ -4,6 +4,7 @@ title: Version mobile PWA
 parent: none
 sources:
   - _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
+  - _bmad-output/initiative-pwa-mobile/decisions-produit.md
 companions:
   - _bmad-output/initiative-pwa-mobile/glossary.md
   - _bmad-output/initiative-pwa-mobile/livraison.md
@@ -16,7 +17,7 @@ risk: high
 
 ## Description
 
-Permettre aux participants de retrouver Planning Serein depuis l’écran d’accueil de leur téléphone, de déclarer leurs indisponibilités et de recevoir les rappels et changements de planning, sans rechercher le lien du site. L’initiative reprend le PRD final v1.1.0 du 23 novembre 2026 ; elle couvre l’équipe interne d’Ottawa, participants et administrateur, avec une livraison en deux versions (prd Vision, Users and journeys, MVP scope).
+Permettre aux participants de retrouver Planning Serein depuis l’écran d’accueil de leur téléphone, de déclarer leurs indisponibilités et de recevoir les rappels et changements de planning, sans rechercher le lien du site. L’initiative reprend le PRD final v1.1.0 et les décisions utilisateur du 23 novembre 2026 ; elle couvre l’équipe interne d’Ottawa, participants et administrateur, avec une livraison en deux versions (prd Vision, Users and journeys, MVP scope ; décisions D1 à D3).
 
 ## Outcome
 
@@ -24,7 +25,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 
 ## Requirements
 
-- R1 (prd FR-1) : Un utilisateur installe Planning Serein depuis Android avec Chrome ou depuis un iPhone, puis l’ouvre en plein écran depuis l’icône de son écran d’accueil.
+- R1 (prd FR-1 ; décisions D3) : Un utilisateur installe Planning Serein depuis Android avec Chrome ou depuis un iPhone, puis l’ouvre en plein écran depuis l’icône de son écran d’accueil ; le nom sous l’icône est exactement « planning serien ».
 - R2 (prd FR-2) : Avant installation, un bouton est proposé là où le navigateur le permet et une aide pas à pas est proposée sur iPhone ; cette aide n’apparaît plus une fois l’application installée.
 - R3 (prd FR-3) : Sur iPhone et Android avec Chrome, un utilisateur connecté dans le navigateur au moment de l’installation ouvre l’application installée sans nouvelle connexion tant que sa session est valide.
 - R4 (prd FR-4) : Après expiration de sa session, un utilisateur se reconnecte dans l’application et retrouve l’écran et le mois qu’il voulait ouvrir, notamment depuis une notification.
@@ -55,7 +56,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - C7 (prd RULE-7) : Les écrans adaptés dans chaque version fonctionnent dès 360 px de largeur, sans défilement horizontal de page ni de cadre.
 - C8 (prd RULE-8) : Lors de la recette, une notification arrive moins de cinq minutes après la publication, la déclaration en conflit ou 9 h le 27 pour le rappel.
 - C9 (prd RULE-9) : Avant chaque sortie, une recette sur de vrais iPhone et Android avec Chrome couvre application ouverte, en arrière-plan et fermée, session valide et expirée, et navigateur fonctionnel ; les faits plateforme issus de la recherche technique sont revérifiés.
-- C10 (prd RULE-10) : Un envoi en échec est relancé, quitte à produire un doublon plutôt que perdre la notification ; le rattrapage d’un déclenchement planifié manqué reste la question OQ-3.
+- C10 (prd RULE-10 ; décisions D2) : Un envoi en échec est relancé, quitte à produire un doublon plutôt que perdre la notification ; aucune alerte n’est envoyée à l’administrateur lorsqu’un envoi n’est pas parti. La durée de rattrapage d’un déclenchement planifié manqué reste la question OQ-3.
 - C11 (prd Integrations and operations) : L’hébergement reste sur Vercel et la base PostgreSQL sur Neon ; les services des navigateurs assurent la livraison des notifications.
 - C12 (prd Change boundary) : Les comptes, déclarations et plannings existants restent valides sans recréation ; rôles, invitation, création de compte et règles du planning sont conservés, sauf R9 en version 2.
 - C13 (prd MVP scope) : Le périmètre est livré en deux versions, sans date fixée : les exigences affectées à chacune et les limites transitoires sont définies dans livraison.md.
@@ -69,7 +70,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 3. La recette sur de vrais iPhone et Android couvre les états ouverte, arrière-plan et fermée, sessions valides et expirées, largeurs et cibles tactiles ; les notifications sont aussi vérifiées sur ordinateur et le navigateur conserve ses usages existants (prd RULE-3, RULE-6 à RULE-9 ; FR-15).
 4. La version 2 est disponible en production : l’administrateur gère le planning et Mon équipe sur téléphone, et les participants conservent la dernière version publiée pendant les retouches et conflits (prd FR-8, FR-9, FR-18 ; MVP scope).
 5. Le porteur du projet a relevé SM-1 à SM-4 et les contre-indicateurs : tous les participants ont installé l’application et se sont abonnés aux horizons du PRD, tous valident avant le premier du mois déclaré, et aucune plainte sur la recherche du lien n’est relevée sur le premier cycle complet après la version 1 (prd Success metrics ; détails dans livraison.md).
-6. Les décisions OQ-1, OQ-2 et OQ-4 sont consignées avant la sortie de la version 1 ; la politique OQ-3 est tranchée avant la construction des notifications, sans remplacer les essais de plateforme par les conclusions datées des recherches (prd Open questions, RULE-9).
+6. Le droit applicable (OQ-1) est consigné et l’icône fournie par le porteur du projet est intégrée sous le nom « planning serien » avant la sortie de la version 1 ; la durée de rattrapage OQ-3 est tranchée avant la construction des notifications. La confirmation utilisateur sur l’ouverture des notifications (OQ-2) et les choix d’identité (OQ-4) sont consignés, avec la recette complète C9 maintenue (prd Open questions, RULE-9 ; décisions D1 à D3).
 
 ## Boundaries
 
@@ -86,6 +87,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 ## References
 
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md, Vision, Users and journeys, Features and requirements, Rules, Non-goals, MVP scope, Success metrics, Quality and constraints, Change boundary, Integrations and operations, Data and compliance, Decisions, Open questions.
+- décisions — _bmad-output/initiative-pwa-mobile/decisions-produit.md, D1 à D3 : ouverture des notifications, absence d’alerte pour un envoi non parti, nom sous l’icône et fourniture de l’icône.
 - glossary — _bmad-output/initiative-pwa-mobile/glossary.md, vocabulaire métier dérivé de prd Glossary.
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md, versions, parcours, mesures et recette dérivés du PRD.
 - research — _bmad-output/initiative-pwa-mobile/research-app-shell-and-client-data-flow/research-app-shell-and-client-data-flow.md, flux existants, autorisations, session et limites de preuve au commit d8094b8 ; compagnon adopté sans modification.
@@ -106,6 +108,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Decision: 2026-11-23 — Reprise de la réinitialisation par l’administrateur dans l’application ; script opérateur et e-mail écartés pour ce parcours (prd Decisions, FR-19).
 - Assumption: Le PRD suppose l’absence de lien avec l’Europe pour cette équipe à Ottawa ; cette hypothèse ne constitue pas une validation du droit applicable, laissé ouvert en OQ-1 (prd Data and compliance).
 - Open question: OQ-1 (prd OQ-1) — Quelle loi s’applique selon la nature de l’organisation à Ottawa ? Responsable : porteur du projet, avant la sortie de la version 1 ; concerne R10 et R11.
-- Open question: OQ-2 (prd OQ-2) — Le toucher d’une notification ouvre-t-il le bon écran sur les vrais iPhone de l’équipe ? Responsable : porteur du projet, avant la sortie de la version 1 puis à chaque mise à jour iOS ; concerne R4 et R12 à R14. Le signalement WebKit du PRD n’est pas revérifié par cette formalisation.
-- Open question: OQ-3 (prd OQ-3) — Jusqu’à quand rattraper un rappel du 27 manqué et faut-il informer l’administrateur d’un envoi non parti ? Responsable : porteur du projet pour la politique, architecture pour les moyens, avant la construction des notifications ; concerne R12, C8 et C10.
-- Open question: OQ-4 (prd OQ-4) — Quelle icône et quel nom court sous l’icône ? Responsable : porteur du projet, avec un travail UX s’il le souhaite, avant la sortie de la version 1 ; concerne R1.
+- Open question: OQ-3 (prd OQ-3 ; décisions D2) — Jusqu’à quand rattraper un déclenchement manqué du rappel du 27 ? Responsable : porteur du projet pour la durée, architecture pour les moyens, avant la construction des notifications ; concerne R12, C8 et C10. L’absence d’alerte à l’administrateur est décidée.
+- Decision: 2026-11-23 — OQ-2 résolue : le porteur du projet confirme que les notifications ouvrent le bon écran ; la recette complète C9 reste applicable (décisions D1).
+- Decision: 2026-11-23 — OQ-3 partiellement résolue : pas d’alerte à l’administrateur lorsqu’un envoi n’est pas parti ; l’alerte de conflit métier R14 est conservée (décisions D2).
+- Decision: 2026-11-23 — OQ-4 réglée : le nom sous l’icône est exactement « planning serien » et l’icône sera réalisée et fournie par le porteur du projet avant la sortie de la version 1 (décisions D3).

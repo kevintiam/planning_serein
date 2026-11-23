@@ -2,6 +2,8 @@
 
 Source : `_bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md`, sections MVP scope, Users and journeys, Success metrics, Quality and constraints, Non-goals et Decisions. Ce compagnon fixe les deux versions prévues par le PRD ; il ne constitue pas un découpage en epics approuvé.
 
+Les réponses ultérieures du porteur du projet sont conservées dans `decisions-produit.md` (D1 à D3) : elles précisent les décisions ci-dessous.
+
 ## Périmètre des versions
 
 | Version | Exigences de l’initiative | Résultat attendu |
@@ -45,8 +47,9 @@ Les désactivations de notifications sont suivies en contre-indicateur de SM-2 ;
 - Sur ordinateur : réception des notifications et activation/désactivation par appareil dans le navigateur ; aucune installation ordinateur n’est exigée (prd FR-11, FR-15, Non-goals).
 - Dans les écrans adaptés par la version : largeur de 360 px sans défilement horizontal de page ni de cadre ; sur tous les écrans téléphone dès la version 1, cibles tactiles d’au moins 44 × 44 px (prd RULE-6, RULE-7).
 - Réception mesurée à moins de cinq minutes après l’événement ; une relance de livraison peut produire un doublon, sans ajouter un déclenchement par modification ou remise en brouillon (prd RULE-2, RULE-8, RULE-10).
-- Avant chaque sortie : revérifier les faits plateforme utilisés par la recherche technique ; son contenu daté ne remplace pas les essais et ne garantit pas aujourd’hui le toucher sur iPhone (prd RULE-9, OQ-2).
-- Avant de construire les notifications : trancher OQ-3, soit la durée de rattrapage d’un rappel manqué et l’information de l’administrateur en cas d’envoi non parti (prd OQ-3).
-- Avant la version 1 : consigner le droit applicable selon l’organisation (OQ-1), le résultat des essais iPhone (OQ-2), l’icône et le nom court (OQ-4). Le choix des moyens techniques reste à l’architecture (prd Open questions).
+- Ouverture depuis les notifications : le porteur du projet confirme le bon écran, ce qui résout OQ-2 ; la recette complète avant sortie et à chaque mise à jour iOS reste applicable (décisions D1 ; prd RULE-9).
+- Avant chaque sortie : revérifier les faits plateforme utilisés par la recherche technique et exécuter la recette prévue, en complément de la confirmation utilisateur (prd RULE-9 ; décisions D1).
+- Avant de construire les notifications : trancher la durée de rattrapage d’un déclenchement manqué du rappel du 27, seule partie encore ouverte d’OQ-3. Aucune alerte n’est envoyée à l’administrateur lorsqu’un envoi n’est pas parti ; l’alerte de conflit métier reste exigée (prd OQ-3, FR-14 ; décisions D2).
+- Avant la version 1 : consigner le droit applicable selon l’organisation (OQ-1) et intégrer l’icône réalisée et fournie par le porteur du projet ; le nom sous l’icône est exactement « planning serien ». Le choix et la responsabilité d’OQ-4 sont réglés, le fichier reste attendu (décisions D3). Le choix des moyens techniques reste à l’architecture (prd Open questions).
 
 Les choix VAPID, service worker, stockage des abonnements, reprise des envois et déclenchement planifié restent des décisions d’architecture. Les compagnons de recherche documentent des options ; le PRD conserve l’autorité sur les comportements et les limites.
