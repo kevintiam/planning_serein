@@ -17,7 +17,7 @@ risk: high
 
 ## Description
 
-Permettre aux participants de retrouver Planning Serein depuis l’écran d’accueil de leur téléphone, de déclarer leurs indisponibilités et de recevoir les rappels et changements de planning, sans rechercher le lien du site. L’initiative reprend le PRD final v1.1.0 et les décisions utilisateur du 23 novembre 2026 ; elle couvre l’équipe interne d’Ottawa, participants et administrateur, avec une livraison en deux versions (prd Vision, Users and journeys, MVP scope ; décisions D1 à D3).
+Permettre aux participants de retrouver Planning Serein depuis l’écran d’accueil de leur téléphone, de déclarer leurs indisponibilités et de recevoir les rappels et changements de planning, sans rechercher le lien du site. L’initiative reprend le PRD final v1.1.0 et les décisions utilisateur du 23 novembre 2026 ; elle couvre l’équipe interne d’Ottawa, participants et administrateur, avec une livraison en deux versions (prd Vision, Users and journeys, MVP scope ; décisions D1 à D5).
 
 ## Outcome
 
@@ -54,23 +54,23 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - C5 (prd RULE-5) : Le texte visible sur écran verrouillé se limite au type et au mois ; une alerte de conflit peut aussi nommer le participant et le jour.
 - C6 (prd RULE-6) : Dès la version 1, tous les éléments tactiles de tous les écrans téléphone, y compris administrateur, mesurent au moins 44 × 44 px.
 - C7 (prd RULE-7) : Les écrans adaptés dans chaque version fonctionnent dès 360 px de largeur, sans défilement horizontal de page ni de cadre.
-- C8 (prd RULE-8) : Lors de la recette, une notification arrive moins de cinq minutes après la publication, la déclaration en conflit ou 9 h le 27 pour le rappel.
+- C8 (prd RULE-8 ; décisions D5) : Lors de la recette, une notification arrive nominalement moins de cinq minutes après la publication, la déclaration en conflit ou 9 h le 27 pour le rappel ; un rappel manqué peut être rattrapé dans la fenêtre exceptionnelle de 24 heures définie en C10.
 - C9 (prd RULE-9) : Avant chaque sortie, une recette sur de vrais iPhone et Android avec Chrome couvre application ouverte, en arrière-plan et fermée, session valide et expirée, et navigateur fonctionnel ; les faits plateforme issus de la recherche technique sont revérifiés.
-- C10 (prd RULE-10 ; décisions D2) : Un envoi en échec est relancé, quitte à produire un doublon plutôt que perdre la notification ; aucune alerte n’est envoyée à l’administrateur lorsqu’un envoi n’est pas parti. La durée de rattrapage d’un déclenchement planifié manqué reste la question OQ-3.
+- C10 (prd RULE-10 ; décisions D2, D5) : Un envoi en échec est relancé, quitte à produire un doublon plutôt que perdre la notification. Pour le rappel mensuel manqué, les nouvelles tentatives sont limitées aux 24 heures suivant le 27 à 9 h, heure d’Ottawa ; à l’échéance, ce rappel est abandonné. Aucune alerte n’est envoyée à l’administrateur lorsqu’un envoi n’est pas parti.
 - C11 (prd Integrations and operations) : L’hébergement reste sur Vercel et la base PostgreSQL sur Neon ; les services des navigateurs assurent la livraison des notifications.
 - C12 (prd Change boundary) : Les comptes, déclarations et plannings existants restent valides sans recréation ; rôles, invitation, création de compte et règles du planning sont conservés, sauf R9 en version 2.
 - C13 (prd MVP scope) : Le périmètre est livré en deux versions, sans date fixée : les exigences affectées à chacune et les limites transitoires sont définies dans livraison.md.
 - C14 (prd Success metrics) : Le porteur du projet relève SM-1 à SM-4 et les contre-indicateurs auprès de l’équipe ; aucune fonction de mesure n’est ajoutée à l’application.
-- C15 (prd Data and compliance) : Les données traitées comprennent identité, courriel, indisponibilités, tâches et abonnement par appareil ; le droit applicable reste à confirmer en OQ-1 avant la version 1.
+- C15 (prd Data and compliance ; décisions D4) : Les données traitées comprennent identité, courriel, indisponibilités, tâches et abonnement par appareil ; l’examen du droit applicable est mis de côté à la demande du porteur du projet et retiré des conditions de cette planification.
 
 ## Done when
 
 1. La version 1 est disponible en production : installation et ouverture sur iPhone et Android avec Chrome, déclaration et consultation sur téléphone, reconnexion vers l’écran visé et réinitialisation par l’administrateur démontrent UJ-1 et UJ-4 (prd FR-1 à FR-7, FR-16, FR-19 ; MVP scope).
-2. Le rappel du 27 à 9 h Ottawa, la publication et le conflit atteignent leurs destinataires autorisés et ouvrent le bon mois, y compris après reconnexion ; les essais constatent un délai inférieur à cinq minutes et les règles de consentement, déconnexion et changement de compte (prd FR-10 à FR-15, FR-17 ; RULE-2, RULE-4, RULE-5, RULE-8).
+2. Le rappel du 27 à 9 h Ottawa, la publication et le conflit atteignent leurs destinataires autorisés et ouvrent le bon mois, y compris après reconnexion ; les essais constatent le délai nominal inférieur à cinq minutes et les règles de consentement, déconnexion et changement de compte. Un rappel manqué est retenté dans les 24 heures suivant l’heure prévue, puis abandonné à l’échéance sans alerte à l’administrateur (prd FR-10 à FR-15, FR-17 ; RULE-2, RULE-4, RULE-5, RULE-8 ; décisions D2, D5).
 3. La recette sur de vrais iPhone et Android couvre les états ouverte, arrière-plan et fermée, sessions valides et expirées, largeurs et cibles tactiles ; les notifications sont aussi vérifiées sur ordinateur et le navigateur conserve ses usages existants (prd RULE-3, RULE-6 à RULE-9 ; FR-15).
 4. La version 2 est disponible en production : l’administrateur gère le planning et Mon équipe sur téléphone, et les participants conservent la dernière version publiée pendant les retouches et conflits (prd FR-8, FR-9, FR-18 ; MVP scope).
 5. Le porteur du projet a relevé SM-1 à SM-4 et les contre-indicateurs : tous les participants ont installé l’application et se sont abonnés aux horizons du PRD, tous valident avant le premier du mois déclaré, et aucune plainte sur la recherche du lien n’est relevée sur le premier cycle complet après la version 1 (prd Success metrics ; détails dans livraison.md).
-6. Le droit applicable (OQ-1) est consigné et l’icône fournie par le porteur du projet est intégrée sous le nom « planning serien » avant la sortie de la version 1 ; la durée de rattrapage OQ-3 est tranchée avant la construction des notifications. La confirmation utilisateur sur l’ouverture des notifications (OQ-2) et les choix d’identité (OQ-4) sont consignés, avec la recette complète C9 maintenue (prd Open questions, RULE-9 ; décisions D1 à D3).
+6. L’icône fournie par le porteur du projet est intégrée sous le nom « planning serien » avant la sortie de la version 1. La confirmation utilisateur sur l’ouverture des notifications (OQ-2), la politique de rattrapage (OQ-3) et les choix d’identité (OQ-4) sont consignés, avec la recette complète C9 maintenue (prd RULE-9 ; décisions D1 à D5).
 
 ## Boundaries
 
@@ -78,6 +78,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Hors périmètre : publication dans l’App Store ou le Play Store, application native, mode hors ligne en lecture ou saisie, commercialisation ou ouverture à d’autres équipes, notifications par e-mail ou SMS, installation sur ordinateur (prd Non-goals).
 - Hors périmètre : aide pas à pas pour les navigateurs Android sans bouton d’installation ; l’aide manuelle est réservée à l’iPhone (prd Non-goals, FR-2).
 - Hors périmètre : récupération de mot de passe par e-mail ou en libre-service ; indication des changements non publiés refusée dans le PRD (prd Non-goals, Decisions).
+- Hors périmètre de cette planification : examen du droit applicable, mis de côté à la demande du porteur du projet (décisions D4).
 - Must not change: les comptes et données existants, les rôles, les invitations, les règles d’affectation et de conflit, la validation des déclarations et la clôture des mois ; seule la visibilité de la version publiée change en version 2 (prd Change boundary).
 - Touch point: session et connexion — réutilisation des comptes et contrôles existants, avec retour à la destination et récupération administrateur ; aucun epic n’est encore approuvé (prd FR-3, FR-4, FR-19).
 - Touch point: déclaration et planning — conservation des règles métier et des données ; la visibilité publiée évolue avec R9, pas en version 1 (prd Change boundary, MVP scope).
@@ -87,7 +88,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 ## References
 
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md, Vision, Users and journeys, Features and requirements, Rules, Non-goals, MVP scope, Success metrics, Quality and constraints, Change boundary, Integrations and operations, Data and compliance, Decisions, Open questions.
-- décisions — _bmad-output/initiative-pwa-mobile/decisions-produit.md, D1 à D3 : ouverture des notifications, absence d’alerte pour un envoi non parti, nom sous l’icône et fourniture de l’icône.
+- décisions — _bmad-output/initiative-pwa-mobile/decisions-produit.md, D1 à D5 : ouverture des notifications, absence d’alerte pour un envoi non parti, identité de l’application, sujet juridique mis de côté et rattrapage du rappel pendant 24 heures.
 - glossary — _bmad-output/initiative-pwa-mobile/glossary.md, vocabulaire métier dérivé de prd Glossary.
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md, versions, parcours, mesures et recette dérivés du PRD.
 - research — _bmad-output/initiative-pwa-mobile/research-app-shell-and-client-data-flow/research-app-shell-and-client-data-flow.md, flux existants, autorisations, session et limites de preuve au commit d8094b8 ; compagnon adopté sans modification.
@@ -106,9 +107,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Decision: 2026-11-23 — Reprise de la coupure des notifications à la déconnexion, mais pas à expiration de session (prd Decisions, FR-17).
 - Decision: 2026-11-23 — Reprise d’une installation depuis le navigateur, sans publication dans les stores (prd Decisions, Non-goals).
 - Decision: 2026-11-23 — Reprise de la réinitialisation par l’administrateur dans l’application ; script opérateur et e-mail écartés pour ce parcours (prd Decisions, FR-19).
-- Assumption: Le PRD suppose l’absence de lien avec l’Europe pour cette équipe à Ottawa ; cette hypothèse ne constitue pas une validation du droit applicable, laissé ouvert en OQ-1 (prd Data and compliance).
-- Open question: OQ-1 (prd OQ-1) — Quelle loi s’applique selon la nature de l’organisation à Ottawa ? Responsable : porteur du projet, avant la sortie de la version 1 ; concerne R10 et R11.
-- Open question: OQ-3 (prd OQ-3 ; décisions D2) — Jusqu’à quand rattraper un déclenchement manqué du rappel du 27 ? Responsable : porteur du projet pour la durée, architecture pour les moyens, avant la construction des notifications ; concerne R12, C8 et C10. L’absence d’alerte à l’administrateur est décidée.
 - Decision: 2026-11-23 — OQ-2 résolue : le porteur du projet confirme que les notifications ouvrent le bon écran ; la recette complète C9 reste applicable (décisions D1).
-- Decision: 2026-11-23 — OQ-3 partiellement résolue : pas d’alerte à l’administrateur lorsqu’un envoi n’est pas parti ; l’alerte de conflit métier R14 est conservée (décisions D2).
+- Decision: 2026-11-23 — OQ-3 résolue : rappel prévu le 27 à 9 h Ottawa, nouvelles tentatives pendant 24 heures à compter de cette heure prévue, puis abandon de ce rappel, sans alerte à l’administrateur ; l’alerte de conflit métier R14 est conservée (décisions D2, D5).
 - Decision: 2026-11-23 — OQ-4 réglée : le nom sous l’icône est exactement « planning serien » et l’icône sera réalisée et fournie par le porteur du projet avant la sortie de la version 1 (décisions D3).
+- Decision: 2026-11-23 — OQ-1 mise de côté à la demande du porteur du projet ; l’examen juridique et l’hypothèse correspondante sont retirés des points à traiter et des conditions de cette planification (décisions D4).

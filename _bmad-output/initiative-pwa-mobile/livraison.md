@@ -2,7 +2,7 @@
 
 Source : `_bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md`, sections MVP scope, Users and journeys, Success metrics, Quality and constraints, Non-goals et Decisions. Ce compagnon fixe les deux versions prévues par le PRD ; il ne constitue pas un découpage en epics approuvé.
 
-Les réponses ultérieures du porteur du projet sont conservées dans `decisions-produit.md` (D1 à D3) : elles précisent les décisions ci-dessous.
+Les réponses ultérieures du porteur du projet sont conservées dans `decisions-produit.md` (D1 à D5) : elles précisent les décisions ci-dessous.
 
 ## Périmètre des versions
 
@@ -46,10 +46,11 @@ Les désactivations de notifications sont suivies en contre-indicateur de SM-2 ;
 - Sur de vrais iPhone et Android avec Chrome : application ouverte, en arrière-plan et fermée ; sessions valides et expirées ; parcours navigateur toujours fonctionnels ; navigation depuis les notifications vers le mois visé (prd RULE-3, RULE-9).
 - Sur ordinateur : réception des notifications et activation/désactivation par appareil dans le navigateur ; aucune installation ordinateur n’est exigée (prd FR-11, FR-15, Non-goals).
 - Dans les écrans adaptés par la version : largeur de 360 px sans défilement horizontal de page ni de cadre ; sur tous les écrans téléphone dès la version 1, cibles tactiles d’au moins 44 × 44 px (prd RULE-6, RULE-7).
-- Réception mesurée à moins de cinq minutes après l’événement ; une relance de livraison peut produire un doublon, sans ajouter un déclenchement par modification ou remise en brouillon (prd RULE-2, RULE-8, RULE-10).
+- Réception nominale mesurée à moins de cinq minutes après l’événement ; une relance de livraison peut produire un doublon, sans ajouter un déclenchement par modification ou remise en brouillon. Pour le rappel manqué, la tolérance de rattrapage est définie ci-dessous (prd RULE-2, RULE-8, RULE-10 ; décisions D5).
 - Ouverture depuis les notifications : le porteur du projet confirme le bon écran, ce qui résout OQ-2 ; la recette complète avant sortie et à chaque mise à jour iOS reste applicable (décisions D1 ; prd RULE-9).
 - Avant chaque sortie : revérifier les faits plateforme utilisés par la recherche technique et exécuter la recette prévue, en complément de la confirmation utilisateur (prd RULE-9 ; décisions D1).
-- Avant de construire les notifications : trancher la durée de rattrapage d’un déclenchement manqué du rappel du 27, seule partie encore ouverte d’OQ-3. Aucune alerte n’est envoyée à l’administrateur lorsqu’un envoi n’est pas parti ; l’alerte de conflit métier reste exigée (prd OQ-3, FR-14 ; décisions D2).
-- Avant la version 1 : consigner le droit applicable selon l’organisation (OQ-1) et intégrer l’icône réalisée et fournie par le porteur du projet ; le nom sous l’icône est exactement « planning serien ». Le choix et la responsabilité d’OQ-4 sont réglés, le fichier reste attendu (décisions D3). Le choix des moyens techniques reste à l’architecture (prd Open questions).
+- Rappel manqué : réessayer pendant les 24 heures qui suivent le 27 à 9 h, heure d’Ottawa, puis abandonner ce rappel à l’échéance ; chaque tentative conserve la même échéance. La recette vérifie le rattrapage avant l’échéance et son arrêt une fois les 24 heures écoulées. Aucune alerte n’est envoyée à l’administrateur lorsqu’un envoi n’est pas parti ; l’alerte de conflit métier reste exigée (prd FR-14 ; décisions D2, D5).
+- Avant la version 1 : intégrer l’icône réalisée et fournie par le porteur du projet ; le nom sous l’icône est exactement « planning serien ». Le choix et la responsabilité d’OQ-4 sont réglés, le fichier reste attendu (décisions D3). Le choix des moyens techniques reste à l’architecture.
+- Le sujet juridique OQ-1 est mis de côté à la demande du porteur du projet et retiré des conditions de cette planification (décisions D4).
 
 Les choix VAPID, service worker, stockage des abonnements, reprise des envois et déclenchement planifié restent des décisions d’architecture. Les compagnons de recherche documentent des options ; le PRD conserve l’autorité sur les comportements et les limites.
