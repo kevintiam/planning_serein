@@ -18,7 +18,7 @@ test('Limite de tentatives : atomique même avec des requêtes simultanées', as
     await pg.exec(await readFile('prisma/migrations/20261108000000_init/migration.sql', 'utf8'));
     await server.start();
     process.env.DATABASE_URL = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?sslmode=disable`;
-    // Plusieurs connexions : les requêtes se chevauchent comme sur un vrai serveur.
+    // Plusieurs connexions reçoivent les appels simultanés ; PGlite sérialise leur exécution.
     process.env.DATABASE_POOL_MAX = '5';
 
     // Import après la configuration : lib/prisma.js lit DATABASE_URL au chargement.

@@ -150,16 +150,66 @@ header > span:first-child {
   text-transform: capitalize;
 }
 
-.month-nav button {
+.month-nav .nav-arrow {
   width: 38px;
   height: 38px;
   padding: 0;
   border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
 }
 
-.month-nav button svg {
+.month-nav .nav-arrow svg {
   width: 18px;
   height: 18px;
+}
+
+/* Bouton « Aujourd'hui » dans la barre de navigation du mois */
+.month-today-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin-left: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(20, 48, 42, 0.04);
+  transition: all 0.2s var(--ease);
+}
+
+.month-today-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--forest);
+  color: var(--forest);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px -2px rgba(18, 53, 43, 0.12);
+}
+
+.month-today-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: none;
+  transform: none;
+}
+
+.month-today-btn .today-icon {
+  color: var(--forest);
+  flex-shrink: 0;
+}
+
+.month-today-btn:disabled .today-icon {
+  color: var(--muted);
 }
 
 .explanation {

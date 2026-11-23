@@ -41,6 +41,7 @@ Pendant les retouches, les participants ne voient jamais un planning vide ou à 
 - parent — _bmad-output/initiative-pwa-mobile/initiative-pwa-mobile.md, section Requirements
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
+- architecture — _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md, AD-6, AD-8
 
 ## Notes
 

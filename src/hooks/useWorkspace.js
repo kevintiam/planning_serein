@@ -29,6 +29,9 @@ export function useWorkspace(user) {
     changeMonth: (amount) => {
       if (allowLeave()) planning.moveMonth(amount);
     },
+    resetToday: () => {
+      if (allowLeave()) planning.todayMonth();
+    },
     signOut: () => {
       if (allowLeave()) planning.logout();
     },

@@ -59,9 +59,10 @@ export function usePlanning() {
    * @param method  'POST', 'PUT' ou 'DELETE'
    * @param body    données envoyées en JSON
    * @param success message affiché si tout s'est bien passé
+   * @param onSuccess reçoit le résultat avant tout rechargement (données à conserver)
    * @returns la réponse du serveur, ou null en cas d'erreur (le message d'erreur est affiché).
    */
-  async function mutate(url, method, body, success) {
+  async function mutate(url, method, body, success, onSuccess) {
     setBusy(true);
     setError('');
     setMessage('');
@@ -73,8 +74,10 @@ export function usePlanning() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'La requête a échoué.');
-      await reload();
+      onSuccess?.(result);
       setMessage(success);
+      // L'action est déjà enregistrée : un échec de lecture ne doit pas perdre son résultat.
+      await reload().catch(() => setError('Action enregistrée, mais le planning n’a pas pu être actualisé.'));
       return result;
     } catch (err) {
       setError(err.message);
@@ -85,8 +88,9 @@ export function usePlanning() {
   }
   /** Nouveau code d'invitation. La confirmation est demandée par ConfirmDialog avant cet appel. */
   async function invite() {
-    const result = await mutate('/api/invitation', 'POST', {}, 'Nouveau code créé. Copiez-le maintenant.');
-    if (result) setInvitation(result.invitation);
+    await mutate('/api/invitation', 'POST', {}, 'Nouveau code créé. Copiez-le maintenant.', (result) =>
+      setInvitation(result.invitation),
+    );
   }
   /** Déconnexion (POST /api/auth/logout) puis retour à la page de connexion. */
   async function logout() {
@@ -119,6 +123,8 @@ export function usePlanning() {
     logout,
     // Passe au mois précédent (-1) ou suivant (+1).
     moveMonth: (amount) => setMonth((value) => shiftMonth(value, amount)),
+    // Revient au mois en cours.
+    todayMonth: () => setMonth(currentMonth()),
     publish: () => mutate('/api/publish', 'POST', { month }, 'Planning publié.'),
     removeTask: (id) => {
       if (window.confirm('Retirer cette tâche du planning ?')) {

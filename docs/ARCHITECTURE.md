@@ -89,6 +89,11 @@ transactionnel PostgreSQL `teamId:month`. Ce verrou utilise
 `pg_advisory_xact_lock` et est compatible avec le pool Neon en mode transaction.
 Une erreur annule toute la transaction.
 
+La lecture mensuelle utilise une transaction `RepeatableRead` : publication,
+déclarations, absences, tâches et relations des participants proviennent du même
+instantané PostgreSQL. Une tâche ajoutée pendant cette lecture ne peut donc pas
+être affichée avec l'ancien état « publié ». La lecture suivante voit le brouillon.
+
 Un brouillon ne rend personne disponible. Confirmer un mois sans aucune absence
 signifie « disponible tous les jours de ce mois ».
 Modifier une déclaration ne touche pas la publication, sauf si une tâche déjà
@@ -101,6 +106,12 @@ jamais republié automatiquement. Ainsi, publié implique toujours sans conflit.
 Un mois terminé n'est plus modifiable par les participants. « Terminé » signifie
 terminé dans tous les fuseaux horaires (référence UTC−12, `oldestOpenMonth`) :
 l'heure du serveur ne ferme jamais trop tôt le mois en cours d'un participant.
+Cette fonction pure est définie dans `src/domain/calendar.js` et partagée avec
+le navigateur pour que le calendrier applique la même règle.
+
+Le nouveau code d'invitation est conservé dans l'état React dès la réussite de
+sa création, avant le rechargement du planning. Un échec de ce rechargement
+affiche un avertissement sans masquer le code ni présenter la création comme échouée.
 
 ## Faire évoluer le schéma avec Prisma
 

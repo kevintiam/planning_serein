@@ -35,7 +35,7 @@ Les participants pensent à déclarer leurs indisponibilités chaque mois, et l'
 
 - Hors de cet epic : l'abonnement et l'envoi eux-mêmes (epic-notifications-publication), la conservation de la version publiée (epic-version-publiee).
 - Fournit à l'epic 5 le déclenchement par une déclaration en conflit.
-- Touch point: déclenchement planifié sur Vercel, à 9 h heure d'Ottawa — configuré ; owner: epic-rappel-et-conflit.
+- Touch point: étape « rappels dus » du passage périodique, tâche cron-job.org du 27 à 9 h America/Toronto et tâche Vercel de secours `0 14 27 * *` — ajoutées et configurées ; owner: epic-rappel-et-conflit (architecture AD-5).
 - Must not change: la vue du planning et la règle de détection des conflits (C12).
 
 ## References
@@ -43,9 +43,10 @@ Les participants pensent à déclarer leurs indisponibilités chaque mois, et l'
 - parent — _bmad-output/initiative-pwa-mobile/initiative-pwa-mobile.md, section Requirements
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
+- architecture — _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md, AD-2, AD-3, AD-5, AD-8
 
 ## Notes
 
-- Decision: 2026-11-23 — Les décisions communes (adresse des écrans, service worker, clés et bibliothèque d'envoi, stockage des abonnements, relance des envois) sont confiées à `bmad-architecture` avant le raffinement de l'epic 1 ; le document d'architecture sera cité ici dès qu'il existe.
+- Decision: 2026-11-23 — Les décisions communes sont tranchées dans l'architecture (AD-2, AD-3, AD-5, AD-8 pour cet epic).
 - Waits on epic-notifications-publication because: voir son entrée dans le `tickets.toml` de l'initiative (`needs`).
 - Waits on epic-acces-installe because: voir son entrée dans le `tickets.toml` de l'initiative (`needs`).

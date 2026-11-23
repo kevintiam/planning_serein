@@ -1,7 +1,7 @@
 'use client';
 /** Sélection locale puis envoi explicite du mois : aucune sauvegarde cachée. */
 import { useEffect, useState } from 'react';
-import { currentMonth, toggleWeekday } from '../domain/calendar.js';
+import { oldestOpenMonth, toggleWeekday } from '../domain/calendar.js';
 /**
  * Déclaration d'absences du participant pour le mois affiché.
  * Les clics modifient une sélection locale ; rien n'est envoyé avant « Enregistrer » ou « Valider ».
@@ -91,7 +91,7 @@ export function useDeclaration(user, month, data, reload) {
     message,
     warning,
     // Mois terminé : plus modifiable (le serveur applique la même règle, fuseau le plus tardif).
-    closed: month < currentMonth(),
+    closed: month < oldestOpenMonth(),
     // Validée = enregistrée côté serveur ET aucun changement local depuis.
     confirmed: !dirty && Boolean(data?.declarations.find((row) => row.user_id === user.id)?.confirmed_at),
     // Ajoute ou retire un jour de la sélection (la liste reste triée).

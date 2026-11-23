@@ -1,7 +1,7 @@
 'use client';
 /** Assemblage des vues. Les appels API restent dans les hooks et src/api. */
+import { useState, useMemo } from 'react';
 import { useWorkspace } from '../hooks/useWorkspace.js';
-import Feedback from './Feedback.jsx';
 import MonthBar from './MonthBar.jsx';
 import AvailabilityCalendar from './AvailabilityCalendar.jsx';
 import PlanningCalendar from './PlanningCalendar.jsx';
@@ -10,6 +10,10 @@ import TeamTable from './TeamTable.jsx';
 import TaskDialog from './TaskDialog.jsx';
 import Sidebar from './Sidebar.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
+import InvitationBox from './InvitationBox.jsx';
+import Toast from './Toast.jsx';
+import ActivityFilter from './ActivityFilter.jsx';
+import { generateIcs, downloadIcs } from '../domain/ics.js';
 
 /**
  * Espace connecté (admin ou participant) : barre latérale, en-tête, indicateurs,
@@ -20,6 +24,33 @@ export default function Workspace({ user }) {
   const model = useWorkspace(user);
   const { data, month, tab, setTab, busy, loading } = model;
   const admin = user.role === 'admin';
+  const [activityFilter, setActivityFilter] = useState('');
+  const [exportedMsg, setExportedMsg] = useState('');
+
+  // Téléchargement du fichier iCal (.ics) pour synchroniser les tâches avec son agenda.
+  const handleExportIcs = () => {
+    if (!data?.tasks?.length) return;
+    const content = generateIcs(data.tasks, user.team_name, month);
+    downloadIcs(`planning-${month}.ics`, content);
+    setExportedMsg('Planning exporté au format iCalendar (.ics).');
+  };
+
+  // Décompte des activités dans les tâches du mois affiché.
+  const activityCounts = useMemo(() => {
+    if (!data?.tasks?.length) return [];
+    const map = new Map();
+    for (const t of data.tasks) {
+      map.set(t.title, (map.get(t.title) || 0) + 1);
+    }
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+  }, [data?.tasks]);
+
+  // Tâches filtrées selon le filtre actif.
+  const displayedTasks = useMemo(() => {
+    if (!data?.tasks) return [];
+    if (!activityFilter) return data.tasks;
+    return data.tasks.filter((t) => t.title === activityFilter);
+  }, [data?.tasks, activityFilter]);
   // Onglets [identifiant, libellé] selon le rôle.
   const tabs = admin
     ? [
@@ -79,23 +110,15 @@ export default function Workspace({ user }) {
               </button>
             )}
           </div>
-          <Feedback error={model.error} message={model.message} />
-          {/* Nouveau code : affiché une seule fois, sélectionné au focus pour faciliter la copie. */}
-          {model.invitation && (
-            <div className="invitation">
-              <b>Code d’invitation — à copier maintenant</b>
-              <input
-                readOnly
-                value={model.invitation}
-                aria-label="Code d’invitation"
-                onFocus={(event) => event.target.select()}
-              />
-              <small>
-                Transmettez ce code et l’adresse de la page /inscription aux membres de votre équipe. L’ancien
-                code a été remplacé.
-              </small>
-            </div>
-          )}
+            {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
+            <Toast
+              error={model.error || model.declaration.error}
+              message={exportedMsg || model.message || model.declaration.message}
+              warning={model.declaration.warning}
+              onClear={() => setExportedMsg('')}
+            />
+          {/* Nouveau code : affiché une seule fois avec copie en un clic. */}
+          {model.invitation && <InvitationBox invitation={model.invitation} />}
           {/* Trois indicateurs du mois, différents pour l’admin et le participant. */}
           {data && (
             <div className="stats">
@@ -117,11 +140,42 @@ export default function Workspace({ user }) {
           )}
           {/* Panneau principal : navigation entre les mois, puis contenu de l’onglet. */}
           <section className="panel">
+            {/* En-tête visible uniquement lors de l'impression papier ou PDF */}
+            <div className="print-header" aria-hidden="true">
+              <div>
+                <h1>Planning mensuel — {user.team_name}</h1>
+                <small>Document officiel généré le {new Date().toLocaleDateString('fr-CA')}</small>
+              </div>
+              <b>{month}</b>
+            </div>
             <MonthBar
               month={month}
               onMove={model.changeMonth}
+              onToday={model.resetToday}
               disabled={busy || model.declaration.busy || loading}
             >
+              {tab === 'planning' && Boolean(data?.tasks?.length) && (
+                <>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => window.print()}
+                    aria-label="Imprimer le planning du mois"
+                    title="Imprimer ou enregistrer en PDF (A4 paysage)"
+                  >
+                    Imprimer
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={handleExportIcs}
+                    aria-label="Exporter vers votre agenda"
+                    title="Télécharger le fichier .ics pour Google Calendar, Outlook, Apple Calendar"
+                  >
+                    Exporter (.ics)
+                  </button>
+                </>
+              )}
               {/* Publication impossible sans tâche, déjà publiée, ou avec des conflits. */}
               {admin && tab === 'planning' && (
                 <button
@@ -160,9 +214,15 @@ export default function Workspace({ user }) {
                     Cliquez sur une date pour choisir un participant disponible et lui attribuer une tâche.
                   </p>
                 )}
+                <ActivityFilter
+                  activities={activityCounts}
+                  total={data.tasks.length}
+                  selected={activityFilter}
+                  onSelect={setActivityFilter}
+                />
                 <PlanningCalendar
                   month={month}
-                  tasks={data.tasks}
+                  tasks={displayedTasks}
                   admin={admin}
                   availability={availability}
                   onDay={model.setTaskDay}

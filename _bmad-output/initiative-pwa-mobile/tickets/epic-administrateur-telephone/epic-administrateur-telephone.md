@@ -41,6 +41,7 @@ L'administrateur prépare et corrige le planning partout, sur téléphone comme 
 - parent — _bmad-output/initiative-pwa-mobile/initiative-pwa-mobile.md, section Requirements
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
+- architecture — _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md, AD-2, AD-6, AD-9
 
 ## Notes
 

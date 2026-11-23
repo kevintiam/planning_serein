@@ -1,6 +1,7 @@
 /** Planning visuel ; côté administrateur, toute la case d'une date ouvre l'affectation.
     Le bouton de date est étiré sur la case en CSS (pas de bouton imbriqué avec « Retirer »). */
 import { monthDays, monthOffset, todayKey, WEEKDAYS } from '../domain/calendar.js';
+import { initials } from '../domain/format.js';
 
 /**
  * @param tasks tâches du mois (toute l'équipe pour l'admin, les siennes pour un participant)
@@ -41,17 +42,28 @@ export default function PlanningCalendar({ month, tasks, admin, availability = {
             ) : (
               <b>{Number(day.slice(-2))}</b>
             )}
-            {/* Tâches de ce jour. */}
+            {/* Tâches de ce jour avec pastilles d'activité et avatar du membre. */}
             {tasks
               .filter((task) => task.day === day)
               .map((task) => (
-                <article key={task.id} className={`task ${task.conflict ? 'conflict' : ''}`}>
-                  <small>
-                    {task.start}–{task.end}
-                  </small>
-                  <b>{task.title}</b>
-                  <span>{task.name}</span>
-                  {task.conflict && <small>Disponibilité à revoir</small>}
+                <article
+                  key={task.id}
+                  className={`task ${task.conflict ? 'conflict' : ''}`}
+                  data-activity={task.title}
+                >
+                  <div className="task-header">
+                    <span className="task-pill">{task.title}</span>
+                    <small className="task-time">
+                      {task.start}–{task.end}
+                    </small>
+                  </div>
+                  <div className="task-member">
+                    <span className="task-avatar" aria-hidden="true">
+                      {initials(task.name)}
+                    </span>
+                    <span className="task-name">{task.name}</span>
+                  </div>
+                  {task.conflict && <small className="task-conflict">Disponibilité à revoir</small>}
                   {admin && (
                     <button
                       className="remove"

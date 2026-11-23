@@ -7,6 +7,13 @@ export function currentMonth() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 /**
+ * Premier mois encore modifiable : un mois ne ferme que lorsqu'il est terminé
+ * partout sur la planète (UTC−12). Règle commune au navigateur et au serveur.
+ */
+export function oldestOpenMonth(now = new Date()) {
+  return new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString().slice(0, 7);
+}
+/**
  * Tous les jours d’un mois : ["AAAA-MM-01", …].
  * Astuce : le jour 0 du mois suivant est le dernier jour du mois demandé.
  */

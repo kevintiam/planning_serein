@@ -16,16 +16,8 @@ export const dayText = (value) => value.toISOString().slice(0, 10);
 /** Date → « HH:MM ». */
 export const timeText = (value) => value.toISOString().slice(11, 16);
 
-/**
- * Mois le plus ancien encore en cours quelque part sur la planète (« AAAA-MM »).
- * On se place dans le dernier fuseau horaire (UTC−12) : un mois n'est « terminé »
- * que lorsqu'il l'est partout, donc l'heure du serveur ne ferme jamais trop tôt
- * le mois en cours d'un participant. Les mois antérieurs ne sont plus modifiables.
- * @param {Date} [now] - instant de référence (paramètre utile aux tests)
- */
-export function oldestOpenMonth(now = new Date()) {
-  return new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString().slice(0, 7);
-}
+// Réexport pour les routes serveur ; le navigateur utilise la même fonction pure.
+export { oldestOpenMonth } from '../domain/calendar.js';
 
 /** Filtre Prisma couvrant un mois entier : du 1er (inclus) au 1er du mois suivant (exclu). */
 export function monthRange(month) {

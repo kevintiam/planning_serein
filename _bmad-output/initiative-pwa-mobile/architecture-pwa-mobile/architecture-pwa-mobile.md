@@ -113,7 +113,7 @@ flowchart TD
     - une tâche planifiée Vercel de secours, `0 14 27 * *` (UTC).
 
     Deux appels rapprochés ne doublent rien. `src/proxy.js` reste inchangé : il laisse passer GET.
-  - **Propriété.** L'epic 2 possède la route, `CRON_SECRET`, les tâches cron-job.org et la relance. L'epic 3 n'ajoute que l'étape « rappels dus » et la tâche Vercel.
+  - **Propriété.** L'epic 2 possède la route, `CRON_SECRET`, la tâche cron-job.org horaire et la relance. L'epic 3 ajoute l'étape « rappels dus », la tâche cron-job.org du 27 à 9 h et la tâche Vercel de secours.
 
 ### AD-6 — La publication est le seul point qui publie [ADOPTED]
 

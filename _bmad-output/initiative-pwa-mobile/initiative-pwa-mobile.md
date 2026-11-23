@@ -6,6 +6,7 @@ sources:
   - _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
   - _bmad-output/initiative-pwa-mobile/decisions-produit.md
 companions:
+  - _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md
   - _bmad-output/initiative-pwa-mobile/glossary.md
   - _bmad-output/initiative-pwa-mobile/livraison.md
   - _bmad-output/initiative-pwa-mobile/research-app-shell-and-client-data-flow/research-app-shell-and-client-data-flow.md
@@ -82,7 +83,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Must not change: les comptes et données existants, les rôles, les invitations, les règles d’affectation et de conflit, la validation des déclarations et la clôture des mois ; seule la visibilité de la version publiée change en version 2 (prd Change boundary).
 - Touch point: session et connexion — comptes et contrôles existants réutilisés, avec retour à l'adresse visée et réinitialisation par l'administrateur (prd FR-3, FR-4, FR-19) ; owner: epic-acces-installe.
 - Touch point: déclaration et planning — règles métier et données conservées ; l'alerte de conflit s'y branche en version 1 (owner: epic-rappel-et-conflit), la visibilité de la version publiée change en version 2 (owner: epic-version-publiee) (prd Change boundary, MVP scope).
-- Touch point: services de notification des navigateurs et clés d'envoi sur Vercel — consommés et configurés (owner: epic-notifications-publication) ; déclenchement planifié du 27 sur Vercel (owner: epic-rappel-et-conflit) ; base Neon : chaque epic crée ses propres tables, sans changement d'hébergement (prd Integrations and operations).
+- Touch point: services de notification des navigateurs, clés d'envoi, passage périodique et tâche cron-job.org horaire — consommés et configurés (owner: epic-notifications-publication) ; tâche cron-job.org du 27 à 9 h et tâche Vercel de secours (owner: epic-rappel-et-conflit) (architecture AD-5) ; base Neon : chaque epic crée ses propres tables, sans changement d'hébergement (prd Integrations and operations).
 - Parcours transverse : Alex installe l'application (epic-acces-installe) et active les notifications (epic-notifications-publication) ; une publication l'avertit et le toucher l'amène, après reconnexion si besoin, au planning du mois (epics 1 et 2) ; le 27, le rappel ouvre sa déclaration (epic-rappel-et-conflit), qu'il remplit sur téléphone avec la barre du bas (epic-ecrans-telephone) (prd UJ-1 à UJ-4).
 
 ## References
@@ -90,6 +91,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md, Vision, Users and journeys, Features and requirements, Rules, Non-goals, MVP scope, Success metrics, Quality and constraints, Change boundary, Integrations and operations, Data and compliance, Decisions, Open questions.
 - décisions — _bmad-output/initiative-pwa-mobile/decisions-produit.md, D1 à D5 : ouverture des notifications, absence d’alerte pour un envoi non parti, identité de l’application, sujet juridique mis de côté et rattrapage du rappel pendant 24 heures ; D6, correction du nom sous l’icône.
 - breakdown — _bmad-output/initiative-pwa-mobile/tickets/tickets.toml, les six epics dans l'ordre de construction.
+- architecture — _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md, AD-1 à AD-9 : couches, adresses, service worker et envoi, abonnements, file d'envois et passage périodique, publication, réinitialisation, contrat d'un envoi, seuil téléphone ; compagnon adopté sans modification.
 - glossary — _bmad-output/initiative-pwa-mobile/glossary.md, vocabulaire métier dérivé de prd Glossary.
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md, versions, parcours, mesures et recette dérivés du PRD.
 - research — _bmad-output/initiative-pwa-mobile/research-app-shell-and-client-data-flow/research-app-shell-and-client-data-flow.md, flux existants, autorisations, session et limites de preuve au commit d8094b8 ; compagnon adopté sans modification.
@@ -118,3 +120,6 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Decision: 2026-11-23 — Les décisions communes à plusieurs epics (adresse des écrans et des mois, service worker, clés et bibliothèque d'envoi, stockage des abonnements, relance des envois) sont confiées à `bmad-architecture` avant le raffinement de l'epic 1.
 - Decision: 2026-11-23 — La recette de sortie (C9) est la dernière story de l'epic 4 pour la version 1 et de l'epic 6 pour la version 2.
 - Decision: 2026-11-23 — Les images de public/ (planing-app.png, icone-notif.png, logo-web.png) sont les icônes du porteur du projet prévues par D3 (« oui ce sont mes icônes, tu dois les utiliser ») ; l'application les utilise. Le fichier attendu au Done when 6 est fourni.
+- Decision: 2026-11-23 — L'architecture (architecture-pwa-mobile.md, AD-1 à AD-9) est adoptée comme compagnon ; les epics la citent dans leurs References.
+- Decision: 2026-11-23 — Propriété du passage périodique corrigée selon AD-5 : l'epic 2 construit le passage, la relance et la tâche cron-job.org horaire ; l'epic 3 y ajoute les rappels dus, la tâche du 27 à 9 h et la tâche Vercel de secours.
+- Decision: 2026-11-23 — Réinitialisation par l'administrateur (R19) : les abonnements aux notifications du participant sont conservés (architecture AD-7).

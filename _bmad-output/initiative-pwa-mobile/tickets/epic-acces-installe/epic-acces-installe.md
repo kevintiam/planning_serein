@@ -43,11 +43,12 @@ Un participant ouvre Planning Serein d'un geste depuis l'écran d'accueil de son
 - parent — _bmad-output/initiative-pwa-mobile/initiative-pwa-mobile.md, section Requirements
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
+- architecture — _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md, AD-1, AD-2, AD-4, AD-7
 
 ## Notes
 
 - Decision: 2026-11-23 — Le socle de l'initiative (manifeste, icônes, viewport, outillage de recette) forme les premières stories de cet epic, au lieu d'un epic de socle séparé.
-- Decision: 2026-11-23 — Les décisions communes (adresse des écrans, service worker, clés et bibliothèque d'envoi, stockage des abonnements, relance des envois) sont confiées à `bmad-architecture` avant le raffinement de l'epic 1 ; le document d'architecture sera cité ici dès qu'il existe.
+- Decision: 2026-11-23 — Les décisions communes sont tranchées dans l'architecture (AD-1, AD-2, AD-4, AD-7 pour cet epic).
 - Decision: 2026-11-23 — Les images de public/ (planing-app.png, icone-notif.png, logo-web.png) sont les icônes du porteur du projet (décisions D3) ; l'application doit les utiliser.
 - Assumption: D'après leurs noms, planing-app.png est l'icône de l'application installée, icone-notif.png l'icône des notifications, et logo-web.png le logo et l'icône d'onglet du site ; à confirmer au raffinement de cet epic.
-- Open question: Quand l'administrateur réinitialise un mot de passe (R19), les appareils du participant gardent-ils leurs notifications, comme à l'expiration de la session, ou les perdent-ils, comme à la déconnexion (R17) ? À régler au raffinement de cet epic, avec epic-notifications-publication.
+- Decision: 2026-11-23 — Une réinitialisation par l'administrateur (R19) ferme les sessions du participant et conserve ses abonnements aux notifications (architecture AD-7).

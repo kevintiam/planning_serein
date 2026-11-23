@@ -64,3 +64,17 @@ test('bcrypt : format, sel et phrases longues', async () => {
   assert.equal(await verifyPassword(long + 'A', longHash), true);
   assert.equal(await verifyPassword(long + 'B', longHash), false);
 });
+
+test('Génération de calendrier iCal (.ics, RFC 5545)', async () => {
+  const { generateIcs } = await import('../src/domain/ics.js');
+  const tasks = [
+    { id: 't1', day: '2026-11-09', start: '19:00', end: '21:00', title: 'Stories', name: 'Alice' },
+  ];
+  const ics = generateIcs(tasks, 'Équipe Test', '2026-11');
+  assert.ok(ics.includes('BEGIN:VCALENDAR'));
+  assert.ok(ics.includes('BEGIN:VEVENT'));
+  assert.ok(ics.includes('DTSTART:20261109T190000'));
+  assert.ok(ics.includes('DTEND:20261109T210000'));
+  assert.ok(ics.includes('SUMMARY:[Équipe Test] Stories'));
+  assert.ok(ics.includes('END:VCALENDAR'));
+});

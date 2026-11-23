@@ -38,6 +38,7 @@ Les utilisateurs apprennent qu'un planning est publié ou mis à jour sans ouvri
 - Hors de cet epic : le rappel du 27 et l'alerte de conflit (epic-rappel-et-conflit), la place du réglage dans la barre du bas (epic-ecrans-telephone).
 - Fournit à l'epic 3 l'abonnement par appareil et l'envoi avec relance, à l'epic 4 le réglage des notifications, à l'epic 5 le déclenchement par la publication.
 - Touch point: services de notification des navigateurs et configuration Vercel (clés d'envoi) — consommés et configurés ; owner: epic-notifications-publication.
+- Touch point: passage périodique `GET /api/cron/notifications`, `CRON_SECRET` et tâche cron-job.org horaire — construits et configurés ; owner: epic-notifications-publication (architecture AD-5).
 - Must not change: une seule notification par publication, jamais à chaque modification ou remise en brouillon (C2).
 
 ## References
@@ -45,8 +46,10 @@ Les utilisateurs apprennent qu'un planning est publié ou mis à jour sans ouvri
 - parent — _bmad-output/initiative-pwa-mobile/initiative-pwa-mobile.md, section Requirements
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md
+- architecture — _bmad-output/initiative-pwa-mobile/architecture-pwa-mobile/architecture-pwa-mobile.md, AD-1, AD-2, AD-3, AD-4, AD-5, AD-6, AD-8
 
 ## Notes
 
-- Decision: 2026-11-23 — Les décisions communes (adresse des écrans, service worker, clés et bibliothèque d'envoi, stockage des abonnements, relance des envois) sont confiées à `bmad-architecture` avant le raffinement de l'epic 1 ; le document d'architecture sera cité ici dès qu'il existe.
+- Decision: 2026-11-23 — Les décisions communes sont tranchées dans l'architecture (AD-1, AD-2, AD-3, AD-4, AD-5, AD-6, AD-8 pour cet epic).
 - Waits on epic-acces-installe because: voir son entrée dans le `tickets.toml` de l'initiative (`needs`).
+- Open question: Une prévisualisation Vercel peut-elle envoyer des notifications ou toucher la base de production ? À trancher avant la première story de cet epic (architecture, Deferred).

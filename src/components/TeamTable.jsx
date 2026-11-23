@@ -13,6 +13,7 @@ export default function TeamTable({ data }) {
             <th>Participant</th>
             <th>Déclaration du mois</th>
             <th>Jours indisponibles</th>
+            <th>Charge du mois</th>
           </tr>
         </thead>
         <tbody>
@@ -23,6 +24,13 @@ export default function TeamTable({ data }) {
             const days = data.absences
               .filter((row) => row.user_id === member.id)
               .map((row) => Number(row.day.slice(-2)));
+            // Ses tâches attribuées dans le mois affiché et cumul horaire.
+            const memberTasks = (data.tasks || []).filter((task) => task.participant_id === member.id);
+            const totalHours = memberTasks.reduce((sum, t) => {
+              const [sh, sm] = t.start.split(':').map(Number);
+              const [eh, em] = t.end.split(':').map(Number);
+              return sum + (eh * 60 + em - (sh * 60 + sm)) / 60;
+            }, 0);
             return (
               <tr key={member.id}>
                 <td>
@@ -47,6 +55,20 @@ export default function TeamTable({ data }) {
                     : declaration?.confirmed_at
                       ? 'Disponible tout le mois'
                       : 'Non confirmé'}
+                </td>
+                <td>
+                  {memberTasks.length ? (
+                    <div className="workload-cell">
+                      <b>
+                        {memberTasks.length} tâche{memberTasks.length > 1 ? 's' : ''}
+                      </b>
+                      <small>
+                        {totalHours} h planifiée{totalHours > 1 ? 's' : ''}
+                      </small>
+                    </div>
+                  ) : (
+                    <span className="workload-zero">0 tâche</span>
+                  )}
                 </td>
               </tr>
             );
