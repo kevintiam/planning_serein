@@ -1,0 +1,49 @@
+# Epics de l'initiative « Version mobile PWA », dans l'ordre de construction.
+# Approuvé par le porteur du projet le 2026-11-23.
+
+[[epic]]
+id = 1
+slug = "epic-acces-installe"
+title = "Planning Serein s'installe et rouvre le bon écran"
+description = "Version 1 : sur iPhone et sur Android (Chrome), l'application s'installe et s'ouvre connectée depuis son icône ; chaque section et chaque mois ont leur propre adresse ; après reconnexion, l'utilisateur revient à l'adresse interne visée, avec contrôle de session et de rôle (C1, C4) ; l'administrateur réinitialise un mot de passe oublié depuis l'application. Ses premières stories posent le socle : manifeste, icônes, viewport et outillage de recette. Fournit aux epics 2, 3 et 4 les adresses propres des sections et des mois."
+covers = ["R1", "R2", "R3", "R4", "R19"]
+
+[[epic]]
+id = 2
+slug = "epic-notifications-publication"
+title = "Les utilisateurs sont prévenus de chaque publication"
+description = "Version 1 : un utilisateur active les notifications à la première ouverture de l'application installée et les gère par appareil ; changement de compte et déconnexion arrêtent l'abonnement ; chaque publication envoie une seule notification (C2) au texte minimal (C5), reçue application fermée sur Android, iPhone et ordinateur en moins de 5 minutes (C8), qui ouvre le planning du mois en passant par la reconnexion de l'epic 1 si besoin ; un envoi en échec est relancé, doublon toléré, sans alerte à l'administrateur (C10). Utilise les adresses de l'epic 1 ; fournit l'abonnement et l'envoi avec relance à l'epic 3, le réglage des notifications à l'epic 4, et le déclenchement par la publication à l'epic 5."
+covers = ["R10", "R11", "R13", "R15", "R17"]
+after = [{ epic = 1, needs = "l'application installée (push sur iPhone), l'adresse propre du planning d'un mois et le retour après reconnexion" }]
+
+[[epic]]
+id = 3
+slug = "epic-rappel-et-conflit"
+title = "Le rappel du 27 et l'alerte de conflit arrivent"
+description = "Version 1 : le 27 à 9 h, heure d'Ottawa, chaque participant abonné reçoit le rappel qui ouvre la déclaration du mois suivant, rattrapé pendant 24 heures en cas d'échec puis abandonné (C10) ; l'administrateur reçoit une alerte nommant le participant et le jour quand une déclaration crée un conflit, qui ouvre le planning du mois sur le signalement de conflit existant, sans changer la vue du planning ; texte minimal (C5), délai nominal de 5 minutes (C8), réception application fermée pour ces deux types (R15). Réutilise l'abonnement et l'envoi de l'epic 2 et les adresses de l'epic 1 ; fournit à l'epic 5 le déclenchement par une déclaration en conflit."
+covers = ["R12", "R14"]
+after = [{ epic = 2, needs = "les abonnements par appareil et l'envoi avec relance" }, { epic = 1, needs = "les adresses propres de la déclaration et du planning d'un mois" }]
+
+[[epic]]
+id = 4
+slug = "epic-ecrans-telephone"
+title = "L'application se manie comme une application de téléphone"
+description = "Version 1 : sur téléphone, une barre d'icônes en bas mène aux sections du rôle et au réglage des notifications ; un participant déclare, valide et consulte le planning sans défilement horizontal dès 360 px (C7) ; l'écran se met à jour au retour et chaque erreur propose de réessayer ; tous les éléments tactiles des écrans téléphone, administrateur et écrans des epics 1 et 2 compris, mesurent au moins 44 × 44 px (C6). Se termine par la recette de sortie de la version 1 sur de vrais iPhone et Android (C9). Utilise les adresses de l'epic 1 et le réglage de l'epic 2 ; fournit à l'epic 6 la navigation du bas et la présentation du planning sur téléphone."
+covers = ["R5", "R6", "R7", "R16"]
+after = [{ epic = 1, needs = "les adresses propres des sections et des mois" }, { epic = 2, needs = "le réglage des notifications par appareil, à placer dans la nouvelle navigation" }, { epic = 3, needs = "les notifications de la version 1 au complet, pour la recette de sortie" }]
+
+[[epic]]
+id = 5
+slug = "epic-version-publiee"
+title = "Les participants gardent la dernière version publiée"
+description = "Version 2 : quand l'administrateur retouche un planning publié, ou qu'un conflit le remet en brouillon, les participants continuent de voir la dernière version publiée jusqu'à la publication suivante ; les plannings existants restent valides (C12) ; les notifications de publication et l'alerte de conflit des epics 2 et 3 gardent leur déclenchement. Change la source des données du planning lu par les écrans de l'epic 4, sans changer leur forme."
+covers = ["R9"]
+after = [{ epic = 2, needs = "la notification déclenchée par la publication" }, { epic = 3, needs = "l'alerte déclenchée par une déclaration en conflit" }, { epic = 4, needs = "les écrans participants du planning sur téléphone, qui lisent les mêmes données" }]
+
+[[epic]]
+id = 6
+slug = "epic-administrateur-telephone"
+title = "L'administrateur gère le planning depuis son téléphone"
+description = "Version 2 : l'administrateur consulte, prépare, corrige et publie le planning d'un mois, et consulte Mon équipe, sur téléphone, avec les mêmes actions que sur ordinateur, sans défilement horizontal dès 360 px (C7) et avec des éléments tactiles d'au moins 44 × 44 px (C6). Se termine par la recette de sortie de la version 2 sur de vrais iPhone et Android (C9). Utilise la navigation de l'epic 4 et la version publiée de l'epic 5."
+covers = ["R8", "R18"]
+after = [{ epic = 4, needs = "la navigation du bas et la présentation du planning sur téléphone" }, { epic = 5, needs = "l'état brouillon et version publiée du planning, et la publication qui l'actualise" }]

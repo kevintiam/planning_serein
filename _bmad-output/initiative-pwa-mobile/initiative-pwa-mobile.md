@@ -25,7 +25,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 
 ## Requirements
 
-- R1 (prd FR-1 ; décisions D3) : Un utilisateur installe Planning Serein depuis Android avec Chrome ou depuis un iPhone, puis l’ouvre en plein écran depuis l’icône de son écran d’accueil ; le nom sous l’icône est exactement « planning serien ».
+- R1 (prd FR-1 ; décisions D3, D6) : Un utilisateur installe Planning Serein depuis Android avec Chrome ou depuis un iPhone, puis l’ouvre en plein écran depuis l’icône de son écran d’accueil ; le nom sous l’icône est exactement « Planning Serein ».
 - R2 (prd FR-2) : Avant installation, un bouton est proposé là où le navigateur le permet et une aide pas à pas est proposée sur iPhone ; cette aide n’apparaît plus une fois l’application installée.
 - R3 (prd FR-3) : Sur iPhone et Android avec Chrome, un utilisateur connecté dans le navigateur au moment de l’installation ouvre l’application installée sans nouvelle connexion tant que sa session est valide.
 - R4 (prd FR-4) : Après expiration de sa session, un utilisateur se reconnecte dans l’application et retrouve l’écran et le mois qu’il voulait ouvrir, notamment depuis une notification.
@@ -70,7 +70,7 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 3. La recette sur de vrais iPhone et Android couvre les états ouverte, arrière-plan et fermée, sessions valides et expirées, largeurs et cibles tactiles ; les notifications sont aussi vérifiées sur ordinateur et le navigateur conserve ses usages existants (prd RULE-3, RULE-6 à RULE-9 ; FR-15).
 4. La version 2 est disponible en production : l’administrateur gère le planning et Mon équipe sur téléphone, et les participants conservent la dernière version publiée pendant les retouches et conflits (prd FR-8, FR-9, FR-18 ; MVP scope).
 5. Le porteur du projet a relevé SM-1 à SM-4 et les contre-indicateurs : tous les participants ont installé l’application et se sont abonnés aux horizons du PRD, tous valident avant le premier du mois déclaré, et aucune plainte sur la recherche du lien n’est relevée sur le premier cycle complet après la version 1 (prd Success metrics ; détails dans livraison.md).
-6. L’icône fournie par le porteur du projet est intégrée sous le nom « planning serien » avant la sortie de la version 1. La confirmation utilisateur sur l’ouverture des notifications (OQ-2), la politique de rattrapage (OQ-3) et les choix d’identité (OQ-4) sont consignés, avec la recette complète C9 maintenue (prd RULE-9 ; décisions D1 à D5).
+6. L’icône fournie par le porteur du projet est intégrée sous le nom « Planning Serein » avant la sortie de la version 1. La confirmation utilisateur sur l’ouverture des notifications (OQ-2), la politique de rattrapage (OQ-3) et les choix d’identité (OQ-4) sont consignés, avec la recette complète C9 maintenue (prd RULE-9 ; décisions D1 à D5).
 
 ## Boundaries
 
@@ -80,15 +80,16 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Hors périmètre : récupération de mot de passe par e-mail ou en libre-service ; indication des changements non publiés refusée dans le PRD (prd Non-goals, Decisions).
 - Hors périmètre de cette planification : examen du droit applicable, mis de côté à la demande du porteur du projet (décisions D4).
 - Must not change: les comptes et données existants, les rôles, les invitations, les règles d’affectation et de conflit, la validation des déclarations et la clôture des mois ; seule la visibilité de la version publiée change en version 2 (prd Change boundary).
-- Touch point: session et connexion — réutilisation des comptes et contrôles existants, avec retour à la destination et récupération administrateur ; aucun epic n’est encore approuvé (prd FR-3, FR-4, FR-19).
-- Touch point: déclaration et planning — conservation des règles métier et des données ; la visibilité publiée évolue avec R9, pas en version 1 (prd Change boundary, MVP scope).
-- Touch point: services de navigateur, hébergement Vercel et base Neon — livraison du push et stockage nécessaires, sans changement d’hébergement ; les moyens sont à définir par l’architecture (prd Integrations and operations).
-- Le parcours transverse va de l’installation et de l’abonnement à la réception d’un événement, puis à l’ouverture du mois après contrôle de session et de rôle ; il sera réparti entre les epics après validation du découpage (prd UJ-1 à UJ-4).
+- Touch point: session et connexion — comptes et contrôles existants réutilisés, avec retour à l'adresse visée et réinitialisation par l'administrateur (prd FR-3, FR-4, FR-19) ; owner: epic-acces-installe.
+- Touch point: déclaration et planning — règles métier et données conservées ; l'alerte de conflit s'y branche en version 1 (owner: epic-rappel-et-conflit), la visibilité de la version publiée change en version 2 (owner: epic-version-publiee) (prd Change boundary, MVP scope).
+- Touch point: services de notification des navigateurs et clés d'envoi sur Vercel — consommés et configurés (owner: epic-notifications-publication) ; déclenchement planifié du 27 sur Vercel (owner: epic-rappel-et-conflit) ; base Neon : chaque epic crée ses propres tables, sans changement d'hébergement (prd Integrations and operations).
+- Parcours transverse : Alex installe l'application (epic-acces-installe) et active les notifications (epic-notifications-publication) ; une publication l'avertit et le toucher l'amène, après reconnexion si besoin, au planning du mois (epics 1 et 2) ; le 27, le rappel ouvre sa déclaration (epic-rappel-et-conflit), qu'il remplit sur téléphone avec la barre du bas (epic-ecrans-telephone) (prd UJ-1 à UJ-4).
 
 ## References
 
 - prd — _bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version-mobile-pwa.md, Vision, Users and journeys, Features and requirements, Rules, Non-goals, MVP scope, Success metrics, Quality and constraints, Change boundary, Integrations and operations, Data and compliance, Decisions, Open questions.
-- décisions — _bmad-output/initiative-pwa-mobile/decisions-produit.md, D1 à D5 : ouverture des notifications, absence d’alerte pour un envoi non parti, identité de l’application, sujet juridique mis de côté et rattrapage du rappel pendant 24 heures.
+- décisions — _bmad-output/initiative-pwa-mobile/decisions-produit.md, D1 à D5 : ouverture des notifications, absence d’alerte pour un envoi non parti, identité de l’application, sujet juridique mis de côté et rattrapage du rappel pendant 24 heures ; D6, correction du nom sous l’icône.
+- breakdown — _bmad-output/initiative-pwa-mobile/tickets/tickets.toml, les six epics dans l'ordre de construction.
 - glossary — _bmad-output/initiative-pwa-mobile/glossary.md, vocabulaire métier dérivé de prd Glossary.
 - delivery — _bmad-output/initiative-pwa-mobile/livraison.md, versions, parcours, mesures et recette dérivés du PRD.
 - research — _bmad-output/initiative-pwa-mobile/research-app-shell-and-client-data-flow/research-app-shell-and-client-data-flow.md, flux existants, autorisations, session et limites de preuve au commit d8094b8 ; compagnon adopté sans modification.
@@ -109,5 +110,11 @@ Les participants accèdent à leur planning et remplissent leurs déclarations d
 - Decision: 2026-11-23 — Reprise de la réinitialisation par l’administrateur dans l’application ; script opérateur et e-mail écartés pour ce parcours (prd Decisions, FR-19).
 - Decision: 2026-11-23 — OQ-2 résolue : le porteur du projet confirme que les notifications ouvrent le bon écran ; la recette complète C9 reste applicable (décisions D1).
 - Decision: 2026-11-23 — OQ-3 résolue : rappel prévu le 27 à 9 h Ottawa, nouvelles tentatives pendant 24 heures à compter de cette heure prévue, puis abandon de ce rappel, sans alerte à l’administrateur ; l’alerte de conflit métier R14 est conservée (décisions D2, D5).
-- Decision: 2026-11-23 — OQ-4 réglée : le nom sous l’icône est exactement « planning serien » et l’icône sera réalisée et fournie par le porteur du projet avant la sortie de la version 1 (décisions D3).
+- Decision: 2026-11-23 — OQ-4 réglée : le nom sous l’icône est « Planning Serein » (D6 corrige la faute de saisie de D3) et l’icône sera réalisée et fournie par le porteur du projet avant la sortie de la version 1 (décisions D3).
 - Decision: 2026-11-23 — OQ-1 mise de côté à la demande du porteur du projet ; l’examen juridique et l’hypothèse correspondante sont retirés des points à traiter et des conditions de cette planification (décisions D4).
+- Decision: 2026-11-23 — Découpage en six epics approuvé (tickets/tickets.toml) : application unique déployée sur Vercel, donc aucune frontière de déploiement ; la coupe suit les capacités du PRD et ses deux versions. Version 1 : epics 1 à 4 ; version 2 : epics 5 et 6.
+- Decision: 2026-11-23 — Ordre de construction : les notifications (epics 2 et 3) avant les écrans téléphone (epic 4), la partie la plus incertaine d'abord ; le nouveau look arrive en dernier dans la version 1.
+- Decision: 2026-11-23 — Le socle (manifeste, icônes, viewport, outillage de recette) forme les premières stories de l'epic 1, sans epic de socle séparé.
+- Decision: 2026-11-23 — Les décisions communes à plusieurs epics (adresse des écrans et des mois, service worker, clés et bibliothèque d'envoi, stockage des abonnements, relance des envois) sont confiées à `bmad-architecture` avant le raffinement de l'epic 1.
+- Decision: 2026-11-23 — La recette de sortie (C9) est la dernière story de l'epic 4 pour la version 1 et de l'epic 6 pour la version 2.
+- Decision: 2026-11-23 — Les images de public/ (planing-app.png, icone-notif.png, logo-web.png) sont les icônes du porteur du projet prévues par D3 (« oui ce sont mes icônes, tu dois les utiliser ») ; l'application les utilise. Le fichier attendu au Done when 6 est fourni.

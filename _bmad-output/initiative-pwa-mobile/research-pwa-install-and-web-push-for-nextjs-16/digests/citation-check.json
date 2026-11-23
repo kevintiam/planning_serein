@@ -1,0 +1,98 @@
+[
+  {
+    "n": 2,
+    "verdict": "soutient",
+    "quote": "The user needs to have clicked or tapped on the page at least once, at any time, even during a previous page load. / The user needs to have spent at least 30 seconds viewing the page, at any time.",
+    "note": ""
+  },
+  {
+    "n": 22,
+    "verdict": "partiel",
+    "quote": "The `viewport` meta tag is automatically set, and manual configuration is usually unnecessary as the default is sufficient.",
+    "note": "La page confirme le viewport par défaut, export const viewport / generateViewport et les champs width, initialScale, themeColor (plus maximumScale, userScalable, colorScheme, interactiveWidget). viewportFit n'apparaît nulle part sur la page. Elle ne précise pas non plus le contenu du viewport par défaut ni qu'il est « mobile »."
+  },
+  {
+    "n": 24,
+    "verdict": "soutient",
+    "quote": "navigator.serviceWorker.register(new URL('../lib/service-worker.js', import.meta.url), ...) ; source: '/sw.js' ... 'Cache-Control' value: 'no-cache, no-store, must-revalidate' ... 'Content-Security-Policy' value: \"default-src 'self'; script-src 'self'\" ; let subscription: PushSubscription | null = null",
+    "note": ""
+  },
+  {
+    "n": 46,
+    "verdict": "partiel",
+    "quote": "`after` will run for the platform's default or configured max duration of your route.",
+    "note": "La page confirme l'exécution après la réponse et la limite de durée maximale de la route. Elle rattache after à la même invocation via waitUntil (« extends the lifetime of a serverless invocation »). Elle ne dit pas que ce n'est pas une file durable : c'est une déduction du document."
+  },
+  {
+    "n": 41,
+    "verdict": "soutient",
+    "quote": "support execution durations up to 30 minutes for Pro and Enterprise teams",
+    "note": ""
+  },
+  {
+    "n": 42,
+    "verdict": "soutient",
+    "quote": "Pro and Enterprise: 300s default, 800s maximum, and 1800s extended maximum Beta.",
+    "note": "La page indique aussi un maximum étendu de 1800 s en bêta."
+  },
+  {
+    "n": 56,
+    "verdict": "soutient",
+    "quote": "If this directive is absent, the user agent will first look for the child-src directive, then the script-src directive, then finally for the default-src directive, when governing worker execution.",
+    "note": ""
+  },
+  {
+    "n": 57,
+    "verdict": "soutient",
+    "quote": "Yes. If this directive is absent, the user agent will look for the `default-src` directive.",
+    "note": ""
+  },
+  {
+    "n": 58,
+    "verdict": "soutient",
+    "quote": "Workers are in general not governed by the content security policy of the document (or parent worker) that created them. To specify a content security policy for the worker, set a Content-Security-Policy response header for the request which requested the worker script itself.",
+    "note": "Exception signalée par la page : les workers à URL data: ou blob: héritent de la CSP du créateur."
+  },
+  {
+    "n": 72,
+    "verdict": "soutient",
+    "quote": "Chrome uses the current profile to store any data, and it will not be segregated away. ... Cookies are shared and active, any client side storage is accessible",
+    "note": ""
+  },
+  {
+    "n": 50,
+    "verdict": "soutient",
+    "quote": "Chrome on Android is shifting to a new notification user experience from Chrome 155. ... This will run with permission='default' if the non-blocking permission prompt times out. ... we recommend sites tie prompts to relevant context.",
+    "note": ""
+  },
+  {
+    "n": 51,
+    "verdict": "soutient",
+    "quote": "Android 13 (API level 33) and higher supports a runtime permission for sending non-exempt (including Foreground Services (FGS)) notifications from an app: POST_NOTIFICATIONS.",
+    "note": ""
+  },
+  {
+    "n": 65,
+    "verdict": "soutient",
+    "quote": "PWA testing in Lighthouse is deprecated.",
+    "note": "La page dit « deprecated » seulement ; elle ne dit pas que la catégorie a été retirée."
+  },
+  {
+    "n": 47,
+    "verdict": "soutient",
+    "quote": "PayloadTooLarge: The payload size is over the limit of 4 KB. / 404: The request contains an invalid :path value. / Safari doesn't support invisible push notifications. ... If you don't, Safari revokes the push notification permission for your site. / Provide a method for the user to grant permission with a gesture, such as clicking or tapping a button.",
+    "note": "La page HTML n'a rendu que son titre ; le texte a été lu dans la version JSON de la même page sur developer.apple.com."
+  },
+  {
+    "n": 54,
+    "verdict": "soutient",
+    "quote": "\"safari_ios\": { \"version_added\": \"16.4\", \"notes\": [\"Badging is supported for web apps saved to the home screen.\", ...] }",
+    "note": "La vue GitHub tronquait le fichier ; l'entrée a été lue dans la version brute (raw.githubusercontent.com) du même fichier. Le support se limite aux web apps ajoutées à l'écran d'accueil."
+  },
+  {
+    "n": 69,
+    "verdict": "soutient",
+    "quote": "Relationnelles : « sans finalité promotionnelle directe, qui accompagnent l'utilisation d'un produit ou d'un service » ; Prospection : « messages destinés à promouvoir, directement ou indirectement, des produits, des services ou l'image d'une entreprise »",
+    "note": "La page emploie « transactionnelles » et « relationnelles », pas « de service »."
+  }
+]

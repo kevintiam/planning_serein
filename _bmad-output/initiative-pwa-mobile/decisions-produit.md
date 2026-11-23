@@ -24,7 +24,7 @@ L’application n’envoie pas d’alerte à l’administrateur lorsqu’un envo
 
 Réponse : « pour l'icone de lapplication je vais m'en charger et le nom sera planning serien ».
 
-Le nom court sous l’icône sera exactement **planning serien**. Le porteur du projet réalise et fournit l’icône ; la fourniture du fichier reste attendue avant la sortie de la version 1. Le choix du nom et la responsabilité de l’icône sont réglés.
+Le nom court sous l’icône était noté **planning serien** ; le porteur du projet a corrigé cette faute de saisie par D6. Le porteur du projet réalise et fournit l’icône ; la fourniture du fichier reste attendue avant la sortie de la version 1. Le choix du nom et la responsabilité de l’icône sont réglés.
 
 ## D4 — Sujet juridique mis de côté (OQ-1)
 
@@ -38,9 +38,21 @@ Proposition soumise : réessayer pendant 24 heures lorsqu’un rappel ne peut pa
 
 Le rappel reste prévu le 27 à 9 h, heure d’Ottawa. Les nouvelles tentatives de ce rappel manqué sont possibles pendant les 24 heures suivant cette heure prévue ; à l’échéance, ce rappel est abandonné. Chaque tentative utilise la même échéance. Le délai nominal de cinq minutes reste l’objectif de recette ; le rattrapage est la tolérance retenue en cas d’échec du rappel. Les règles des notifications de publication et de conflit restent conservées.
 
+## D6 — Correction du nom sous l’icône (D3)
+
+Question soumise : « planning serien » est-il voulu, ou faut-il écrire « Planning Serein » ? Réponse du porteur du projet, le 2026-11-23 : « c'est une erreur de saisie ».
+
+Le nom court sous l’icône est **Planning Serein**, le nom du produit. Le reste de D3 est inchangé : le porteur du projet réalise et fournit l’icône.
+
+## D7 — Icônes fournies (D3)
+
+Question soumise : les images de `public/` (`planing-app.png`, `icone-notif.png`, `logo-web.png`) sont-elles vos icônes ? Réponse du porteur du projet, le 2026-11-23 : « oui ce sont mes icônes tu dois les utiliser pour la mise à jour de mon application ».
+
+Ces trois fichiers sont les icônes prévues par D3 ; l’application les utilise. Leur rôle respectif reste à confirmer au raffinement de l’epic 1.
+
 ## Situation des points d’origine
 
 - OQ-1 : mise de côté par D4.
 - OQ-2 : ouverture du bon écran confirmée par D1 ; recette complète avant sortie maintenue.
 - OQ-3 : absence d’alerte décidée par D2 et fenêtre de rattrapage décidée par D5.
-- OQ-4 : nom et responsabilité de l’icône réglés par D3 ; fichier de l’icône encore attendu du porteur du projet avant la sortie.
+- OQ-4 : nom et responsabilité de l’icône réglés par D3, nom corrigé par D6, fichiers fournis dans public/ (D7) ; fichier de l’icône encore attendu du porteur du projet avant la sortie.

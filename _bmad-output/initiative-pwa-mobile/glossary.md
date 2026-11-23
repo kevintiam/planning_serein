@@ -17,7 +17,7 @@ Sources : `_bmad-output/initiative-pwa-mobile/prd-version-mobile-pwa/prd-version
 | Publication | Action de l’administrateur qui rend le planning du mois visible aux participants. |
 | Version publiée | Dernier planning publié d’un mois, conservé côté participant pendant la préparation du suivant à partir de la version 2 ; ce n’est pas le brouillon courant. |
 | Conflit du parcours UJ-3 | Tâche attribuée un jour où le participant se déclare indisponible ; cette définition du scénario n’autorise pas à retirer d’autres contrôles de conflit existants (prd Change boundary). |
-| Application installée | Planning Serein ajoutée à l’écran d’accueil du téléphone sous le nom exact « planning serien », et ouverte en plein écran depuis son icône. |
+| Application installée | Planning Serein ajoutée à l’écran d’accueil du téléphone sous le nom « Planning Serein », et ouverte en plein écran depuis son icône. |
 | Notification | Message reçu sur l’appareil, même application fermée : rappel mensuel, publication ou alerte de conflit. |
 | Rappel mensuel | Notification du 27 à 9 h Ottawa invitant les participants abonnés à déclarer le mois suivant. |
 | Abonnement | Accord pour recevoir des notifications sur un appareil ; un utilisateur peut abonner plusieurs appareils, un appareil n’est abonné que pour un compte à la fois. |

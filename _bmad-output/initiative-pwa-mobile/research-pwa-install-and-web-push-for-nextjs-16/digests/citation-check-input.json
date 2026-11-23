@@ -1,0 +1,114 @@
+[
+ {
+  "n": 2,
+  "title": "What does it take to be installable?",
+  "publisher": "Google/web.dev",
+  "url": "https://web.dev/articles/install-criteria",
+  "text_claims": "Pour l'invite automatique de Chrome (beforeinstallprompt), web.dev cite des signaux d'engagement : au moins un clic ou toucher sur la page et environ 30 secondes de consultation."
+ },
+ {
+  "n": 22,
+  "title": "generateViewport",
+  "publisher": "Next.js/Vercel",
+  "url": "https://nextjs.org/docs/app/api-reference/functions/generate-viewport",
+  "text_claims": "Next.js génère un viewport mobile par défaut ; on peut déclarer width, initialScale, viewportFit et themeColor via export const viewport / generateViewport."
+ },
+ {
+  "n": 24,
+  "title": "How to build a PWA with Next.js",
+  "publisher": "Next.js/Vercel",
+  "url": "https://nextjs.org/docs/app/guides/progressive-web-apps",
+  "text_claims": "Le guide PWA de Next.js place le code du service worker dans lib/service-worker.js, enregistré par new URL(..., import.meta.url) ; il montre des en-têtes pour /sw.js avec Cache-Control: no-cache, no-store, must-revalidate et une CSP propre (default-src 'self'; script-src 'self') ; son stockage d'abonnement d'exemple est en mémoire."
+ },
+ {
+  "n": 46,
+  "title": "after",
+  "publisher": "Next.js/Vercel",
+  "url": "https://nextjs.org/docs/app/api-reference/functions/after",
+  "text_claims": "after() de Next.js exécute du travail après l'envoi de la réponse, dans la même fonction et sous sa durée maximale ; ce n'est pas une file durable."
+ },
+ {
+  "n": 41,
+  "title": "Vercel Functions can now run up to 30 minutes",
+  "publisher": "Vercel Changelog",
+  "url": "https://vercel.com/changelog/vercel-functions-can-now-run-up-to-30-minutes",
+  "text_claims": "Un changelog Vercel de juin 2026 annonce que les fonctions peuvent tourner jusqu'à 30 minutes."
+ },
+ {
+  "n": 42,
+  "title": "Vercel Functions Limits",
+  "publisher": "Vercel",
+  "url": "https://vercel.com/docs/functions/limitations",
+  "text_claims": "La page des limites des fonctions Vercel donne une durée maximale de 800 s pour Pro/Enterprise."
+ },
+ {
+  "n": 56,
+  "title": "CSP worker-src",
+  "publisher": "MDN contributors",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/worker-src",
+  "text_claims": "worker-src se replie sur child-src, puis script-src, puis default-src."
+ },
+ {
+  "n": 57,
+  "title": "CSP manifest-src",
+  "publisher": "MDN contributors",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/manifest-src",
+  "text_claims": "manifest-src se replie sur default-src."
+ },
+ {
+  "n": 58,
+  "title": "Content-Security-Policy: CSP in workers",
+  "publisher": "MDN contributors",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy",
+  "text_claims": "Un worker reçoit sa propre CSP depuis les en-têtes de la réponse qui sert son script, pas celle du document."
+ },
+ {
+  "n": 72,
+  "title": "WebAPKs on Android",
+  "publisher": "Google/web.dev",
+  "url": "https://web.dev/articles/webapks",
+  "text_claims": "Le WebAPK de Chrome sur Android utilise le profil Chrome et partage ses cookies et son stockage."
+ },
+ {
+  "n": 50,
+  "title": "Lighter notification prompts on Android",
+  "publisher": "Chrome for Developers",
+  "url": "https://developer.chrome.com/blog/notification-prompts-android",
+  "text_claims": "Chrome Android 155+ introduit une invite de notification plus légère, qui peut se terminer sur l'état default ; le billet recommande de demander la permission dans un contexte lié à l'action."
+ },
+ {
+  "n": 51,
+  "title": "Notification runtime permission",
+  "publisher": "Android Developers",
+  "url": "https://developer.android.com/develop/ui/compose/notifications/notification-permission",
+  "text_claims": "Android 13+ impose une permission d'exécution pour les notifications à l'application (POST_NOTIFICATIONS)."
+ },
+ {
+  "n": 65,
+  "title": "PWA testing in Lighthouse is deprecated",
+  "publisher": "Chrome for Developers",
+  "url": "https://developer.chrome.com/docs/lighthouse/pwa/pwa-cross-browser",
+  "text_claims": "La catégorie PWA de Lighthouse est dépréciée ou retirée."
+ },
+ {
+  "n": 47,
+  "title": "Sending web push notifications in web apps and browsers",
+  "publisher": "Apple Developer",
+  "url": "https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers",
+  "text_claims": "Apple : le contenu d'un push est limité à 4 Ko ; une réponse 404 peut signaler un chemin invalide ; pas de push invisible (sinon révocation) ; permission demandée depuis un geste."
+ },
+ {
+  "n": 54,
+  "title": "browser-compat-data: Navigator/setAppBadge",
+  "publisher": "MDN Browser Compat Data",
+  "url": "https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json",
+  "text_claims": "Données de compatibilité MDN : Navigator.setAppBadge est pris en charge sur Safari iOS depuis 16.4."
+ },
+ {
+  "n": 69,
+  "title": "Communications par voie électronique aux prospects et clients",
+  "publisher": "CNIL",
+  "url": "https://www.cnil.fr/fr/communication-electronique-quelles-regles",
+  "text_claims": "La CNIL distingue les messages relationnels ou de service et la prospection commerciale."
+ }
+]

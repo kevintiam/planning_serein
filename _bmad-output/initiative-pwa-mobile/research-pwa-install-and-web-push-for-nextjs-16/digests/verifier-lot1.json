@@ -1,0 +1,197 @@
+[
+ {
+  "ref": 1,
+  "id": "A1-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "PWA Installability Criteria: Every Browser in 2026",
+   "publisher": "progressivewebapps.com",
+   "url": "https://progressivewebapps.com/fundamentals/installability/",
+   "pub_date": "maj. sept. 2026 (données « as of September 2026 »)",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Pour Chrome, la page liste HTTPS (« the page is served over HTTPS »), name ou short_name, des icônes 192 px et 512 px, start_url et un mode display, avec « prefer_related_applications is absent or false ». Le guide web.dev cité ajoute, pour beforeinstallprompt, des heuristiques d'engagement : au moins un clic ou toucher sur la page et 30 s de consultation.",
+  "cited_source_check": "confirmé (MDN, modifié le 2026-10-06 : Chromium exige « name or short_name », « icons must contain a 192px and a 512px icon », start_url, « display and/or display_override », « prefer_related_applications must be false or not present » ; HTTPS ou localhost/127.0.0.1)",
+  "correction": ""
+ },
+ {
+  "ref": 3,
+  "id": "A1-3",
+  "status": "verified",
+  "independent_source": {
+   "title": "PWA Installability Criteria: Every Browser in 2026",
+   "publisher": "progressivewebapps.com",
+   "url": "https://progressivewebapps.com/fundamentals/installability/",
+   "pub_date": "maj. sept. 2026",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "« Menu installation no longer requires a fetch handler » (depuis Chrome 108 sur Android et 112 sur ordinateur). Selon la page, Chromium ne vérifie plus aucun service worker et Edge sur ordinateur suit le même pipeline.",
+  "cited_source_check": "confirmé. Edge (Microsoft Learn, updated_at 2026-09-02, ms.date 2025-10-09) : « A Progressive Web App (PWA) doesn't need to have a service worker for Microsoft Edge to be able to install the app ». MDN : « While not a requirement for a PWA to be installable ». La liste web.dev ne mentionne ni service worker ni gestionnaire fetch. Écart mineur : la date de la page Edge diffère de celle du rapport (2025-11-07).",
+  "correction": ""
+ },
+ {
+  "ref": 6,
+  "id": "A1-6",
+  "status": "disputed",
+  "independent_source": {
+   "title": "PWA Installability Criteria: Every Browser in 2026",
+   "publisher": "progressivewebapps.com",
+   "url": "https://progressivewebapps.com/fundamentals/installability/",
+   "pub_date": "maj. sept. 2026",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Le raccourci badgé sans WebAPK est confirmé : « a pinned launcher shortcut badged with the Firefox logo, not a WebAPK ». Mais la page ajoute « It launches in Firefox's standalone web-app activity », alors que MDN dit que le raccourci « opens the site in the browser ». En complément, chez Mozilla Bugzilla, le bug 1902265 (ouvert, Firefox for Android) note que les PWA en display: fullscreen gardent les barres système, et le bug 1796434 que display-mode est mal détecté.",
+  "cited_source_check": "confirmé pour MDN (raccourci badgé, pas de WebAPK, « opens the site in the browser ») ; la page Mozilla Support n'a pas pu être chargée (erreur du site)",
+  "correction": "Firefox Android propose l'installation depuis son menu, mais crée un raccourci badgé Firefox plutôt qu'un WebAPK (MDN). Les sources divergent sur l'ouverture : MDN dit « dans le navigateur », progressivewebapps.com (sept. 2026) dit dans l'activité web-app autonome de Firefox. Le mode autonome semble donc assuré, avec des écarts connus : fullscreen non immersif (bug 1902265) et détection de display-mode peu fiable. À vérifier sur appareil."
+ },
+ {
+  "ref": 13,
+  "id": "A2-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "iOS 26 and iPadOS 26: Changed web app behaviour on the home screen",
+   "publisher": "heise online",
+   "url": "https://heise.de/-10749652",
+   "pub_date": "2025-10-10",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Sous iOS/iPadOS 26, ajouter un site à l'écran d'accueil depuis la feuille de partage de Safari l'ouvre par défaut comme app web, sans manifeste ni balise meta, et un interrupteur du dialogue permet de désactiver « Ouvrir en tant qu'app web ». Pour iOS 27, le guide Apple iOS 27 (support.apple.com/en-us/guide/iphone/iphea86e5236/27/ios/27) donne le même parcours : Partager, Ajouter à l'écran d'accueil, « Turn on Open as Web App », Ajouter. Il ne redit pas l'état par défaut, et aucune source ne signale de changement depuis 26. Le bouton Partager se trouve dans le menu de la page quand les onglets sont en disposition compacte.",
+  "cited_source_check": "confirmé (WebKit Safari 26.0 : « By default, every website added to the Home Screen opens as a web app », « no longer requires a manifest file », « never required Service Workers », désactivable à l'ajout ; guide Apple iOS 26 : mêmes étapes, ne mentionne pas l'état par défaut)",
+  "correction": ""
+ },
+ {
+  "ref": 18,
+  "id": "A3-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "Manifest Incubations",
+   "publisher": "W3C Web Incubator Community Group (WICG)",
+   "url": "https://wicg.github.io/manifest-incubations/",
+   "pub_date": "s.d.",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "BeforeInstallPromptEvent est défini dans un « unofficial proposal » regroupant des fonctions « which Chromium has shipped but do not have commitments / implementations from other user agents ». L'agent « MAY » émettre l'événement, et l'exemple précise « The prompt() method can only be used once ». progressivewebapps.com ajoute qu'un second prompt() lève InvalidStateError, mais qu'après un refus Chromium peut émettre un nouvel événement : l'appel unique vaut donc par événement.",
+  "cited_source_check": "confirmé en partie (MDN, modifié le 2026-10-26 : « There's no guaranteed time this event is fired », statut « Limited availability », exemple qui garde l'événement puis appelle prompt() au clic ; l'extrait ne montre pas de badge « Non-standard »)",
+  "correction": ""
+ },
+ {
+  "ref": 21,
+  "id": "A3-4",
+  "status": "verified",
+  "independent_source": {
+   "title": "PWA Installability Criteria: Every Browser in 2026",
+   "publisher": "progressivewebapps.com",
+   "url": "https://progressivewebapps.com/fundamentals/installability/",
+   "pub_date": "maj. sept. 2026",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "beforeinstallprompt ne s'émet que dans les navigateurs Chromium (Chrome, Edge, Samsung Internet) et ne s'émet ni dans Safari ni dans Firefox : « Firefox never fires beforeinstallprompt ». Il n'existe donc pas d'invite programmée sur Firefox Android ni sur Safari iOS.",
+  "cited_source_check": "confirmé (guide Next.js, maj. 2026-07-30 : composant InstallPrompt avec les étapes Partager → « Add to Home Screen » pour iOS, masqué en standalone, « Don't show install button if already installed » ; beforeinstallprompt « does not work on Safari iOS » ; MDN : « This is not supported on iOS »)",
+  "correction": ""
+ },
+ {
+  "ref": 32,
+  "id": "B2-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "Re-engage users with push messages",
+   "publisher": "Microsoft Learn (Edge)",
+   "url": "https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/push",
+   "pub_date": "maj. 2026-09-02 (ms.date 2023-11-13)",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Le parcours Web Push officiel d'Edge n'ajoute au service worker qu'un gestionnaire push, qui appelle showNotification dans waitUntil. Il n'exige ni interception fetch ni cache. Que ce choix « domine » pour ce périmètre reste un jugement du rapport.",
+  "cited_source_check": "confirmé en partie. Le guide Next.js (maj. 2026-07-30) montre un worker limité à push + notificationclick, sans fetch ni cache, mais le place dans lib/service-worker.js, enregistré via new URL('../lib/service-worker.js', import.meta.url), donc via le bundler ; seuls ses en-têtes de sécurité visent /sw.js. Le bug WebKit 268797 est confirmé : statut NEW, commentaire du 2026-11-13 « Still reproducible on iOS 27.2.1 ».",
+  "correction": ""
+ },
+ {
+  "ref": 33,
+  "id": "B2-2",
+  "status": "verified",
+  "independent_source": {
+   "title": "@serwist/next – package data API",
+   "publisher": "jsDelivr",
+   "url": "https://data.jsdelivr.com/v1/packages/npm/@serwist/next",
+   "pub_date": "s.d. (lu le 2026-11-22)",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "jsDelivr indique les tags latest 9.5.15 et preview 10.0.0-preview.14. Sur le registre npm, 9.5.15 est publiée le 2026-11-17T00:43Z et 9.5.14 le 2026-11-16. Le guide PWA de Next.js (Vercel, maj. 2026-07-30) indique que Serwist fournit des exemples d'intégration Next.js pour Turbopack et pour webpack ; l'exemple Turbopack utilise toutefois @serwist/turbopack, pas le mode configurateur.",
+  "cited_source_check": "confirmé (doc Serwist « Configurator mode » : « The service worker is then built after Next.js has prerendered everything » ; « Since configurator mode does not depend on webpack internals, it works with Turbopack as well »)",
+  "correction": ""
+ },
+ {
+  "ref": 99,
+  "id": "T3-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "PWA Installability Criteria: Every Browser in 2026",
+   "publisher": "progressivewebapps.com",
+   "url": "https://progressivewebapps.com/fundamentals/installability/",
+   "pub_date": "maj. sept. 2026",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "La page dit que Chrome Android crée un WebAPK seulement avec les services Google Play, sinon un raccourci badgé : « On devices without Google Play services, Chrome creates a browser-badged shortcut ». L'installation par menu n'exige plus de gestionnaire fetch depuis Chrome 108 sur Android et 112 sur ordinateur. Côté version, Chromium Dash (Google, fetch_milestone_schedule?mstone=158) donne pour M158 un early stable le 2026-11-04 et un stable le 2026-11-17. Chrome 159 est en bêta depuis le 2026-11-12 : 158 est donc bien la stable de fin novembre 2026.",
+  "cited_source_check": "confirmé (blog Chrome : « since version 108 on mobile and 112 on Desktop », il parle de « mobile », pas d'Android ; MDN : WebAPK pour « Chrome on devices with Google Mobile Services (GMS) »)",
+  "correction": ""
+ },
+ {
+  "ref": 40,
+  "id": "C1-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "web-push (README)",
+   "publisher": "web-push-libs (GitHub)",
+   "url": "https://github.com/web-push-libs/web-push",
+   "pub_date": "s.d. (branche principale lue le 2026-11-22)",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "La clé publique VAPID est passée au navigateur comme applicationServerKey de pushManager.subscribe(), et le serveur appelle setVapidDetails(subject, publicKey, privateKey). Pour le contenu : « In order to encrypt the payload, the pushSubscription must have a keys object with p256dh and auth values ». Le guide Next.js sépare aussi NEXT_PUBLIC_VAPID_PUBLIC_KEY, exposée au client, de VAPID_PRIVATE_KEY, réservée au serveur.",
+  "cited_source_check": "non ouvert",
+  "correction": ""
+ },
+ {
+  "ref": 41,
+  "id": "C1-2",
+  "status": "verified",
+  "independent_source": {
+   "title": "web-push 4.0.0",
+   "publisher": "ReversingLabs Spectra Assure Community (secure.software)",
+   "url": "https://secure.software/npm/packages/web-push/4.0.0",
+   "pub_date": "« Published: 17 days ago » au 2026-11-22, soit vers le 2026-11-05/06",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "La fiche place la publication de 4.0.0 vers le 5 ou 6 novembre 2026. Le package.json de web-push@4.0.0 servi par unpkg contient « \"type\": \"module\" », main src/index.js et engines node >= 16, ce qui confirme le passage en ESM. Sur le registre npm, 4.0.0 date du 2026-11-06T11:44:33Z, 3.6.7 du 2024-01-16T13:48:01Z et 3.6.6 du 2023-09-14. Le README GitHub montre encore « const webpush = require('web-push') ».",
+  "cited_source_check": "confirmé. Le registre npm indique latest = 4.0.0, publiée le 2026-11-06. Dans le ticket #772, marco-c écrit le 2026-11-06 « I've just published version 4.0.0! » ; le ticket est clos et lié à la PR #961 « feat: migrate package to ESM ». La release GitHub v4.0.0 est datée du « 10 Nov », après la publication npm.",
+  "correction": ""
+ },
+ {
+  "ref": 42,
+  "id": "C1-3",
+  "status": "verified",
+  "independent_source": {
+   "title": "@pushforge/builder 2.0.4 – README",
+   "publisher": "PushForge (via jsDelivr)",
+   "url": "https://cdn.jsdelivr.net/npm/@pushforge/builder@2.0.4/README.md",
+   "pub_date": "s.d.",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "« Traditional web push libraries rely on Node.js-specific APIs (crypto.createECDH, https.request) that don't work in modern edge runtimes ». Son tableau comparatif donne web-push à « No » pour Vercel Edge et pour Cloudflare Workers. Cette source vient d'un concurrent et peut dater de la 3.x. L'argument Prisma relève du contexte du projet et n'a pas été vérifié.",
+  "cited_source_check": "confirmé pour web-push (README : « Web Push library for Node.js », s'appuie sur https.request, https.Agent et les Buffer Node) ; block65 et la référence des fonctions Vercel non ouverts",
+  "correction": ""
+ },
+ {
+  "ref": 45,
+  "id": "C1-6",
+  "status": "verified",
+  "independent_source": {
+   "title": "Serverless Background Jobs and Message Queues in 2026: Major Options Compared",
+   "publisher": "Upstash",
+   "url": "https://upstash.com/blog/serverless-background-jobs-and-message-queues-every-major-option-in-2026",
+   "pub_date": "2026-07-10",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Le tableau liste « Vercel Queues (beta) ». Le texte précise que « queue messages do retry, until the message TTL expires » et qu'il n'y a « no dead-letter queue » côté Vercel. L'auteur, Upstash, est un concurrent.",
+  "cited_source_check": "confirmé. La page vercel.com/docs/queues (last_updated 2026-09-03, et non plus 2026-02-27) dit « Vercel Queues are available in Beta on all plans », avec retries automatiques et livraison at-least-once. La page /docs/queues/concepts (2026-09-10) dit « Vercel Queues doesn't have a built-in dead-letter queue » : les messages empoisonnés se traitent avec le callback retry ou maxDeliveries.",
+  "correction": ""
+ }
+]
