@@ -1,6 +1,6 @@
 'use client';
 /** Le formulaire transmet ses valeurs (useState) au hook ; le hook les envoie au backend avec fetch. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { afterLogin } from '../domain/addresses.js';
 import { clearInvitation } from './useInvitation.js';
@@ -13,6 +13,12 @@ export function useAuthForm(mode, retour) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // À l'ouverture de la connexion ou de l'inscription, le code d'invitation en mémoire est oublié tout de suite,
+  // même si c'est la garde serveur qui a détecté l'expiration (le bouton retour restaurerait sinon la vue
+  // administrateur depuis le cache du routeur, avec son code).
+  useEffect(() => {
+    clearInvitation();
+  }, []);
   /**
    * @param event  événement submit du formulaire (pour bloquer le rechargement de la page)
    * @param values valeurs des useState du formulaire, par exemple { email, password }
@@ -35,8 +41,6 @@ export function useAuthForm(mode, retour) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'La requête a échoué.');
-      // La garde serveur peut avoir demandé cette connexion sans passer par un 401 côté navigateur.
-      clearInvitation();
       router.replace(mode === 'login' ? afterLogin(data.user?.role, retour) : '/espace');
       router.refresh();
     } catch (err) {

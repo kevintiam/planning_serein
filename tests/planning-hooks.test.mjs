@@ -206,20 +206,27 @@ test('Actions du planning, session et clôture du mois dans les hooks', async (t
       assert.deepEqual(redirects, ['/participant/planning/2026-11']);
     });
 
-    await t.test('Après renvoi serveur, la connexion oublie l’invitation et vérifie le rôle', async (t) => {
-      t.mock.method(globalThis, 'fetch', async (url) => {
-        if (url === '/api/invitation') return Response.json({ invitation: 'secret' });
-        if (url === '/api/auth/login') return Response.json({ user: PARTICIPANT });
-        return Response.json({});
-      });
-      await render(planning).invite();
-      assert.equal(render(planning).invitation, 'secret');
-      values = [];
-      await render(() => useAuthForm('login', '/admin/equipe/2026-12')).submit(event, {});
-      assert.deepEqual(redirects, ['/espace']);
-      values = [];
-      assert.equal(render(planning).invitation, '');
-    });
+    await t.test(
+      'Après renvoi serveur, la connexion oublie l’invitation dès son ouverture et vérifie le rôle',
+      async (t) => {
+        t.mock.method(globalThis, 'fetch', async (url) => {
+          if (url === '/api/invitation') return Response.json({ invitation: 'secret' });
+          if (url === '/api/auth/login') return Response.json({ user: PARTICIPANT });
+          return Response.json({});
+        });
+        await render(planning).invite();
+        assert.equal(render(planning).invitation, 'secret');
+        // Ouverture du formulaire (montage) : le code est oublié avant toute saisie, bouton retour compris.
+        // La connexion n'efface plus rien : le code absent ensuite prouve l'effacement au montage.
+        values = [];
+        const login = render(() => useAuthForm('login', '/admin/equipe/2026-12'));
+        effect();
+        await login.submit(event, {});
+        assert.deepEqual(redirects, ['/espace']);
+        values = [];
+        assert.equal(render(planning).invitation, '');
+      },
+    );
 
     await t.test('L’inscription conserve son contrat et redirige vers l’espace du compte', async (t) => {
       const body = {

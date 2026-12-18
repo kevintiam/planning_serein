@@ -15,7 +15,7 @@ function update(value) {
   for (const listener of listeners) listener();
 }
 
-/** Une expiration, une déconnexion ou une nouvelle authentification clôt la session précédente. */
+/** Oublie le code : 401 protégé, déconnexion, ou ouverture de la connexion ou de l'inscription. */
 export function clearInvitation() {
   update(null);
 }

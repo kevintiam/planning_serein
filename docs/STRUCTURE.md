@@ -179,8 +179,9 @@ de nouveau la session et le rôle. Un mauvais mot de passe laisse le retour inta
 à `/espace` et la déconnexion volontaire à `/connexion`.
 
 Le code d’invitation reste en mémoire pendant les changements de vue de son administrateur.
-`useInvitation` le réserve à ce compte et l’efface en cas de 401 protégé, de déconnexion ou de nouvelle
-authentification, y compris après une redirection du serveur.
+`useInvitation` le réserve à ce compte et l’efface en cas de 401 protégé, de déconnexion, ou dès l’ouverture
+de la connexion ou de l’inscription, y compris après une redirection du serveur (le bouton retour ne le
+réaffiche donc pas).
 
 ## 5. Les commandes du quotidien
 
