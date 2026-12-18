@@ -30,8 +30,12 @@ planning_serein/
 │   │   ├── connexion/page.jsx  ← /connexion
 │   │   ├── inscription/page.jsx← /inscription
 │   │   ├── espace/page.jsx     ← /espace       redirige vers /admin ou /participant
-│   │   ├── admin/page.jsx      ← /admin        espace administrateur (protégé)
-│   │   ├── participant/page.jsx← /participant  espace participant (protégé)
+│   │   ├── admin/[[...vue]]/page.jsx       ← /admin/<planning|equipe>/<AAAA-MM>
+│   │   │                                      espace administrateur (protégé)
+│   │   ├── participant/[[...vue]]/page.jsx ← /participant/<disponibilites|planning>/<AAAA-MM>
+│   │   │                                      espace participant (protégé)
+│   │   │                                      une adresse incomplète ou invalide redirige
+│   │   │                                      vers sa forme complète
 │   │   ├── error.jsx           ← page d'erreur
 │   │   ├── not-found.jsx       ← page 404
 │   │   │
@@ -72,8 +76,9 @@ planning_serein/
 │   │   └── Feedback.jsx        ← messages d'erreur / de succès
 │   │
 │   ├── hooks/                  ── L'ÉTAT ET LES ACTIONS (navigateur ; seuls à faire fetch())
-│   │   ├── useWorkspace.js     ← assemble les autres hooks pour Workspace
-│   │   ├── usePlanning.js      ← mois affiché, chargement, publier, retirer…
+│   │   ├── useWorkspace.js     ← assemble les autres hooks pour Workspace ; seule
+│   │   │                          fonction de navigation (garde, puis nouvelle adresse)
+│   │   ├── usePlanning.js      ← chargement du mois reçu, publier, retirer…
 │   │   ├── useDeclaration.js   ← sélection des jours d'absence
 │   │   ├── useTaskForm.js      ← formulaire de tâche + personnes libres
 │   │   └── useAuthForm.js      ← envoi connexion / inscription
@@ -87,7 +92,8 @@ planning_serein/
 │   │
 │   ├── domain/                 ── OUTILS PURS (utilisables partout)
 │   │   ├── activities.js       ← liste fixe des activités (menu + contrôle serveur)
-│   │   ├── calendar.js         ← jours du mois, mois suivant, dispos par jour…
+│   │   ├── addresses.js        ← adresses de l'espace : lire (resolveView), construire (viewPath)
+│   │   ├── calendar.js         ← mois courant (heure d'Ottawa), jours du mois, mois suivant…
 │   │   └── format.js           ← initiales des avatars
 │   │
 │   └── proxy.js                ← contrôle de l'en-tête Origin avant toutes les routes /api (CSRF)
@@ -136,6 +142,7 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | La fenêtre « Attribuer une tâche » | `TaskDialog.jsx` (affichage) + `useTaskForm.js` (comportement) |
 | Une règle métier (qui est disponible ? quand publier ?) | `src/app/api/*/route.js` et `src/lib/planning.js` |
 | La liste des activités proposées | `src/domain/activities.js` |
+| Les sections de l'espace ou la forme de leurs adresses | `src/domain/addresses.js` |
 | Les formats acceptés (longueur du mot de passe, dates…) | `src/lib/validation.js` |
 | Une nouvelle table ou colonne | `prisma/schema.prisma`, puis `npm run db:dev -- --name nom` |
 | Une nouvelle route API | un dossier dans `src/app/api/` (`route.js`) + l'appel `fetch` dans un hook de `src/hooks/` |
@@ -145,6 +152,13 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 1. **300 lignes maximum** par fichier.
 2. **Au moins un commentaire** par fichier.
 3. Les **composants `.jsx` n'appellent jamais le réseau** : le `fetch` se fait dans un hook.
+
+Règle de conception, non vérifiée par le script : **l'adresse porte la section et le mois** de l'espace
+connecté (`/admin/equipe/2026-12`, `/participant/planning/2026-11`…). La page serveur les lit et les
+passe à `Workspace` ; aucun `useState` n'en garde de copie. Pour changer de section ou de mois, passer
+par `navigate` de `useWorkspace.js`, seule fonction qui demande confirmation s'il reste des changements
+non enregistrés, puis change l'adresse. Le mois courant vient de `currentMonth()` (`src/domain/calendar.js`),
+à l'heure d'Ottawa.
 
 ## 5. Les commandes du quotidien
 

@@ -15,15 +15,24 @@ import InstallHelp from './InstallHelp.jsx';
 import Toast from './Toast.jsx';
 import ActivityFilter from './ActivityFilter.jsx';
 import { generateIcs, downloadIcs } from '../domain/ics.js';
+import { SECTIONS } from '../domain/addresses.js';
+
+// Libellés des onglets par rôle ; les identifiants et leur ordre viennent de SECTIONS (seule source).
+const TAB_LABELS = {
+  admin: { planning: 'Planning mensuel', equipe: 'Mon équipe' },
+  participant: { disponibilites: 'Mes disponibilités', planning: 'Mes tâches' },
+};
 
 /**
  * Espace connecté (admin ou participant) : barre latérale, en-tête, indicateurs,
- * calendrier ou tableau selon l'onglet, et fenêtres (tâche, code d'invitation).
+ * calendrier ou tableau selon la section, et fenêtres (tâche, code d'invitation).
  * @param user utilisateur fourni par la page serveur (vérifié côté serveur)
+ * @param section section lue dans l'adresse par la page serveur
+ * @param month mois « AAAA-MM » lu dans l'adresse par la page serveur
  */
-export default function Workspace({ user }) {
-  const model = useWorkspace(user);
-  const { data, month, tab, setTab, busy, loading } = model;
+export default function Workspace({ user, section, month }) {
+  const model = useWorkspace(user, section, month);
+  const { data, busy, loading } = model;
   const admin = user.role === 'admin';
   const [activityFilter, setActivityFilter] = useState('');
   const [exportedMsg, setExportedMsg] = useState('');
@@ -53,15 +62,9 @@ export default function Workspace({ user }) {
     return data.tasks.filter((t) => t.title === activityFilter);
   }, [data?.tasks, activityFilter]);
   // Onglets [identifiant, libellé] selon le rôle.
-  const tabs = admin
-    ? [
-        ['planning', 'Planning mensuel'],
-        ['equipe', 'Mon équipe'],
-      ]
-    : [
-        ['disponibilites', 'Mes disponibilités'],
-        ['planning', 'Mes tâches'],
-      ];
+  const tabs = SECTIONS[user.role].map((key) => [key, TAB_LABELS[user.role][key]]);
+  // Mêmes conditions que les flèches de mois : pas de navigation pendant une action ou un chargement.
+  const navDisabled = busy || model.declaration.busy || loading;
   // true si au moins une tâche est en conflit (la publication est alors bloquée).
   const conflicts = data?.tasks.some((task) => task.conflict);
   // Nombre de personnes disponibles par jour, affiché dans chaque case (admin seulement).
@@ -74,8 +77,9 @@ export default function Workspace({ user }) {
         user={user}
         admin={admin}
         tabs={tabs}
-        tab={tab}
-        onTab={setTab}
+        section={section}
+        onTab={model.setTab}
+        tabsDisabled={navDisabled}
         onSignOut={model.signOut}
         signOutDisabled={busy || model.declaration.busy}
       />
@@ -83,7 +87,7 @@ export default function Workspace({ user }) {
         {/* Fil d'Ariane : équipe / onglet actif, et badge du rôle. */}
         <header>
           <span>
-            {user.team_name} / {tabs.find(([key]) => key === tab)?.[1]}
+            {user.team_name} / {tabs.find(([key]) => key === section)?.[1]}
           </span>
           <span className="badge green">{admin ? 'Administrateur' : 'Participant'}</span>
         </header>
@@ -93,9 +97,9 @@ export default function Workspace({ user }) {
             <div>
               <p className="eyebrow">L’ÉQUIPE, EN HARMONIE</p>
               <h1>
-                {tab === 'disponibilites'
+                {section === 'disponibilites'
                   ? 'À chacun ses disponibilités.'
-                  : tab === 'equipe'
+                  : section === 'equipe'
                     ? 'Votre équipe, réunie.'
                     : 'Un mois bien organisé.'}
               </h1>
@@ -105,7 +109,7 @@ export default function Workspace({ user }) {
                   : 'Un espace personnel, simple et utile.'}
               </p>
             </div>
-            {admin && tab === 'equipe' && (
+            {admin && section === 'equipe' && (
               <button className="primary" onClick={model.askInvite} disabled={busy}>
                 Générer un code d’invitation
               </button>
@@ -155,9 +159,9 @@ export default function Workspace({ user }) {
               month={month}
               onMove={model.changeMonth}
               onToday={model.resetToday}
-              disabled={busy || model.declaration.busy || loading}
+              disabled={navDisabled}
             >
-              {tab === 'planning' && Boolean(data?.tasks?.length) && (
+              {section === 'planning' && Boolean(data?.tasks?.length) && (
                 <>
                   <button
                     type="button"
@@ -180,7 +184,7 @@ export default function Workspace({ user }) {
                 </>
               )}
               {/* Publication impossible sans tâche, déjà publiée, ou avec des conflits. */}
-              {admin && tab === 'planning' && (
+              {admin && section === 'planning' && (
                 <button
                   className="primary"
                   onClick={model.publish}
@@ -196,9 +200,9 @@ export default function Workspace({ user }) {
               </p>
             ) : !data ? (
               <p className="empty">Impossible de charger le planning. Réessayez en rechargeant la page.</p>
-            ) : tab === 'disponibilites' ? (
+            ) : section === 'disponibilites' ? (
               <AvailabilityCalendar month={month} declaration={model.declaration} />
-            ) : tab === 'equipe' ? (
+            ) : section === 'equipe' ? (
               <TeamTable data={data} />
             ) : (
               <>

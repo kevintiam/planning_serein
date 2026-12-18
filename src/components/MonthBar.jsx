@@ -18,8 +18,9 @@ function Chevron({ d }) {
 }
 /**
  * Titre du mois et flèches précédent / suivant.
+ * @param month mois affiché, lu dans l'adresse
  * @param onMove appelé avec -1 ou +1
- * @param onToday appelé pour revenir au mois courant
+ * @param onToday appelé pour revenir au mois courant (heure d'Ottawa)
  * @param children boutons d'action affichés à droite (ex. « Publier »)
  */
 export default function MonthBar({ month, onMove, onToday, disabled, children }) {

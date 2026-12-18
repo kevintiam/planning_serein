@@ -1,10 +1,38 @@
 /** Tests purs : calendrier, validateurs et hachage des mots de passe. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyAvailability, monthDays, shiftMonth, toggleWeekday } from '../src/domain/calendar.js';
+import * as calendar from '../src/domain/calendar.js';
 import { isValidDate, isValidMonth, isValidTime, isValidEmail, isValidUuid } from '../src/lib/validation.js';
 import { hashPassword, verifyPassword } from '../src/lib/crypto.js';
 import { oldestOpenMonth } from '../src/lib/planning.js';
+
+const { currentMonth, dailyAvailability, monthDays, shiftMonth, todayKey, toggleWeekday } = calendar;
+
+test('Case du jour à l’heure d’Ottawa, cohérente avec le mois courant', () => {
+  // 1er décembre 03:00 UTC = 30 novembre 22:00 à Ottawa : la case du 30 novembre est celle du jour.
+  assert.equal(todayKey(new Date('2026-12-01T03:00:00Z')), '2026-11-30');
+  assert.equal(todayKey(new Date('2026-12-01T05:00:00Z')), '2026-12-01');
+  // Heure d'été (UTC−4) et passage d'une année à l'autre.
+  assert.equal(todayKey(new Date('2026-07-15T03:59:59Z')), '2026-07-14');
+  assert.equal(todayKey(new Date('2027-01-01T04:59:59Z')), '2026-12-31');
+  const now = new Date('2026-12-01T03:00:00Z');
+  assert.equal(currentMonth(now), todayKey(now).slice(0, 7));
+});
+
+test('Mois courant à l’heure d’Ottawa, quel que soit le fuseau de la machine (C17)', () => {
+  // 1er décembre 03:00 UTC = 30 novembre 22:00 à Ottawa (UTC−5) : encore novembre.
+  assert.equal(currentMonth(new Date('2026-12-01T03:00:00Z')), '2026-11');
+  assert.equal(currentMonth(new Date('2026-12-01T04:59:59Z')), '2026-11');
+  assert.equal(currentMonth(new Date('2026-12-01T05:00:00Z')), '2026-12');
+  // Heure d'été (UTC−4) : le 1er août commence à 04:00 UTC.
+  assert.equal(currentMonth(new Date('2026-08-01T03:59:59Z')), '2026-07');
+  assert.equal(currentMonth(new Date('2026-08-01T04:00:00Z')), '2026-08');
+  // Passage d'une année à l'autre.
+  assert.equal(currentMonth(new Date('2027-01-01T04:59:59Z')), '2026-12');
+  assert.equal(currentMonth(new Date('2027-01-01T05:00:00Z')), '2027-01');
+  // Une seule définition du format de mois : la couche serveur reprend celle du domaine.
+  assert.equal(isValidMonth, calendar.isValidMonth);
+});
 
 test('Mois terminé : seulement lorsqu’il est fini dans tous les fuseaux (UTC−12)', () => {
   // 1er décembre 05:00 UTC = 30 novembre 17:00 en UTC−12 : novembre est encore ouvert.

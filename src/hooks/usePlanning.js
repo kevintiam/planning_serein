@@ -2,19 +2,29 @@
 /** Chargement mensuel annulable, actions serveur (fetch) et messages communs au tableau. */
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { currentMonth, shiftMonth } from '../domain/calendar.js';
-/** État principal de l'espace : mois affiché, données, messages et actions serveur. */
-export function usePlanning() {
+/**
+ * Dernier code d'invitation généré dans cet onglet du navigateur.
+ * Changer de section ou de mois change le paramètre de [[...vue]] : le routeur Next remonte alors
+ * Workspace (nouvelle clé de cache) et ses états repartent de zéro. Le code, affiché une seule fois,
+ * disparaîtrait au premier changement d'onglet ou de mois ; il est donc gardé ici.
+ * Écrit seulement par invite(), donc dans le navigateur (au rendu serveur, il reste vide) ;
+ * effacé à la déconnexion et à l'expiration de la session, pour ne jamais passer à un autre compte.
+ */
+let lastInvitation = '';
+/**
+ * État principal de l'espace : données du mois affiché, messages et actions serveur.
+ * @param month mois « AAAA-MM » lu dans l'adresse (aucune copie locale : l'adresse est la seule source)
+ */
+export function usePlanning(month) {
   const router = useRouter();
-  const [month, setMonth] = useState(currentMonth);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   // busy = une action est en cours : les boutons sont désactivés.
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  // Dernier code d'invitation généré (visible une seule fois).
-  const [invitation, setInvitation] = useState('');
+  // Dernier code d'invitation généré (visible une seule fois), conservé au remontage.
+  const [invitation, setInvitation] = useState(() => lastInvitation);
   // Recharge les données du mois affiché : GET /api/planning?month=AAAA-MM.
   const reload = useCallback(
     async (signal) => {
@@ -33,7 +43,7 @@ export function usePlanning() {
     },
     [month],
   );
-  // Chargement à chaque changement de mois. La requête précédente est annulée
+  // Chargement à chaque changement du mois reçu en paramètre. La requête précédente est annulée
   // pour qu'une réponse lente n'écrase pas le mois le plus récent.
   useEffect(() => {
     const controller = new AbortController();
@@ -45,8 +55,10 @@ export function usePlanning() {
       .catch((err) => {
         if (err.name === 'AbortError') return;
         // Session expirée : retour à la page de connexion.
-        if (err.status === 401) router.replace('/connexion');
-        else setError(err.message);
+        if (err.status === 401) {
+          lastInvitation = '';
+          router.replace('/connexion');
+        } else setError(err.message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -88,9 +100,10 @@ export function usePlanning() {
   }
   /** Nouveau code d'invitation. La confirmation est demandée par ConfirmDialog avant cet appel. */
   async function invite() {
-    await mutate('/api/invitation', 'POST', {}, 'Nouveau code créé. Copiez-le maintenant.', (result) =>
-      setInvitation(result.invitation),
-    );
+    await mutate('/api/invitation', 'POST', {}, 'Nouveau code créé. Copiez-le maintenant.', (result) => {
+      lastInvitation = result.invitation;
+      setInvitation(result.invitation);
+    });
   }
   /** Déconnexion (POST /api/auth/logout) puis retour à la page de connexion. */
   async function logout() {
@@ -103,6 +116,7 @@ export function usePlanning() {
         body: '{}',
       });
       if (!response.ok) throw new Error('La déconnexion a échoué.');
+      lastInvitation = '';
       router.replace('/connexion');
       router.refresh();
     } catch (err) {
@@ -111,7 +125,6 @@ export function usePlanning() {
     }
   }
   return {
-    month,
     data,
     loading,
     busy,
@@ -121,10 +134,6 @@ export function usePlanning() {
     reload,
     invite,
     logout,
-    // Passe au mois précédent (-1) ou suivant (+1).
-    moveMonth: (amount) => setMonth((value) => shiftMonth(value, amount)),
-    // Revient au mois en cours.
-    todayMonth: () => setMonth(currentMonth()),
     publish: () => mutate('/api/publish', 'POST', { month }, 'Planning publié.'),
     removeTask: (id) => {
       if (window.confirm('Retirer cette tâche du planning ?')) {
