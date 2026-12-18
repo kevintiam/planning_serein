@@ -3,7 +3,7 @@
  * @description Sessions : création, lecture du cookie, contrôle des rôles et limite de tentatives.
  *
  * - requireUser(request, role) : routes API → { user } ou { error } (réponse 401/403 prête).
- * - pageUser(role)             : pages serveur → utilisateur, ou redirection.
+ * - pageUser(role, path)       : pages serveur → utilisateur, ou redirection.
  * - createSession(userId)      : crée la ligne Session et renvoie le jeton du cookie.
  * - isRateLimited(key, max)    : compteur anti force brute (table RateLimit).
  * - clientIp(request)          : adresse IP du client (derrière un proxy de confiance).
@@ -13,6 +13,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { loginPath } from '@/domain/addresses.js';
 import { prisma } from '@/lib/prisma.js';
 import { sha256, randomToken } from '@/lib/crypto.js';
 
@@ -103,12 +104,13 @@ export async function requireUser(request, role) {
 }
 
 /**
- * Protège une page serveur. Sans session → /connexion ; mauvais rôle → son propre espace.
+ * Protège une page serveur. Le retour à la vue demandée reste soumis au contrôle de rôle.
  * @param {'admin'|'participant'} [role]
+ * @param {string} [path] chemin complet si une vue est demandée
  */
-export async function pageUser(role) {
+export async function pageUser(role, path) {
   const user = await getUserFromToken((await cookies()).get(COOKIE_NAME)?.value);
-  if (!user) redirect('/connexion');
+  if (!user) redirect(loginPath(path));
   if (role && user.role !== role) redirect(user.role === 'admin' ? '/admin' : '/participant');
   return user;
 }

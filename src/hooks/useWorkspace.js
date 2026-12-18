@@ -14,7 +14,7 @@ import { viewPath } from '../domain/addresses.js';
  */
 export function useWorkspace(user, section, month) {
   const router = useRouter();
-  const planning = usePlanning(month);
+  const planning = usePlanning(month, user);
   const declaration = useDeclaration(user, month, planning.data, planning.reload);
   // Date de la fenêtre « Attribuer une tâche » ('' = fenêtre fermée).
   const [taskDay, setTaskDay] = useState('');

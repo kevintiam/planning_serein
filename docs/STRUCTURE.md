@@ -27,7 +27,7 @@ planning_serein/
 │   │   ├── layout.jsx          ← squelette HTML commun + polices (next/font)
 │   │   ├── globals.css         ← importe tous les styles de styles/
 │   │   ├── page.jsx            ← /             accueil public
-│   │   ├── connexion/page.jsx  ← /connexion
+│   │   ├── connexion/page.jsx  ← /connexion avec un paramètre retour facultatif
 │   │   ├── inscription/page.jsx← /inscription
 │   │   ├── espace/page.jsx     ← /espace       redirige vers /admin ou /participant
 │   │   ├── admin/[[...vue]]/page.jsx       ← /admin/<planning|equipe>/<AAAA-MM>
@@ -78,6 +78,8 @@ planning_serein/
 │   ├── hooks/                  ── L'ÉTAT ET LES ACTIONS (navigateur ; seuls à faire fetch())
 │   │   ├── useWorkspace.js     ← assemble les autres hooks pour Workspace ; seule
 │   │   │                          fonction de navigation (garde, puis nouvelle adresse)
+│   │   ├── useSessionRequest.js← requêtes protégées et redirection commune sur 401
+│   │   ├── useInvitation.js    ← code en mémoire pour l’administrateur qui l’a créé
 │   │   ├── usePlanning.js      ← chargement du mois reçu, publier, retirer…
 │   │   ├── useDeclaration.js   ← sélection des jours d'absence
 │   │   ├── useTaskForm.js      ← formulaire de tâche + personnes libres
@@ -92,7 +94,7 @@ planning_serein/
 │   │
 │   ├── domain/                 ── OUTILS PURS (utilisables partout)
 │   │   ├── activities.js       ← liste fixe des activités (menu + contrôle serveur)
-│   │   ├── addresses.js        ← adresses de l'espace : lire (resolveView), construire (viewPath)
+│   │   ├── addresses.js        ← vues (resolveView, viewPath) et retour (loginPath, afterLogin)
 │   │   ├── calendar.js         ← mois courant (heure d'Ottawa), jours du mois, mois suivant…
 │   │   └── format.js           ← initiales des avatars
 │   │
@@ -143,6 +145,7 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | Une règle métier (qui est disponible ? quand publier ?) | `src/app/api/*/route.js` et `src/lib/planning.js` |
 | La liste des activités proposées | `src/domain/activities.js` |
 | Les sections de l'espace ou la forme de leurs adresses | `src/domain/addresses.js` |
+| Le retour après expiration | `pageUser` dans `src/lib/auth.js`, `useSessionRequest.js` et `useAuthForm.js` |
 | Les formats acceptés (longueur du mot de passe, dates…) | `src/lib/validation.js` |
 | Une nouvelle table ou colonne | `prisma/schema.prisma`, puis `npm run db:dev -- --name nom` |
 | Une nouvelle route API | un dossier dans `src/app/api/` (`route.js`) + l'appel `fetch` dans un hook de `src/hooks/` |
@@ -160,6 +163,25 @@ par `navigate` de `useWorkspace.js`, seule fonction qui demande confirmation s'i
 non enregistrés, puis change l'adresse. Le mois courant vient de `currentMonth()` (`src/domain/calendar.js`),
 à l'heure d'Ottawa.
 
+### Retour après expiration de la session
+
+Quand une page demande une connexion, `pageUser` utilise `loginPath` avec le chemin complet de la vue.
+Ainsi, `/participant/planning/2026-11` mène à `/connexion?retour=%2Fparticipant%2Fplanning%2F2026-11`.
+Les entrées `/espace`, `/admin` et `/participant` mènent à `/connexion` sans destination précise.
+
+Les lectures et écritures protégées de l’espace passent par `useSessionRequest`. Sur un 401, ce hook
+appelle `loginPath` avec le chemin affiché. Aucune saisie n’est transmise à la connexion et aucune action
+n’est rejouée. Un 403 ou une panne réseau laisse l’utilisateur sur sa vue.
+
+Après une connexion réussie, `afterLogin` accepte un seul chemin complet du rôle renvoyé par le serveur,
+sans requête ni fragment. Sinon, `/espace` sélectionne l’accueil du compte. La page d’arrivée vérifie
+de nouveau la session et le rôle. Un mauvais mot de passe laisse le retour intact. L’inscription mène
+à `/espace` et la déconnexion volontaire à `/connexion`.
+
+Le code d’invitation reste en mémoire pendant les changements de vue de son administrateur.
+`useInvitation` le réserve à ce compte et l’efface en cas de 401 protégé, de déconnexion ou de nouvelle
+authentification, y compris après une redirection du serveur.
+
 ## 5. Les commandes du quotidien
 
 | Commande | Quand |
@@ -168,4 +190,5 @@ non enregistrés, puis change l'adresse. Le mois courant vient de `currentMonth(
 | `npm test` | Après une modification de la logique |
 | `npm run check` | Avant de commiter |
 | `npm run build` | Pour vérifier que tout compile |
+| `npm run test:http` | Après le build, pour tester les redirections, les pages et les ressources locales |
 | `npm run format` | Pour réaligner l'indentation |

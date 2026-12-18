@@ -2,11 +2,14 @@
 /** Le formulaire transmet ses valeurs (useState) au hook ; le hook les envoie au backend avec fetch. */
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { afterLogin } from '../domain/addresses.js';
+import { clearInvitation } from './useInvitation.js';
 /**
  * Gère l'envoi du formulaire de connexion ou d'inscription.
  * @param mode 'login' (→ POST /api/auth/login) ou 'register' (→ POST /api/auth/register)
+ * @param retour paramètre fourni par la page de connexion
  */
-export function useAuthForm(mode) {
+export function useAuthForm(mode, retour) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -32,8 +35,9 @@ export function useAuthForm(mode) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'La requête a échoué.');
-      // Succès : le cookie de session est posé. /espace redirige ensuite vers /admin ou /participant selon le rôle.
-      router.replace('/espace');
+      // La garde serveur peut avoir demandé cette connexion sans passer par un 401 côté navigateur.
+      clearInvitation();
+      router.replace(mode === 'login' ? afterLogin(data.user?.role, retour) : '/espace');
       router.refresh();
     } catch (err) {
       setError(err.message);

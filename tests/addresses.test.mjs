@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveView, viewPath, SECTIONS } from '../src/domain/addresses.js';
+import { afterLogin, loginPath, resolveView, viewPath, SECTIONS } from '../src/domain/addresses.js';
 
 // 18 décembre 2026 à midi à Ottawa : le mois courant est 2026-12.
 const NOW = new Date('2026-12-18T17:00:00Z');
@@ -79,4 +79,58 @@ test('viewPath construit la forme complète, celle que resolveView rend', () => 
   const view = resolveView('admin', ['equipe', '2026-12'], NOW);
   assert.equal(view.path, viewPath('admin', view.section, view.month));
   assert.equal(resolveView('admin', view.path.split('/').slice(2), NOW).redirect, false);
+});
+
+test('Chaque vue traverse la connexion une seule fois et reste réservée à son rôle', () => {
+  assert.equal(loginPath(), '/connexion');
+  for (const [role, sections] of Object.entries(SECTIONS)) {
+    for (const section of sections) {
+      const path = viewPath(role, section, '2026-11');
+      const login = loginPath(path);
+      assert.equal(login, `/connexion?retour=%2F${role}%2F${section}%2F2026-11`);
+      const retour = new URL(login, 'https://planning.test').searchParams.get('retour');
+      assert.equal(afterLogin(role, retour), path);
+      assert.equal(afterLogin(role === 'admin' ? 'participant' : 'admin', retour), '/espace');
+    }
+  }
+});
+
+test('Un retour doit être unique, interne, complet et déjà sous sa forme canonique', () => {
+  const path = '/admin/planning/2026-11';
+  for (const retour of [
+    undefined,
+    null,
+    [path],
+    [path, path],
+    '',
+    '/espace',
+    '/admin',
+    '/admin/planning',
+    '/admin/inconnu/2026-11',
+    '/admin/disponibilites/2026-11',
+    '/admin/planning/2026-13',
+    '/admin/planning/2026-1',
+    'https://externe.test' + path,
+    '//externe.test' + path,
+    '/' + path,
+    path.slice(1),
+    path + '/',
+    path + '/suite',
+    path + '?test',
+    path + '#fragment',
+    path + '\n',
+    '/admin/../admin/planning/2026-11',
+    '/admin\\planning/2026-11',
+    '/admin/%70lanning/2026-11',
+    '/admin/planning%2F2026-11',
+    path + '%3Ftest',
+    path + '%23fragment',
+    path + '%',
+    encodeURIComponent(path),
+  ]) {
+    assert.equal(afterLogin('admin', retour), '/espace', String(retour));
+  }
+  for (const role of [undefined, 'inconnu', '__proto__', 'toString']) {
+    assert.equal(afterLogin(role, path), '/espace');
+  }
 });

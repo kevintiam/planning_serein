@@ -1,12 +1,14 @@
 'use client';
 /** Les options sont demandées au serveur et annulées si la date change. */
 import { useState, useEffect } from 'react';
+import { useSessionRequest } from './useSessionRequest.js';
 /**
  * Formulaire « Attribuer une tâche ».
  * @param initialDay date cliquée dans le calendrier
  * @param onSaved appelé après la création (recharge et ferme la fenêtre)
  */
 export function useTaskForm(initialDay, onSaved) {
+  const request = useSessionRequest();
   const [form, setForm] = useState({
     day: initialDay,
     start: '19:00',
@@ -36,12 +38,7 @@ export function useTaskForm(initialDay, onSaved) {
     }
     // GET /api/available?day&start&end ; controller.signal annule la requête si l'horaire change.
     const query = new URLSearchParams({ day: form.day, start: form.start, end: form.end });
-    fetch(`/api/available?${query}`, { signal: controller.signal, cache: 'no-store' })
-      .then(async (response) => {
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || 'La requête a échoué.');
-        return result;
-      })
+    request(`/api/available?${query}`, { signal: controller.signal, cache: 'no-store' })
       .then((result) => {
         setMembers(result.members);
         setSummary(result.summary ?? null);
@@ -53,7 +50,7 @@ export function useTaskForm(initialDay, onSaved) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [form.day, form.start, form.end]);
+  }, [form.day, form.start, form.end, request]);
   /** Crée la tâche ; en cas d'erreur, la fenêtre reste ouverte avec le message. */
   async function submit(event) {
     event.preventDefault();
@@ -61,13 +58,11 @@ export function useTaskForm(initialDay, onSaved) {
     setError('');
     try {
       // POST /api/tasks avec les valeurs du formulaire (useState).
-      const response = await fetch('/api/tasks', {
+      await request('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'La requête a échoué.');
       await onSaved();
     } catch (err) {
       setError(err.message);

@@ -1,12 +1,14 @@
 'use client';
 /** Sélection locale puis envoi explicite du mois : aucune sauvegarde cachée. */
 import { useEffect, useState } from 'react';
+import { useSessionRequest } from './useSessionRequest.js';
 import { oldestOpenMonth, toggleWeekday } from '../domain/calendar.js';
 /**
  * Déclaration d'absences du participant pour le mois affiché.
  * Les clics modifient une sélection locale ; rien n'est envoyé avant « Enregistrer » ou « Valider ».
  */
 export function useDeclaration(user, month, data, reload) {
+  const request = useSessionRequest();
   const [days, setDays] = useState([]);
   // dirty = des changements ne sont pas encore enregistrés.
   const [dirty, setDirty] = useState(false);
@@ -56,13 +58,11 @@ export function useDeclaration(user, month, data, reload) {
     setWarning('');
     try {
       // PUT /api/declarations : remplace les absences du mois.
-      const response = await fetch('/api/declarations', {
+      const result = await request('/api/declarations', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ month, days, confirm }),
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'La requête a échoué.');
       await reload();
       setDirty(false);
       setMessage(

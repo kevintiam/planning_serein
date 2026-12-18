@@ -33,3 +33,7 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-aide-installation.md`
   summary: Sur Android, une invite `beforeinstallprompt` émise avant l'hydratation (chargement complet de l'espace connecté sur un téléphone lent) serait perdue pour la visite, faute de navigation client qui la fasse réémettre ; le bouton « Installer » n'apparaîtrait pas (la mini-barre native de Chrome reste disponible). Sévérité medium, non vérifiée.
   evidence: Non observé : en headless, la capture du layout a toujours précédé l'événement. À trancher en mesurant sur un vrai Android lent ; la parade (script en ligne avant hydratation) demande de revoir la règle figée « window lu après le montage » du plan.
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-retour-connexion.md`
+  summary: Effacer le code d’invitation dès l’arrivée sur `/connexion`, et pas seulement après un 401 vu par le navigateur, une déconnexion ou une connexion réussie.
+  evidence: Medium, vérifié dans Chrome avec une base PGlite jetable le 2026-12-18. La session de l’administrateur expire, puis il change de mois et la garde serveur l’envoie sur `/connexion?retour=…`. Le bouton retour restaure alors la vue depuis le cache du routeur Next et réaffiche le code, jusqu’au 401 de `/api/planning`. Le défaut existait déjà au commit `ea98ebe`. Correction probable : appeler `clearInvitation()` au montage du formulaire de connexion.

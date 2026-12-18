@@ -8,9 +8,10 @@ import PlanningPreview from './PlanningPreview.jsx';
 /**
  * Formulaire partagé par /connexion et /inscription.
  * @param mode 'login' (connexion) ou 'register' (inscription)
+ * @param retour destination à vérifier après la connexion
  */
-export default function AuthForm({ mode }) {
-  const { submit, busy, error } = useAuthForm(mode);
+export default function AuthForm({ mode, retour }) {
+  const { submit, busy, error } = useAuthForm(mode, retour);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

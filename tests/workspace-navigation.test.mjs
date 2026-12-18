@@ -28,6 +28,9 @@ const runtime = {
   useCallback(fn) {
     return fn;
   },
+  useSyncExternalStore(subscribe, read) {
+    return read();
+  },
   useTransition() {
     return [
       pending,
@@ -41,23 +44,28 @@ const runtime = {
 };
 // Faux routeur : garde chaque router.push(adresse, options) et vérifie qu'il est fait en transition.
 let pushes = [];
+let path;
+const replacements = [];
 globalThis.workspaceHookRuntime = runtime;
 globalThis.workspaceRouter = {
+  usePathname: () => path,
   push: (url, options) => {
     assert.ok(inTransition, 'router.push hors de startTransition');
     pushes.push([url, options]);
   },
-  replace() {},
+  replace: (url) => replacements.push(url),
   refresh() {},
 };
 const moduleUrl = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
 const react = moduleUrl(
-  'export const { useState, useEffect, useCallback, useTransition } = globalThis.workspaceHookRuntime;',
+  'export const { useState, useEffect, useCallback, useTransition, useSyncExternalStore } = globalThis.workspaceHookRuntime;',
 );
-const router = moduleUrl('export const useRouter = () => globalThis.workspaceRouter;');
+const router = moduleUrl(
+  'export const useRouter = () => globalThis.workspaceRouter, usePathname = globalThis.workspaceRouter.usePathname;',
+);
 const loader = registerHooks({
   resolve(specifier, context, next) {
-    if (/\/src\/hooks\/use(Workspace|Planning|Declaration)\.js$/.test(context.parentURL ?? '')) {
+    if (/\/src\/hooks\/use\w+\.js$/.test(context.parentURL ?? '')) {
       if (specifier === 'react') return { url: react, shortCircuit: true };
       if (specifier === 'next/navigation') return { url: router, shortCircuit: true };
     }
@@ -82,6 +90,8 @@ let useWorkspace;
 
 /** Nouvel espace monté sur une adresse : états, routeur et confirmations remis à zéro. */
 function open(user, section, month) {
+  path = `/${user.role}/${section}/${month}`;
+  replacements.length = 0;
   values = [];
   pushes = [];
   asked = [];
@@ -167,6 +177,22 @@ test('Navigation de l’espace : une seule fonction, garde puis nouvelle adresse
       render().setTab('planning');
       assert.deepEqual(pushes, [['/participant/planning/2027-02', { scroll: false }]]);
       assert.equal(asked.length, 4);
+    });
+
+    await t.test('La déconnexion volontaire demande confirmation et ne propose aucun retour', async (t) => {
+      const render = open(PARTICIPANT, 'disponibilites', '2027-02');
+      const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ loggedOut: true }));
+      render().declaration.toggle('2027-02-03');
+      answer = false;
+      render().signOut();
+      assert.equal(request.mock.callCount(), 0);
+      answer = true;
+      render().signOut();
+      await new Promise(setImmediate);
+      assert.equal(asked.length, 2);
+      assert.equal(request.mock.callCount(), 1);
+      assert.equal(request.mock.calls[0].arguments[0], '/api/auth/logout');
+      assert.deepEqual(replacements, ['/connexion']);
     });
   } finally {
     loader.deregister();
