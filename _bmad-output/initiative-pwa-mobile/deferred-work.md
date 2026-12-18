@@ -1,0 +1,32 @@
+# Travail reporté
+
+- source_plan: none
+  summary: Aide à l'installation (bouton là où le navigateur le permet, aide pas à pas sur iPhone, masquée une fois installée) et ouverture connectée de l'application installée (epic-acces-installe R2, R3).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; livrable indépendant du socle installable, suivi par epic-acces-installe.
+- source_plan: none
+  summary: Adresse propre de chaque section et de chaque mois, et retour à l'adresse visée après reconnexion (epic-acces-installe R4, R5).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; livrable indépendant du socle installable, suivi par epic-acces-installe.
+- source_plan: none
+  summary: Réinitialisation par l'administrateur du mot de passe d'un participant, avec changement obligatoire du mot de passe provisoire (epic-acces-installe R6, R7).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; livrable indépendant du socle installable, suivi par epic-acces-installe.
+- source_plan: none
+  summary: Notifications de publication, abonnement par appareil, file d'envois avec relance et passage périodique (epic-notifications-publication).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; epic distinct du découpage approuvé dans tickets.toml.
+- source_plan: none
+  summary: Rappel du 27 à 9 h Ottawa et alerte de conflit à l'administrateur (epic-rappel-et-conflit).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; epic distinct du découpage approuvé dans tickets.toml.
+- source_plan: none
+  summary: Barre du bas, écrans participant sans défilement horizontal dès 360 px, actualisation au retour et recette de sortie V1 (epic-ecrans-telephone).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; epic distinct du découpage approuvé dans tickets.toml.
+- source_plan: none
+  summary: Conservation de la dernière version publiée pendant les retouches et conflits (epic-version-publiee, version 2).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; epic distinct du découpage approuvé dans tickets.toml.
+- source_plan: none
+  summary: Gestion du planning et de Mon équipe par l'administrateur sur téléphone et recette de sortie V2 (epic-administrateur-telephone, version 2).
+  evidence: Séparé de la demande « passer à PWA » le 2026-12-17 ; epic distinct du découpage approuvé dans tickets.toml.
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-socle-installable.md`
+  summary: Outillage de recette sur appareils (iPhone et Android avec Chrome), prévu dans le socle de epic-acces-installe.
+  evidence: Le socle a été limité le 2026-12-17 au manifeste, aux icônes, au viewport et à la CSP ; l'outillage de recette forme une story suivante de l'epic.
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-socle-installable.md`
+  summary: `npm run test:http` échoue à `scripts/smoke-http.mjs:50` : Next 16.4.5 (build webpack) ne produit plus de préchargement `<link …woff2>` des polices next/font, et l'assertion attend ce préchargement.
+  evidence: Même échec au commit de départ 73224bf1f4febaa1dfee84b960952e22ec6eabe2 reconstruit à part ; `.next/server/next-font-manifest.json` a une section `app` vide ; les polices restent servies depuis /_next/static/media.

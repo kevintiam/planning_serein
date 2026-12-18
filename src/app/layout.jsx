@@ -1,4 +1,4 @@
-/** Mise en page racine (App Router) : langue, titre de l'onglet, polices et styles globaux. */
+/** Mise en page racine (App Router) : langue, titre et icônes, viewport, polices et styles globaux. */
 import { Fraunces, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
 
@@ -19,10 +19,27 @@ const display = Fraunces({
 const body = Hanken_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--font-body' });
 
 // Titre et description de l'onglet du navigateur et des moteurs de recherche.
+// Le lien vers le manifeste (src/app/manifest.js) est ajouté par Next.js.
 export const metadata = {
   title: 'Planning Serein',
   description: 'Les disponibilités de chacun, un planning pour tous.',
+  icons: {
+    // Icône d'onglet : symbole de logo-web.png. L'icône 192 de l'application est dans le manifeste.
+    icon: [{ url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }],
+    // Icône de l'écran d'accueil de l'iPhone : Safari la préfère aux icônes du manifeste.
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  // Nom affiché sous l'icône sur iPhone.
+  appleWebApp: { title: 'Planning Serein' },
 };
+
+// Viewport mobile : largeur de l'appareil, zoom laissé libre ; themeColor colore la barre d'Android.
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#1e5443',
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>

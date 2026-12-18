@@ -20,6 +20,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data:",
   // Les hooks n'appellent que nos propres routes /api.
   "connect-src 'self'",
+  // Manifeste de l'application installable (src/app/manifest.js), servi par le site.
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

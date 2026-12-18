@@ -46,6 +46,31 @@ try {
   const homeHtml = await home.text();
   const scripts = [...homeHtml.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(scripts.length && scripts.every((src) => src.startsWith('/_next/')), scripts.join(', '));
+  // Socle PWA : CSP du manifeste et balises d'installation dans la page.
+  assert.match(csp, /manifest-src 'self'/);
+  assert.match(homeHtml, /<link rel="manifest" href="\/manifest\.webmanifest"/);
+  assert.match(
+    homeHtml,
+    /<link rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png" sizes="180x180"/,
+  );
+  assert.match(homeHtml, /<link rel="icon" href="\/icons\/favicon-32\.png" sizes="32x32"/);
+  assert.match(homeHtml, /<meta name="theme-color" content="#1e5443"/);
+  // Manifeste et icônes servis sans session (aucun cookie, aucune redirection).
+  const manifest = await fetch(origin + '/manifest.webmanifest', { redirect: 'manual' });
+  assert.equal(manifest.status, 200);
+  assert.match(manifest.headers.get('content-type') ?? '', /^application\/manifest\+json/);
+  const app = await manifest.json();
+  assert.equal(app.name, 'Planning Serein');
+  const iconPaths = [
+    ...app.icons.map((icon) => icon.src),
+    '/icons/apple-touch-icon.png',
+    '/icons/favicon-32.png',
+  ];
+  for (const path of [...iconPaths, '/favicon.ico']) {
+    const response = await fetch(origin + path, { redirect: 'manual' });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type') ?? '', /^image\//, path);
+  }
   // Polices hébergées par le site (next/font) : préchargées depuis /_next/static/media, rien chez Google.
   assert.match(homeHtml, /<link[^>]+href="\/_next\/static\/media\/[^"]+\.woff2"/);
   assert.doesNotMatch(homeHtml + csp, /fonts\.(googleapis|gstatic)\.com/);
@@ -77,7 +102,7 @@ try {
   });
   assert.equal(invalid.status, 400);
   console.log(
-    'PASS HTTP : en-têtes de sécurité, pages publiques, redirections, session obligatoire, protection Origin et validation.',
+    'PASS HTTP : en-têtes de sécurité, manifeste et icônes, pages publiques, redirections, session obligatoire, protection Origin et validation.',
   );
 } finally {
   // Arrête toujours le serveur, même si un test échoue.

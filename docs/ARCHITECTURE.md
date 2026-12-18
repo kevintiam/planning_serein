@@ -62,11 +62,16 @@ Après chaque connexion réussie, les sessions expirées et les compteurs échus
 supprimés (`purgeExpired`) : les tables restent petites sans tâche planifiée.
 
 En production, `next.config.mjs` ajoute deux en-têtes :
-- `Content-Security-Policy` : scripts, styles, polices, requêtes et formulaires
-  limités au site lui-même. `'unsafe-inline'` reste nécessaire pour les petits
-  scripts en ligne de Next.js, faute de nonce.
+- `Content-Security-Policy` : scripts, styles, polices, requêtes, manifeste
+  (`manifest-src 'self'`) et formulaires limités au site lui-même. `'unsafe-inline'`
+  reste nécessaire pour les petits scripts en ligne de Next.js, faute de nonce.
 - `Strict-Transport-Security` : HTTPS obligatoire pendant 2 ans, sous-domaines inclus.
 Ils sont absents en développement, où Next.js a besoin d'eval, d'un websocket et du HTTP.
+Le manifeste `src/app/manifest.js`, servi sans session à `/manifest.webmanifest`, rend
+le site installable ; ses icônes sont des PNG générés une fois dans `public/icons/`
+(depuis `public/planing-app.png`, favicon depuis le symbole de `public/logo-web.png`),
+avec `public/favicon.ico` (16, 32 et 48 px, même symbole) ; `tests/manifest.test.mjs`
+vérifie les dimensions des PNG et les images du `.ico`.
 
 Les polices (Fraunces pour les titres, Hanken Grotesk pour le texte) sont chargées
 par `next/font/google` dans `src/app/layout.jsx` : téléchargées au build, puis
