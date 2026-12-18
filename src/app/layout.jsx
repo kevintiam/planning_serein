@@ -1,5 +1,6 @@
 /** Mise en page racine (App Router) : langue, titre et icônes, viewport, polices et styles globaux. */
 import { Fraunces, Hanken_Grotesk } from 'next/font/google';
+import InstallPromptCapture from '../components/InstallPromptCapture.jsx';
 import './globals.css';
 
 // Polices téléchargées au moment du build et servies par le site lui-même (/_next/static/media) :
@@ -43,7 +44,11 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        {/* Invite d'installation d'Android captée pour tout le document ; affichée dans l'espace connecté. */}
+        <InstallPromptCapture />
+        {children}
+      </body>
     </html>
   );
 }

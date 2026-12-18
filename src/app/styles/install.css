@@ -1,0 +1,60 @@
+/* Aide à l'installation (InstallHelp.jsx) : encart de l'espace connecté, sur téléphone seulement. */
+.install-help {
+  position: relative;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.install-help h2 {
+  margin: 8px 0 0;
+  /* Laisse la place du bouton de fermeture, en haut à droite. */
+  padding-right: 36px;
+  font-size: 22px;
+}
+
+.install-help h2 + p {
+  margin: 6px 0 16px;
+}
+
+/* Cibles tactiles d'au moins 44 × 44 px sur téléphone (C6). */
+.install-help button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Bouton × de panels.css, agrandi à 44 px et rapproché du coin. */
+.install-help .close {
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+}
+
+/* Étapes iPhone : l'attribut hidden les masque tant que l'aide est repliée. */
+.install-help ol {
+  margin: 14px 0 0;
+  padding-left: 22px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.install-help li + li {
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .install-help {
+    padding: 16px 18px 18px;
+  }
+}
+
+/* Rien à installer sur papier. */
+@media print {
+  .install-help {
+    display: none;
+  }
+}

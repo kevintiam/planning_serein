@@ -30,3 +30,6 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-socle-installable.md`
   summary: `npm run test:http` échoue à `scripts/smoke-http.mjs:50` : Next 16.4.5 (build webpack) ne produit plus de préchargement `<link …woff2>` des polices next/font, et l'assertion attend ce préchargement.
   evidence: Même échec au commit de départ 73224bf1f4febaa1dfee84b960952e22ec6eabe2 reconstruit à part ; `.next/server/next-font-manifest.json` a une section `app` vide ; les polices restent servies depuis /_next/static/media.
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-aide-installation.md`
+  summary: Sur Android, une invite `beforeinstallprompt` émise avant l'hydratation (chargement complet de l'espace connecté sur un téléphone lent) serait perdue pour la visite, faute de navigation client qui la fasse réémettre ; le bouton « Installer » n'apparaîtrait pas (la mini-barre native de Chrome reste disponible). Sévérité medium, non vérifiée.
+  evidence: Non observé : en headless, la capture du layout a toujours précédé l'événement. À trancher en mesurant sur un vrai Android lent ; la parade (script en ligne avant hydratation) demande de revoir la règle figée « window lu après le montage » du plan.

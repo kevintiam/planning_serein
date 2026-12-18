@@ -11,6 +11,7 @@ import TaskDialog from './TaskDialog.jsx';
 import Sidebar from './Sidebar.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import InvitationBox from './InvitationBox.jsx';
+import InstallHelp from './InstallHelp.jsx';
 import Toast from './Toast.jsx';
 import ActivityFilter from './ActivityFilter.jsx';
 import { generateIcs, downloadIcs } from '../domain/ics.js';
@@ -117,6 +118,8 @@ export default function Workspace({ user }) {
               warning={model.declaration.warning}
               onClear={() => setExportedMsg('')}
             />
+          {/* Aide à l’installation : téléphone seulement, jamais dans l’application installée. */}
+          <InstallHelp />
           {/* Nouveau code : affiché une seule fois avec copie en un clic. */}
           {model.invitation && <InvitationBox invitation={model.invitation} />}
           {/* Trois indicateurs du mois, différents pour l’admin et le participant. */}
