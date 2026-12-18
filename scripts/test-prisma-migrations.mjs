@@ -2,6 +2,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { spawn } from 'node:child_process';
+import { readdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 // PostgreSQL en mémoire (PGlite), exposé sur une socket locale pour Prisma.
 const pg = new PGlite();
@@ -27,19 +28,33 @@ async function command(args, url) {
 try {
   await server.start();
   const url = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?sslmode=disable`;
+  // Toutes les migrations du dépôt, dans l'ordre de leur nom (horodatage), comme Prisma les applique.
+  const expected = (await readdir('prisma/migrations', { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const applied = async () =>
+    (
+      await pg.query(
+        'SELECT migration_name, started_at FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY started_at, migration_name',
+      )
+    ).rows;
   // Deux déploiements de suite : le second ne doit rien refaire (idempotence).
   await command(['migrate', 'deploy'], url);
-  await command(['migrate', 'deploy'], url);
-  const applied = await pg.query(
-    'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL',
+  const first = await applied();
+  assert.deepEqual(
+    first.map((row) => row.migration_name),
+    expected,
   );
-  assert.equal(applied.rows.length, 1);
-  assert.equal(applied.rows[0].migration_name, '20261108000000_init');
+  await command(['migrate', 'deploy'], url);
+  assert.deepEqual(await applied(), first);
   await command(
     ['migrate', 'diff', '--from-config-datasource', '--to-schema', 'prisma/schema.prisma', '--exit-code'],
     url,
   );
-  console.log('PASS Prisma Migrate : déploiement initial, second passage idempotent et schéma conforme.');
+  console.log(
+    `PASS Prisma Migrate : ${expected.length} migrations appliquées dans l’ordre, second passage idempotent et schéma conforme.`,
+  );
 } finally {
   await server.stop();
   await pg.close();

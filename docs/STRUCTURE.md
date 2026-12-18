@@ -20,7 +20,8 @@ planning_serein/
 │   ├── schema.prisma           ← les tables : Team, User, Session, Declaration,
 │   │                              Absence, Task, Schedule, RateLimit
 │   └── migrations/
-│       └── 20261108000000_init/migration.sql   ← le SQL qui crée les tables
+│       ├── 20261108000000_init/migration.sql   ← le SQL qui crée les tables
+│       └── 20261218000000_mot_de_passe_provisoire/migration.sql ← colonne users.must_change_password
 │
 ├── src/
 │   ├── app/                    ── PAGES ET ROUTES (Next.js App Router)
@@ -47,11 +48,13 @@ planning_serein/
 │   │   │   ├── layout.css      ← en-tête, titres, indicateurs, panneau
 │   │   │   ├── calendar.css    ← grilles du calendrier, cases, tâches
 │   │   │   ├── panels.css      ← tableau d'équipe, fenêtres (dialogues)
+│   │   │   ├── password.css    ← réinitialisation du mot de passe (cibles de 44 px)
 │   │   │   └── responsive.css  ← adaptations mobile / tablette
 │   │   │
 │   │   └── api/                ── ROUTES API (côté serveur)
 │   │       ├── auth/register/  ← POST  inscription
 │   │       ├── auth/login/     ← POST  connexion
+│   │       ├── auth/password/  ← POST  remplacer le mot de passe provisoire
 │   │       ├── auth/logout/    ← POST  déconnexion
 │   │       ├── auth/me/        ← GET   utilisateur connecté
 │   │       ├── planning/       ← GET   données d'un mois
@@ -59,7 +62,8 @@ planning_serein/
 │   │       ├── available/      ← GET   personnes libres sur un créneau (admin)
 │   │       ├── tasks/          ← POST / DELETE  attribuer / retirer une tâche (admin)
 │   │       ├── publish/        ← POST  publier le mois (admin)
-│   │       └── invitation/     ← POST  nouveau code d'invitation (admin)
+│   │       ├── invitation/     ← POST  nouveau code d'invitation (admin)
+│   │       └── members/[id]/password/ ← POST  réinitialiser le mot de passe d'un participant (admin)
 │   │
 │   ├── components/             ── L'INTERFACE (affichage uniquement)
 │   │   ├── Workspace.jsx       ← l'espace connecté : assemble tout le reste
@@ -71,6 +75,7 @@ planning_serein/
 │   │   ├── NobodyAvailable.jsx ← message « personne n'est disponible »
 │   │   ├── ConfirmDialog.jsx   ← petite fenêtre de confirmation
 │   │   ├── TeamTable.jsx       ← tableau « Mon équipe »
+│   │   ├── PasswordResetBox.jsx← confirmation et mot de passe provisoire (affiché une fois)
 │   │   ├── AuthForm.jsx        ← formulaire connexion / inscription
 │   │   ├── PlanningPreview.jsx ← colonne décorative de l'accueil
 │   │   └── Feedback.jsx        ← messages d'erreur / de succès
@@ -83,10 +88,12 @@ planning_serein/
 │   │   ├── usePlanning.js      ← chargement du mois reçu, publier, retirer…
 │   │   ├── useDeclaration.js   ← sélection des jours d'absence
 │   │   ├── useTaskForm.js      ← formulaire de tâche + personnes libres
-│   │   └── useAuthForm.js      ← envoi connexion / inscription
+│   │   ├── usePasswordReset.js ← réinitialisation par l'admin : confirmer, envoyer, afficher une fois
+│   │   └── useAuthForm.js      ← envoi connexion / inscription, changement du mot de passe provisoire
 │   │
 │   ├── lib/                    ── CODE SERVEUR PARTAGÉ (jamais envoyé au navigateur)
 │   │   ├── auth.js             ← sessions, cookie, contrôle des rôles, limite de tentatives
+│   │   ├── password-reset.js   ← mot de passe provisoire et réinitialisation (transaction)
 │   │   ├── crypto.js           ← bcrypt, jetons aléatoires, empreintes SHA-256
 │   │   ├── prisma.js           ← client Prisma (connexion à Neon)
 │   │   ├── planning.js         ← dates, filtres Prisma (qui est disponible ?), conflits, verrou
@@ -110,8 +117,11 @@ planning_serein/
 │
 ├── tests/
 │   ├── alias.mjs               ← résout « @/… » et « next/… » pour les tests Node
+│   ├── helpers/migrations.mjs  ← applique toutes les migrations, dans l'ordre, à une base jetable
 │   ├── calendar.test.mjs       ← tests du calendrier, validation, mots de passe
 │   ├── integration.test.mjs    ← scénario complet sur une base PostgreSQL jetable
+│   ├── password-reset.test.mjs ← réinitialisation et changement du provisoire (routes, transaction)
+│   ├── password-change-hooks.test.mjs ← useAuthForm (étape de changement) et usePasswordReset
 │   └── rate-limit.test.mjs     ← limite de tentatives sous requêtes simultanées
 │
 └── docs/                       ← API.md, ARCHITECTURE.md, INSTALLATION.md, STRUCTURE.md…
@@ -146,6 +156,8 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | La liste des activités proposées | `src/domain/activities.js` |
 | Les sections de l'espace ou la forme de leurs adresses | `src/domain/addresses.js` |
 | Le retour après expiration | `pageUser` dans `src/lib/auth.js`, `useSessionRequest.js` et `useAuthForm.js` |
+| La réinitialisation d'un mot de passe par l'admin | `src/lib/password-reset.js`, `usePasswordReset.js` + `PasswordResetBox.jsx` |
+| Le changement du mot de passe provisoire | `src/app/api/auth/password/route.js`, `useAuthForm.js` + `AuthForm.jsx` |
 | Les formats acceptés (longueur du mot de passe, dates…) | `src/lib/validation.js` |
 | Une nouvelle table ou colonne | `prisma/schema.prisma`, puis `npm run db:dev -- --name nom` |
 | Une nouvelle route API | un dossier dans `src/app/api/` (`route.js`) + l'appel `fetch` dans un hook de `src/hooks/` |
@@ -182,6 +194,18 @@ Le code d’invitation reste en mémoire pendant les changements de vue de son a
 `useInvitation` le réserve à ce compte et l’efface en cas de 401 protégé, de déconnexion, ou dès l’ouverture
 de la connexion ou de l’inscription, y compris après une redirection du serveur (le bouton retour ne le
 réaffiche donc pas).
+
+### Mot de passe oublié : réinitialisation par l'administrateur
+
+Dans « Mon équipe », l'administrateur réinitialise le mot de passe d'un participant après confirmation.
+Le serveur génère un mot de passe provisoire, marque le compte (`must_change_password`) et ferme toutes
+ses sessions. Le provisoire n'est affiché qu'une fois, dans l'état de `usePasswordReset` : il disparaît à la
+fermeture de la boîte et au changement de section ou de mois. Le tableau n'indique pas qui en a un.
+
+Une connexion avec le provisoire n'ouvre aucune session (`{ passwordChangeRequired: true }`). Sur la même
+page `/connexion`, `useAuthForm` garde le provisoire en mémoire et affiche « Choisissez un nouveau mot de
+passe ». `POST /api/auth/password` ouvre ensuite la session, puis `afterLogin` applique le `retour`. Un compte
+marqué n'ayant jamais de session, `pageUser`, `requireUser` et les routes restent fermés sans nouvelle garde.
 
 ## 5. Les commandes du quotidien
 

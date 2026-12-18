@@ -1,11 +1,11 @@
 /** Base jetable et utilisateurs de test : aucune URL Neon n'est chargée. */
-import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { NextRequest } from 'next/server';
 import { sha256 } from '../../src/lib/crypto.js';
 import { ACTIVITIES } from '../../src/domain/activities.js';
+import { applyMigrations } from './migrations.mjs';
 
 /** Appel direct d'une vraie route, avec un cookie de session et un corps facultatif. */
 export async function call(handler, token, { method = 'GET', url = '/api', body } = {}) {
@@ -30,7 +30,7 @@ export async function planningDb() {
     await pg.close();
   };
   try {
-    await pg.exec(await readFile('prisma/migrations/20261108000000_init/migration.sql', 'utf8'));
+    await applyMigrations(pg);
     await server.start();
     process.env.DATABASE_URL = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?sslmode=disable`;
     process.env.DATABASE_POOL_MAX = '5';

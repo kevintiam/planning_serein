@@ -25,19 +25,22 @@ model Team {
 // Utilisateur. role vaut 'admin' ou 'participant' ; password_hash au format bcrypt « $2b$12$… »
 // (ou « scrypt$sel$clé » pour un ancien compte, converti à sa prochaine connexion).
 model User {
-  id            String        @id @default(uuid()) @db.Uuid
-  team_id       String        @db.Uuid
-  name          String        @db.VarChar(100)
-  email         String        @unique @db.VarChar(254)
-  password_hash String
+  id                   String        @id @default(uuid()) @db.Uuid
+  team_id              String        @db.Uuid
+  name                 String        @db.VarChar(100)
+  email                String        @unique @db.VarChar(254)
+  password_hash        String
   // La contrainte SQL role IN ('admin','participant') reste dans la migration.
-  role          String        @db.VarChar(20)
-  created_at    DateTime      @default(now()) @db.Timestamptz
-  team          Team          @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  sessions      Session[]
-  declarations  Declaration[]
-  absences      Absence[]
-  tasks         Task[]
+  role                 String        @db.VarChar(20)
+  // Vrai après une réinitialisation par l'administrateur : aucune session ne s'ouvre
+  // avant le remplacement du mot de passe provisoire (POST /api/auth/password).
+  must_change_password Boolean       @default(false)
+  created_at           DateTime      @default(now()) @db.Timestamptz
+  team                 Team          @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sessions             Session[]
+  declarations         Declaration[]
+  absences             Absence[]
+  tasks                Task[]
 
   // Permet aux autres tables de référencer (id, team_id) : une ligne ne peut pas
   // pointer vers un utilisateur d'une autre équipe.

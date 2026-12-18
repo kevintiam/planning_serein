@@ -5,6 +5,8 @@
  * - requireUser(request, role) : routes API → { user } ou { error } (réponse 401/403 prête).
  * - pageUser(role, path)       : pages serveur → utilisateur, ou redirection.
  * - createSession(userId)      : crée la ligne Session et renvoie le jeton du cookie.
+ * - verifyLogin(request, …)    : limites de la connexion puis courriel + mot de passe → { user } ou { error }.
+ * - signedIn(user, token)      : réponse { user } d'une connexion réussie, avec le cookie de session.
  * - isRateLimited(key, max)    : compteur anti force brute (table RateLimit).
  * - clientIp(request)          : adresse IP du client (derrière un proxy de confiance).
  * - purgeExpired()             : supprime sessions expirées et compteurs échus.
@@ -15,7 +17,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { loginPath } from '@/domain/addresses.js';
 import { prisma } from '@/lib/prisma.js';
-import { sha256, randomToken } from '@/lib/crypto.js';
+import { sha256, randomToken, verifyPassword, getDummyHash } from '@/lib/crypto.js';
 
 /** Nom du cookie de session. */
 export const COOKIE_NAME = 'planning_session';
@@ -53,6 +55,60 @@ export async function createSession(userId, db = prisma) {
     },
   });
   return token;
+}
+
+/**
+ * Contrôle commun à la connexion et au changement du mot de passe provisoire : mêmes compteurs.
+ * 1. Limites sur 15 minutes : 10 par courriel (force brute sur un compte) et 100 par adresse IP
+ *    (même mot de passe essayé sur beaucoup de comptes ; large pour un réseau partagé).
+ * 2. Utilisateur + mot de passe, avec une comparaison factice si le courriel est inconnu.
+ * @param {Request} request
+ * @param {string} email - déjà en minuscules et sans espaces
+ * @param {string} password
+ * @returns {Promise<{ user?: Object, error?: NextResponse }>} user (avec team.name), ou réponse 429/401 prête.
+ */
+export async function verifyLogin(request, email, password) {
+  const ip = clientIp(request);
+  if ((await isRateLimited('login:' + email, 10)) || (ip && (await isRateLimited('login-ip:' + ip, 100)))) {
+    return {
+      error: NextResponse.json({ error: 'Trop de tentatives. Réessayez dans 15 minutes.' }, { status: 429 }),
+    };
+  }
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { team: { select: { name: true } } },
+  });
+  const passwordOk = await verifyPassword(password, user?.password_hash ?? (await getDummyHash()));
+  if (!user || !passwordOk) {
+    // Message générique : on ne dit pas si c'est le courriel ou le mot de passe qui est faux.
+    return { error: NextResponse.json({ error: 'Courriel ou mot de passe incorrect.' }, { status: 401 }) };
+  }
+  return { user };
+}
+
+/**
+ * Réponse d'une connexion réussie (connexion, ou changement du mot de passe provisoire) :
+ * { user } et cookie de session. Fait d'abord le ménage des lignes expirées, sans bloquer en cas d'échec.
+ * @param {Object} user - utilisateur lu par verifyLogin (avec team.name)
+ * @param {string} token - jeton renvoyé par createSession
+ * @returns {Promise<NextResponse>}
+ */
+export async function signedIn(user, token) {
+  await purgeExpired().catch((error) =>
+    console.error('Erreur lors du ménage des sessions :', error.code || error.name),
+  );
+  const response = NextResponse.json({
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      team_id: user.team_id,
+      team_name: user.team.name,
+    },
+  });
+  response.cookies.set(COOKIE_NAME, token, cookieOptions());
+  return response;
 }
 
 /**

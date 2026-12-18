@@ -11,6 +11,7 @@ import TaskDialog from './TaskDialog.jsx';
 import Sidebar from './Sidebar.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import InvitationBox from './InvitationBox.jsx';
+import PasswordResetBox from './PasswordResetBox.jsx';
 import InstallHelp from './InstallHelp.jsx';
 import Toast from './Toast.jsx';
 import ActivityFilter from './ActivityFilter.jsx';
@@ -32,7 +33,7 @@ const TAB_LABELS = {
  */
 export default function Workspace({ user, section, month }) {
   const model = useWorkspace(user, section, month);
-  const { data, busy, loading } = model;
+  const { data, busy, loading, passwordReset } = model;
   const admin = user.role === 'admin';
   const [activityFilter, setActivityFilter] = useState('');
   const [exportedMsg, setExportedMsg] = useState('');
@@ -117,7 +118,7 @@ export default function Workspace({ user, section, month }) {
           </div>
             {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
             <Toast
-              error={model.error || model.declaration.error}
+              error={model.error || model.declaration.error || passwordReset.error}
               message={exportedMsg || model.message || model.declaration.message}
               warning={model.declaration.warning}
               onClear={() => setExportedMsg('')}
@@ -126,6 +127,8 @@ export default function Workspace({ user, section, month }) {
           <InstallHelp />
           {/* Nouveau code : affiché une seule fois avec copie en un clic. */}
           {model.invitation && <InvitationBox invitation={model.invitation} />}
+          {/* Réinitialisation d'un mot de passe : confirmation, puis provisoire affiché une seule fois. */}
+          <PasswordResetBox reset={passwordReset} />
           {/* Trois indicateurs du mois, différents pour l’admin et le participant. */}
           {data && (
             <div className="stats">
@@ -203,7 +206,11 @@ export default function Workspace({ user, section, month }) {
             ) : section === 'disponibilites' ? (
               <AvailabilityCalendar month={month} declaration={model.declaration} />
             ) : section === 'equipe' ? (
-              <TeamTable data={data} />
+              <TeamTable
+                data={data}
+                onResetPassword={passwordReset.ask}
+                disabled={busy || passwordReset.busy}
+              />
             ) : (
               <>
                 {conflicts && (

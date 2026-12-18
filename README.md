@@ -64,6 +64,8 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
 - `prisma.config.ts` : configuration de la CLI et chargement de `.env`.
 - `src/lib/prisma.js` : singleton Prisma Client et adaptateur PostgreSQL.
 - `prisma/migrations/20261108000000_init/migration.sql` : tables et contraintes.
+- `prisma/migrations/20261218000000_mot_de_passe_provisoire/migration.sql` : colonne
+  `users.must_change_password` (mot de passe provisoire à remplacer).
 
 Les opérations métier utilisent `findMany`, `findUnique`, `create`, `update`,
 `upsert`, `deleteMany` et `$transaction`. Il n'y a plus de requêtes `pg.query`
@@ -133,8 +135,10 @@ configuration. Les anciennes données du site ChatGPT ne sont pas importées.
 
 Les absences couvrent une journée entière ; les tâches ne traversent pas minuit.
 Un compte appartient à une équipe. Aucun email automatique ni vérification de
-courriel n'est configuré. La récupération de mot de passe utilise le script
-opérateur fourni. L'inscription passe par un code d'invitation renouvelable.
+courriel n'est configuré. Un participant qui a oublié son mot de passe est
+réinitialisé par l'administrateur de son équipe depuis « Mon équipe » ; le script
+opérateur `password:reset` reste l'outil pour un administrateur.
+L'inscription passe par un code d'invitation renouvelable.
 
 ## Références
 

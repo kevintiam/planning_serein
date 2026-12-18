@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePlanning } from './usePlanning.js';
 import { useDeclaration } from './useDeclaration.js';
+import { usePasswordReset } from './usePasswordReset.js';
 import { currentMonth, shiftMonth } from '../domain/calendar.js';
 import { viewPath } from '../domain/addresses.js';
 /**
@@ -16,6 +17,8 @@ export function useWorkspace(user, section, month) {
   const router = useRouter();
   const planning = usePlanning(month, user);
   const declaration = useDeclaration(user, month, planning.data, planning.reload);
+  // Réinitialisation du mot de passe d'un participant (admin, « Mon équipe »), liée à la vue affichée.
+  const passwordReset = usePasswordReset(viewPath(user.role, section, month));
   // Date de la fenêtre « Attribuer une tâche » ('' = fenêtre fermée).
   const [taskDay, setTaskDay] = useState('');
   // true = la fenêtre de confirmation du code d'invitation est ouverte.
@@ -44,6 +47,7 @@ export function useWorkspace(user, section, month) {
     // Chargement du mois ou navigation en cours : « Chargement du mois… » et contrôles désactivés.
     loading: planning.loading || pending,
     declaration,
+    passwordReset,
     navigate,
     setTab: (value) => navigate({ section: value }),
     taskDay,

@@ -11,7 +11,7 @@
 | `lib/*.js` | Sessions, hachage, client Prisma, filtres du planning, validateurs | JSX |
 | `domain/*.js` | Calculs purs (calendrier, format), liste des activités | Cookies, accès réseau, base |
 
-`useWorkspace` compose `usePlanning` et `useDeclaration`.
+`useWorkspace` compose `usePlanning`, `useDeclaration` et `usePasswordReset`.
 `useTaskForm` recharge les personnes éligibles quand la date ou l'horaire change.
 Un AbortController annule les réponses devenues inutiles.
 Côté navigateur, `fetch` n'apparaît que dans les hooks : `npm run check` refuse
@@ -20,7 +20,8 @@ un appel `fetch` dans un fichier `.jsx`.
 ## Modèle de données
 
 - `teams` : nom et condensat du code d'invitation.
-- `users` : équipe, identité, mot de passe haché et rôle.
+- `users` : équipe, identité, mot de passe haché, rôle et `must_change_password`
+  (vrai après une réinitialisation par l'administrateur, jusqu'au choix d'un nouveau mot de passe).
 - `sessions` : condensats des jetons, expiration, utilisateur.
 - `declarations` : une ligne par participant et mois ; validation facultative.
 - `absences` : une ligne par participant et journée indisponible.
@@ -47,8 +48,19 @@ compteur de tentatives) utilisent des templates paramétrés `$queryRaw`.
 - Les pages et chaque route administrative vérifient le rôle serveur.
 - Les listes participant ne contiennent ni les courriels ni les absences des autres.
 - Une réinitialisation de mot de passe révoque toutes les sessions du compte.
+- Réinitialisation depuis l'application (`POST /api/members/{id}/password`) : réservée à
+  l'administrateur, pour un participant de son équipe. Le mot de passe provisoire (aléa
+  `crypto.randomInt`, 16 caractères sans caractères ambigus) est renvoyé une seule fois en
+  `no-store`, seul son hachage est stocké. Nouveau hachage, `must_change_password` et suppression
+  des sessions sont faits dans une même transaction ; aucune autre donnée du compte ne change.
+- Un compte marqué n'obtient aucune session : la connexion répond `{ passwordChangeRequired: true }`.
+  `POST /api/auth/password` revérifie le provisoire (mêmes compteurs que la connexion), refuse un
+  nouveau mot de passe identique, puis, dans une transaction conditionnée par le hachage vérifié,
+  remet l'indicateur à faux et crée la session. Une nouvelle réinitialisation invalide le provisoire
+  précédent. Le script opérateur `npm run password:reset` ne modifie pas l'indicateur.
 
-La connexion limite les tentatives sur 15 minutes : 10 par courriel (force brute
+La connexion (et le changement du mot de passe provisoire, qui partage ses compteurs via
+`verifyLogin`) limite les tentatives sur 15 minutes : 10 par courriel (force brute
 sur un compte) et 100 par adresse IP (même mot de passe essayé sur beaucoup de
 comptes). L'IP vient de `x-real-ip`, sinon de la dernière valeur de
 `x-forwarded-for` : elle n'est fiable que derrière un proxy de confiance (Vercel,
@@ -129,5 +141,10 @@ npm run db:generate
 
 Inspectez le SQL généré et conservez les migrations dans le dépôt. En production,
 utilisez uniquement `npm run db:migrate` (Prisma migrate deploy).
+Ordre de mise en production : appliquez `npm run db:migrate` sur la base de production
+**avant** de déployer le code qui utilise la nouvelle colonne. Par exemple, la migration
+`20261218000000_mot_de_passe_provisoire` (colonne `users.must_change_password`) doit précéder
+le déploiement de la réinitialisation par l'administrateur : sans elle, la connexion échoue.
+`npm test` et `npm run test:migrations` appliquent toutes les migrations du dossier, dans l'ordre.
 Pour une base existant avant Prisma, suivez `REPRISE_BASE_EXISTANTE.md`.
 Ne modifiez pas une migration déjà appliquée.

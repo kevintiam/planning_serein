@@ -5,17 +5,17 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { sha256 } from '../src/lib/crypto.js';
+import { applyMigrations } from './helpers/migrations.mjs';
 
 test('Limite de tentatives : atomique même avec des requêtes simultanées', async () => {
   const pg = new PGlite();
   const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1', maxConnections: 5 });
   let prisma;
   try {
-    await pg.exec(await readFile('prisma/migrations/20261108000000_init/migration.sql', 'utf8'));
+    await applyMigrations(pg);
     await server.start();
     process.env.DATABASE_URL = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?sslmode=disable`;
     // Plusieurs connexions reçoivent les appels simultanés ; PGlite sérialise leur exécution.
