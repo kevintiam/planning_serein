@@ -11,13 +11,14 @@ datasource db {
 // Les noms des tables/colonnes existantes sont conservés pour la reprise des données.
 // Équipe : un administrateur et ses participants. invite_hash = empreinte SHA-256 du code d'invitation.
 model Team {
-  id          String     @id @default(uuid()) @db.Uuid
-  name        String     @db.VarChar(100)
-  invite_hash String     @unique @db.Char(64)
-  created_at  DateTime   @default(now()) @db.Timestamptz
-  users       User[]
-  tasks       Task[]
-  schedules   Schedule[]
+  id                String            @id @default(uuid()) @db.Uuid
+  name              String            @db.VarChar(100)
+  invite_hash       String            @unique @db.Char(64)
+  created_at        DateTime          @default(now()) @db.Timestamptz
+  users             User[]
+  tasks             Task[]
+  schedules         Schedule[]
+  notification_jobs NotificationJob[]
 
   @@map("teams")
 }
@@ -25,23 +26,25 @@ model Team {
 // Utilisateur. role vaut 'admin' ou 'participant' ; password_hash au format bcrypt « $2b$12$… »
 // (ou « scrypt$sel$clé » pour un ancien compte, converti à sa prochaine connexion).
 model User {
-  id                   String        @id @default(uuid()) @db.Uuid
-  team_id              String        @db.Uuid
-  name                 String        @db.VarChar(100)
-  email                String        @unique @db.VarChar(254)
+  id                   String             @id @default(uuid()) @db.Uuid
+  team_id              String             @db.Uuid
+  name                 String             @db.VarChar(100)
+  email                String             @unique @db.VarChar(254)
   password_hash        String
   // La contrainte SQL role IN ('admin','participant') reste dans la migration.
-  role                 String        @db.VarChar(20)
+  role                 String             @db.VarChar(20)
   // Vrai après une réinitialisation par l'administrateur : aucune session ne s'ouvre
   // avant le remplacement du mot de passe provisoire (POST /api/auth/password).
-  must_change_password Boolean       @default(false)
-  created_at           DateTime      @default(now()) @db.Timestamptz
-  team                 Team          @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  must_change_password Boolean            @default(false)
+  created_at           DateTime           @default(now()) @db.Timestamptz
+  team                 Team               @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   sessions             Session[]
   declarations         Declaration[]
   absences             Absence[]
   tasks                Task[]
   push_subscriptions   PushSubscription[]
+  // Envois de publication dont ce compte est l'auteur (exclu de leur audience).
+  notification_jobs    NotificationJob[]
 
   // Permet aux autres tables de référencer (id, team_id) : une ligne ne peut pas
   // pointer vers un utilisateur d'une autre équipe.
@@ -65,13 +68,14 @@ model Session {
 // Créé seulement par l'activation explicite (bouton) ; ni la connexion, ni les mots de passe, ni la
 // gestion des sessions n'y touchent. created_at = date d'activation ; last_success_at = dernier envoi réussi.
 model PushSubscription {
-  endpoint        String    @id @db.VarChar(2048)
+  endpoint        String                 @id @db.VarChar(2048)
   p256dh          String
   auth            String
-  user_id         String    @db.Uuid
-  created_at      DateTime  @default(now()) @db.Timestamptz
-  last_success_at DateTime? @db.Timestamptz
-  user            User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user_id         String                 @db.Uuid
+  created_at      DateTime               @default(now()) @db.Timestamptz
+  last_success_at DateTime?              @db.Timestamptz
+  user            User                   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  deliveries      NotificationDelivery[]
 
   @@index([user_id], map: "push_subscriptions_user_idx")
   @@map("push_subscriptions")
@@ -120,14 +124,62 @@ model Task {
 }
 
 // État du planning d'un mois : published_at rempli = visible par les participants.
+// first_published_at : première publication, jamais effacée (AD-6) ; seule source du libellé
+// « publié » (vide avant la publication) ou « mis à jour ».
 model Schedule {
-  team_id      String    @db.Uuid
-  month        String    @db.Char(7)
-  published_at DateTime? @db.Timestamptz
-  team         Team      @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  team_id            String    @db.Uuid
+  month              String    @db.Char(7)
+  published_at       DateTime? @db.Timestamptz
+  first_published_at DateTime? @db.Timestamptz
+  team               Team      @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([team_id, month])
   @@map("schedules")
+}
+
+// Envoi d'une notification (AD-8) : cle unique (publication:<équipe>:<mois>:<horodatage ISO>),
+// type et audience (contraintes CHECK dans la migration), contenu rédigé { type, title, body, url, tag },
+// échéance expire_at (plus de relance au-delà ; TTL des services push). Purgé 30 jours après l'échéance.
+model NotificationJob {
+  id         String                 @id @default(uuid()) @db.Uuid
+  cle        String                 @unique
+  type       String                 @db.VarChar(20)
+  audience   String                 @db.VarChar(20)
+  team_id    String                 @db.Uuid
+  author_id  String?                @db.Uuid
+  payload    Json
+  created_at DateTime               @default(now()) @db.Timestamptz
+  expire_at  DateTime               @db.Timestamptz
+  team       Team                   @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  author     User?                  @relation(fields: [author_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  deliveries NotificationDelivery[]
+
+  @@index([team_id], map: "notification_jobs_team_idx")
+  @@index([expire_at], map: "notification_jobs_expiry_idx")
+  @@map("notification_jobs")
+}
+
+// Livraison d'un envoi à un abonnement. statut : en_attente, envoyee, echec_temporaire ou abandonnee.
+// endpoint vide = abonnement supprimé depuis (la livraison et ses compteurs restent).
+// reserved_until : bail de 2 minutes posé par chaque tentative (réservation atomique).
+model NotificationDelivery {
+  id               String            @id @default(uuid()) @db.Uuid
+  job_id           String            @db.Uuid
+  endpoint         String?           @db.VarChar(2048)
+  statut           String            @default("en_attente") @db.VarChar(20)
+  attempts         Int               @default(0)
+  last_status_code Int?
+  reserved_until   DateTime?         @db.Timestamptz
+  created_at       DateTime          @default(now()) @db.Timestamptz
+  sent_at          DateTime?         @db.Timestamptz
+  abandoned_at     DateTime?         @db.Timestamptz
+  job              NotificationJob   @relation(fields: [job_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  subscription     PushSubscription? @relation(fields: [endpoint], references: [endpoint], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([job_id, endpoint], map: "notification_deliveries_job_endpoint_key")
+  @@index([endpoint], map: "notification_deliveries_endpoint_idx")
+  @@index([statut], map: "notification_deliveries_statut_idx")
+  @@map("notification_deliveries")
 }
 
 // Compteur anti force brute ; key = empreinte de « action:identifiant ».

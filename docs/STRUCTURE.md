@@ -7,7 +7,7 @@ et de l'endroit où travailler selon ce que l'on veut modifier.
 
 ```
 planning_serein/
-├── .env                        ← tes vrais secrets (URL Neon, clé privée VAPID) — jamais commité
+├── .env                        ← tes vrais secrets (URL Neon, clé privée VAPID, CRON_SECRET) — jamais commité
 ├── .env.example                ← modèle des variables d'environnement
 ├── .gitignore
 ├── package.json                ← dépendances et commandes npm
@@ -18,11 +18,14 @@ planning_serein/
 │
 ├── prisma/                     ── BASE DE DONNÉES
 │   ├── schema.prisma           ← les tables : Team, User, Session, PushSubscription,
-│   │                              Declaration, Absence, Task, Schedule, RateLimit
+│   │                              Declaration, Absence, Task, Schedule, RateLimit,
+│   │                              NotificationJob, NotificationDelivery
 │   └── migrations/
 │       ├── 20261108000000_init/migration.sql   ← le SQL qui crée les tables
 │       ├── 20261218000000_mot_de_passe_provisoire/migration.sql ← colonne users.must_change_password
-│       └── 20261218120000_abonnements_notifications/migration.sql ← table push_subscriptions
+│       ├── 20261218120000_abonnements_notifications/migration.sql ← table push_subscriptions
+│       └── 20261221000000_envois_notifications/migration.sql ← schedules.first_published_at,
+│                                  tables notification_jobs et notification_deliveries
 │
 ├── public/
 │   ├── sw.js                   ← service worker (écrit à la main) : affiche un push, ouvre son adresse
@@ -71,7 +74,9 @@ planning_serein/
 │   │       ├── invitation/     ← POST  nouveau code d'invitation (admin)
 │   │       ├── members/[id]/password/ ← POST  réinitialiser le mot de passe d'un participant (admin)
 │   │       ├── push/subscription/       ← POST / DELETE  activer / oublier cet appareil (tous rôles)
-│   │       └── push/subscription/check/ ← POST  rapprocher l'abonnement du compte connecté
+│   │       ├── push/subscription/check/ ← POST  rapprocher l'abonnement du compte connecté
+│   │       └── cron/notifications/      ← GET   passage périodique : relance des notifications
+│   │                                       (cron-job.org, chaque heure, Bearer CRON_SECRET)
 │   │
 │   ├── components/             ── L'INTERFACE (affichage uniquement)
 │   │   ├── Workspace.jsx       ← l'espace connecté : assemble tout le reste
@@ -110,6 +115,8 @@ planning_serein/
 │   │   ├── prisma.js           ← client Prisma (connexion à Neon)
 │   │   ├── planning.js         ← dates, filtres Prisma (qui est disponible ?), conflits, verrou
 │   │   ├── push/subscriptions.js ← abonnements des appareils (seules les routes API l'appellent)
+│   │   ├── push/jobs.js        ← file d'envois : texte de la notification de publication, inscription
+│   │   ├── push/sender.js      ← envoi (seul à importer web-push), relance, purge, envoi immédiat (after)
 │   │   └── validation.js       ← validateurs (courriel, mot de passe, dates, heures, UUID, abonnement)
 │   │
 │   ├── domain/                 ── OUTILS PURS (utilisables partout)
@@ -138,6 +145,9 @@ planning_serein/
 │   ├── password-reset.test.mjs ← réinitialisation et changement du provisoire (routes, transaction)
 │   ├── password-change-hooks.test.mjs ← useAuthForm (étape de changement) et usePasswordReset
 │   ├── push-subscriptions.test.mjs ← routes /api/push : activation, rapprochement, désactivation
+│   ├── notifications-publication.test.mjs ← publication : envoi inscrit, auteur exclu, « publié » / « mis à jour »
+│   ├── notifications-delivery.test.mjs ← envoi (faux service push), relance, échéance, passage périodique
+│   ├── helpers/push-service.mjs ← faux abonnements, clés VAPID de test, faux service push
 │   ├── push-device.test.mjs    ← usePushSubscription, pushDevice et déconnexion (banc helpers/push-browser.mjs)
 │   ├── notifications-domain.test.mjs ← clé VAPID, état du réglage et de la carte
 │   ├── service-worker.test.mjs ← public/sw.js : affichage d'un push, ouverture au toucher
@@ -179,6 +189,8 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | Le changement du mot de passe provisoire | `src/app/api/auth/password/route.js`, `useAuthForm.js` + `AuthForm.jsx` |
 | Les notifications d'un appareil (carte, réglage, abonnement) | `usePushSubscription.js`, `pushDevice.js`, `NotificationOffer.jsx` / `NotificationSetting.jsx`, `src/lib/push/` |
 | Ce que fait une notification reçue ou touchée | `public/sw.js` |
+| Le texte d'une notification de publication | `src/lib/push/jobs.js` (`publicationPayload`) |
+| L'envoi, la relance ou la purge des notifications | `src/lib/push/sender.js`, `src/app/api/cron/notifications/route.js` |
 | Les formats acceptés (longueur du mot de passe, dates…) | `src/lib/validation.js` |
 | Une nouvelle table ou colonne | `prisma/schema.prisma`, puis `npm run db:dev -- --name nom` |
 | Une nouvelle route API | un dossier dans `src/app/api/` (`route.js`) + l'appel `fetch` dans un hook de `src/hooks/` |
@@ -237,6 +249,11 @@ autre compte est retirée et l'activation est proposée. Seuls les boutons « Ac
 appareil » (bloc profil, les deux rôles, ordinateur compris) créent une ligne. « Plus tard » est retenu dans
 `localStorage`, par compte. La déconnexion supprime la ligne de l'appareil, puis le désabonne, sans jamais
 bloquer. Les composants n'importent jamais `src/lib/push/` : tout passe par les routes `/api/push`.
+
+À chaque publication (`POST /api/publish`), si le mois n'était pas publié, la transaction inscrit un envoi et
+une livraison par appareil abonné de l'équipe, sauf ceux de l'auteur (`src/lib/push/jobs.js`). L'envoi part
+juste après la réponse (`after()`, `src/lib/push/sender.js`) ; ce qui échoue ou n'a pas eu le temps de partir
+est relancé chaque heure par `GET /api/cron/notifications` (cron-job.org), pendant 72 heures.
 
 ## 5. Les commandes du quotidien
 

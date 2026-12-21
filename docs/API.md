@@ -23,6 +23,10 @@ l'origine du site ou à `APP_URL` ; le navigateur le fournit automatiquement.
 | POST | `/api/push/subscription` | Connecté (tous rôles) | abonnement du navigateur : endpoint, keys.p256dh, keys.auth |
 | DELETE | `/api/push/subscription` | Connecté (tous rôles) | endpoint |
 | POST | `/api/push/subscription/check` | Connecté (tous rôles) | endpoint |
+| GET | `/api/cron/notifications` | cron-job.org : `Authorization: Bearer <CRON_SECRET>` | aucun |
+
+Les mutations exigent l'en-tête `Origin` ; le passage périodique, en GET, n'y est pas soumis : il est protégé
+par `CRON_SECRET`.
 
 ## Exemple : valider les indisponibilités
 
@@ -59,6 +63,59 @@ L'équipe est déduite de la session. Le serveur revérifie la déclaration,
 l'absence et les chevauchements dans une transaction avant l'insertion.
 `title` doit faire partie de la liste fixe `src/domain/activities.js` (sinon 400).
 
+## Publication et notification
+
+`POST /api/publish` (`{ "month": "2026-11" }`) répond toujours `{ "published": true }`, ou 409 si une tâche
+est en conflit. Si le mois n'était pas publié au début de la transaction, la même transaction inscrit une
+notification pour tous les abonnements des comptes de l'équipe, sauf ceux de l'auteur (l'administrateur
+qui publie). Republier un mois déjà publié n'inscrit rien ; une modification de tâche ou une remise en
+brouillon n'en inscrit jamais. L'envoi part juste après la réponse ; ce qui n'a pas pu partir est relancé
+par le passage périodique pendant 72 heures.
+
+Contenu reçu par le service worker, rien de plus :
+
+```json
+{
+  "type": "publication",
+  "title": "Planning Serein",
+  "body": "Le planning de novembre 2026 est publié",
+  "url": "/participant/planning/2026-11",
+  "tag": "publication:2026-11"
+}
+```
+
+`body` vaut « Le planning de <mois> a été mis à jour » si le mois a déjà été publié une fois
+(`schedules.first_published_at`, jamais effacée). Le même `tag` remplace, sur l'appareil, la notification
+précédente du même mois.
+
+## Passage périodique des notifications
+
+`GET /api/cron/notifications`, appelé chaque heure par cron-job.org avec l'en-tête
+`Authorization: Bearer <CRON_SECRET>`. Toutes ses réponses portent `Cache-Control: no-store`.
+
+- `CRON_SECRET` non configuré sur le serveur : 503 `{ "error": "Passage périodique non configuré." }`, rien n'est fait.
+- En-tête absent ou secret faux (comparaison à temps constant) : 401 `{ "error": "Accès refusé." }`, rien n'est fait.
+- Sinon, il envoie par lots (10 envois simultanés au plus, 10 s par requête) toutes les livraisons non
+  terminées, jamais tentées comprises, sans lancer de lot après 20 s. Il abandonne sans envoi celles dont
+  l'échéance est passée ou dont l'abonnement a disparu, puis purge les envois échus depuis plus de 30 jours.
+
+Réponse :
+
+```json
+{ "sent": 3, "retried": 1, "abandoned": 0, "remaining": 1 }
+```
+
+- `sent` : livraisons envoyées pendant ce passage ;
+- `retried` : échecs temporaires (429, 5xx, réseau, délai dépassé) de ce passage, relancés au suivant ;
+- `abandoned` : livraisons abandonnées pendant ce passage (échéance passée, abonnement disparu ou
+  passé hors de l'audience, 404/410, autre refus du service push) ;
+- `remaining` : livraisons encore non terminées après ce passage.
+
+Le passage est idempotent : chaque tentative réserve sa livraison (bail de 2 minutes), deux appels
+rapprochés n'envoient pas deux fois la même. Sans clé VAPID côté serveur, il ne tente aucun envoi et
+répond `{ "sent": 0, "retried": 0, "abandoned": 0, "remaining": n }`. Aucun échec n'est signalé à
+l'administrateur.
+
 ## Réinitialisation d'un mot de passe par l'administrateur
 
 `POST /api/members/{id}/password` génère un mot de passe provisoire (16 caractères sans
@@ -88,7 +145,8 @@ mot de passe est vérifiée dans le navigateur et n'est pas envoyée.
 
 ## Notifications de cet appareil
 
-Ces trois routes posent l'abonnement d'un appareil ; elles n'envoient rien. Toutes leurs réponses,
+Ces trois routes posent l'abonnement d'un appareil ; elles n'envoient rien (l'envoi suit la publication,
+voir plus haut). Toutes leurs réponses,
 erreurs comprises, portent `Cache-Control: no-store`. Aucun journal ne contient d'endpoint ni de clé.
 
 `POST /api/push/subscription` reçoit `PushSubscription.toJSON()` du navigateur, après le bouton
@@ -124,13 +182,14 @@ connecté, à chaque chargement de l'espace. Il ne crée jamais de ligne :
 
 - 400 : données invalides (abonnement aux notifications compris), mois terminé pour une déclaration,
   ou changement de mot de passe refusé.
-- 401 : session absente ou identifiants incorrects.
+- 401 : session absente ou identifiants incorrects ; secret du passage périodique absent ou faux.
 - 403 : rôle ou origine refusé.
 - 404 : tâche ou participant introuvable dans l'équipe.
 - 409 : affectation incompatible, publication bloquée par un conflit, ou inscription déjà existante.
 - 429 : trop de tentatives d'authentification (connexion et changement du mot de passe provisoire,
   compteurs communs : 10 par courriel et 100 par IP en 15 minutes).
 - 500 : erreur technique masquée au client.
+- 503 : passage périodique appelé alors que `CRON_SECRET` n'est pas configuré.
 
 Le code d'invitation retourné lors d'une rotation, comme le mot de passe provisoire d'une
 réinitialisation, doit être copié à ce moment-là. Ni l'un ni l'autre n'est récupérable en clair

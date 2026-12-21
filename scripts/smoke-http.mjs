@@ -140,6 +140,11 @@ try {
     assert.equal(response.status, 401, `${method} ${path}`);
     assert.equal(response.headers.get('cache-control'), 'no-store', `${method} ${path}`);
   }
+  // Passage périodique des notifications : refusé sans le secret (503 si CRON_SECRET n'est pas configuré,
+  // 401 sinon), sans toucher à la base, et jamais mis en cache.
+  const cron = await fetch(origin + '/api/cron/notifications', { redirect: 'manual' });
+  assert.ok([401, 503].includes(cron.status), `GET /api/cron/notifications : ${cron.status}`);
+  assert.equal(cron.headers.get('cache-control'), 'no-store');
   // Une requête venant d'un autre site est refusée (protection CSRF).
   const denied = await fetch(origin + '/api/auth/login', {
     method: 'POST',
@@ -155,7 +160,7 @@ try {
   });
   assert.equal(invalid.status, 400);
   console.log(
-    'PASS HTTP : en-têtes de sécurité, manifeste et icônes, service worker, polices locales, pages publiques, redirections vers la connexion, session obligatoire (notifications comprises), protection Origin et validation.',
+    'PASS HTTP : en-têtes de sécurité, manifeste et icônes, service worker, polices locales, pages publiques, redirections vers la connexion, session obligatoire (notifications comprises), passage périodique refusé sans secret, protection Origin et validation.',
   );
 } finally {
   // Arrête toujours le serveur, même si un test échoue.

@@ -35,7 +35,8 @@
     "next": "16.4.5",
     "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.15",
@@ -44,6 +45,6 @@
     "prisma": "7.10.1"
   },
   "overrides": {
-  "effect": "^3.22.1"
-}
+    "effect": "^3.22.1"
+  }
 }

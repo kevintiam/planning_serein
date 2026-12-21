@@ -45,8 +45,23 @@ Sans clés, l'application fonctionne normalement, sans aucune interface de notif
 
 Gardez ensuite les mêmes clés : en changer oblige chaque appareil à réactiver les notifications.
 Les notifications exigent HTTPS (ou `localhost`). Sur iPhone, elles ne fonctionnent que dans
-l'application installée sur l'écran d'accueil. Cette version enregistre les abonnements des appareils ;
-l'envoi à la publication arrive avec l'étape suivante.
+l'application installée sur l'écran d'accueil.
+
+Chaque publication d'un mois envoie une notification aux appareils abonnés de l'équipe, sauf à ceux de
+l'administrateur qui publie : « Le planning de <mois> est publié », puis « … a été mis à jour » quand
+le mois est republié après une remise en brouillon. L'envoi part juste après la publication. Ce qui n'a pas pu partir (appareil ou
+service push indisponible) est relancé par le passage périodique `GET /api/cron/notifications`, pendant
+72 heures. Ce passage exige un secret :
+
+4. Générez `CRON_SECRET` (32 octets aléatoires) et copiez-le dans `.env` :
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+   Sans `CRON_SECRET`, le passage répond 503 et ne fait rien ; l'envoi immédiat fonctionne quand même.
+   En développement, vous pouvez le lancer à la main :
+   `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/notifications`.
 
 ## 3. Vérifier le parcours
 
@@ -75,16 +90,32 @@ Le projet se déploie sur un hébergeur Next.js Node compatible PostgreSQL
   `20261218000000_mot_de_passe_provisoire` (réinitialisation par l'administrateur) :
   sans cette colonne, la connexion de la nouvelle version échoue. C'est aussi le cas de
   `20261218120000_abonnements_notifications` (table `push_subscriptions`) : sans elle,
-  l'activation des notifications et le rapprochement à l'ouverture de l'espace échouent.
-- Notifications : cette version enregistre les abonnements mais n'envoie encore rien. Ne déclarez
-  `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT` (voir « Notifications ») en
-  Production qu'au déploiement de l'envoi des notifications à la publication (étape suivante) ;
-  d'ici là, sans clé, aucune interface de notification n'apparaît. Ce jour-là, déclarez-les pour
-  l'environnement **Production** seulement, puis redéployez : la clé publique est lue au build.
-  `CRON_SECRET`, ajouté par la même étape, suivra la même règle.
+  l'activation des notifications et le rapprochement à l'ouverture de l'espace échouent. Et de
+  `20261221000000_envois_notifications` (colonne `schedules.first_published_at`, tables
+  `notification_jobs` et `notification_deliveries`) : sans elle, la publication échoue.
+- Notifications, dans cet ordre :
+  1. **Migration** : `npm run db:migrate` sur la base de production (`20261221000000_envois_notifications`).
+  2. **Code** : déployez la version qui envoie les notifications à la publication. Ne publiez aucun mois
+     entre l'application de la migration et ce déploiement : l'ancien code ne pose pas
+     `first_published_at`, et la mise à jour suivante de ce mois dirait « est publié ».
+  3. **Variables** : déclarez `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (voir
+     « Notifications ») et `CRON_SECRET` pour l'environnement **Production** seulement, puis redéployez :
+     la clé publique est lue au build. Sans clé, aucune interface de notification n'apparaît et rien n'est
+     envoyé ; les publications restent possibles.
+  4. **Tâche cron-job.org** (compte gratuit), une fois les variables en place :
+     - adresse `https://<votre-domaine>/api/cron/notifications`, méthode **GET** ;
+     - exécution **toutes les heures** ;
+     - en-tête `Authorization` : `Bearer <CRON_SECRET>` (même valeur que sur Vercel) ;
+     - délai d'expiration (timeout) : **30 s** ;
+     - notifications par courriel activées, au moins **en cas de désactivation de la tâche** :
+       cron-job.org désactive une tâche après une longue série d'échecs, et les relances s'arrêteraient.
+
+     Le premier appel manuel (« Test run ») doit répondre 200 avec `{ "sent", "retried", "abandoned",
+     "remaining" }`. Un 401 signale un secret différent ; un 503, un `CRON_SECRET` absent du déploiement.
+  Changer `CRON_SECRET` impose de mettre à jour la tâche cron-job.org en même temps.
 - Prévisualisations Vercel : ni notifications, ni base de production. Ne déclarez pour Preview aucune
-  clé de notification : une prévisualisation n'affiche alors aucune interface de notification et
-  n'envoie rien. Donnez à Preview un `DATABASE_URL` et un `DATABASE_URL_UNPOOLED` pointant vers une
+  clé de notification ni `CRON_SECRET` : une prévisualisation n'affiche alors aucune interface de
+  notification, n'envoie rien et refuse le passage périodique (503). Donnez à Preview un `DATABASE_URL` et un `DATABASE_URL_UNPOOLED` pointant vers une
   branche Neon (Neon > Branches), jamais vers la base de production.
 - Exécutez `npm run build`, puis `npm start` si l'hébergeur ne le fait pas. Le build
   a besoin d'Internet : `next/font` y télécharge les polices, ensuite servies par le site.
@@ -106,7 +137,9 @@ Le build ne doit pas appliquer automatiquement les migrations.
 - Les migrations ne détruisent pas les tables existantes.
 - Configurez sauvegardes et récupération selon votre offre Neon.
 - Les sessions expirées et les vieux compteurs de tentatives sont supprimés
-  automatiquement à chaque connexion réussie ; aucune tâche planifiée n'est nécessaire.
+  automatiquement à chaque connexion réussie ; aucune tâche planifiée n'est nécessaire pour eux.
+- Le passage périodique des notifications (cron-job.org, chaque heure) relance les envois en échec et
+  supprime les envois échus depuis plus de 30 jours. Surveillez les courriels de cron-job.org.
 - Pour empêcher de nouvelles inscriptions, remplacez le code d'invitation et
   ne distribuez pas le nouveau code.
 
@@ -126,6 +159,10 @@ Le build ne doit pas appliquer automatiquement les migrations.
 | « Bloquées dans les réglages de votre navigateur » | Permission refusée : la rétablir dans les réglages du site, puis réactiver |
 | « Installez l'application… » sur iPhone | Ajouter Planning Serein à l'écran d'accueil et l'ouvrir depuis l'icône |
 | « Erreur serveur » à l'activation des notifications | Migration `20261218120000_abonnements_notifications` non appliquée : `npm run db:migrate` |
+| « Erreur serveur » à la publication | Migration `20261221000000_envois_notifications` non appliquée : `npm run db:migrate` |
+| Aucune notification reçue après une publication | Clés VAPID déclarées pour Production puis redéploiement ; appareil activé ; l'auteur de la publication ne la reçoit pas |
+| Passage périodique en 503 | `CRON_SECRET` absent du déploiement : le déclarer pour Production, puis redéployer |
+| Passage périodique en 401 | En-tête `Authorization: Bearer <CRON_SECRET>` absent ou différent dans la tâche cron-job.org |
 
 ## Limites de vérification de la livraison
 

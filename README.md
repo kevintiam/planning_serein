@@ -20,7 +20,9 @@ Décompressez le ZIP et ouvrez le dossier dans VS Code.
    - `APP_URL=http://localhost:3000` pour le développement.
    - Facultatif, notifications : les trois valeurs affichées par `npm run vapid:keys`
      (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Sans elles,
-     aucune interface de notification n'apparaît. Voir `docs/INSTALLATION.md`.
+     aucune interface de notification n'apparaît et rien n'est envoyé. Pour la relance des envois,
+     `CRON_SECRET` (secret du passage périodique, généré par une commande `node -e`).
+     Voir `docs/INSTALLATION.md`.
 3. Lancez :
 
 ```bash
@@ -64,7 +66,8 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
 ## Fichiers Prisma à connaître
 
 - `prisma/schema.prisma` : modèles Team, User, Session, PushSubscription, Declaration,
-  Absence, Task, Schedule et RateLimit, avec relations et clés composées.
+  Absence, Task, Schedule, RateLimit, NotificationJob et NotificationDelivery, avec relations
+  et clés composées.
 - `prisma.config.ts` : configuration de la CLI et chargement de `.env`.
 - `src/lib/prisma.js` : singleton Prisma Client et adaptateur PostgreSQL.
 - `prisma/migrations/20261108000000_init/migration.sql` : tables et contraintes.
@@ -72,6 +75,9 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
   `users.must_change_password` (mot de passe provisoire à remplacer).
 - `prisma/migrations/20261218120000_abonnements_notifications/migration.sql` : table
   `push_subscriptions` (abonnement de chaque appareil aux notifications).
+- `prisma/migrations/20261221000000_envois_notifications/migration.sql` : colonne
+  `schedules.first_published_at` et tables `notification_jobs` et `notification_deliveries`
+  (envois des notifications de publication et leurs livraisons).
 
 Avant de déployer une version qui contient une nouvelle migration, appliquez `npm run db:migrate`
 sur la base de production.
@@ -80,10 +86,12 @@ Les opérations métier utilisent `findMany`, `findUnique`, `create`, `update`,
 `upsert`, `deleteMany` et `$transaction`. Il n'y a plus de requêtes `pg.query`
 dans les services ou les scripts opérateur.
 Le pilote `pg` reste une dépendance technique de `@prisma/adapter-pg`.
-Deux requêtes SQL brutes paramétrées (`$queryRaw`) restent nécessaires :
+Quelques requêtes SQL brutes paramétrées (`$queryRaw`, `$executeRaw`) restent nécessaires :
 le verrou transactionnel PostgreSQL qui protège les affectations concurrentes
-(`src/lib/planning.js`) et l'incrément atomique du compteur de tentatives
-(`src/lib/auth.js`), qui empêche des requêtes simultanées de contourner la limite.
+(`src/lib/planning.js`), l'incrément atomique du compteur de tentatives
+(`src/lib/auth.js`), qui empêche des requêtes simultanées de contourner la limite, et la file
+des notifications (`src/lib/push/`) : inscription par `INSERT … ON CONFLICT (cle) DO NOTHING`
+et réservation atomique de chaque livraison (`UPDATE … RETURNING`).
 
 ## Commandes
 
@@ -152,8 +160,11 @@ L'inscription passe par un code d'invitation renouvelable.
 
 Notifications : chaque utilisateur active ou désactive les notifications appareil par appareil
 (carte à la première ouverture de l'application installée, réglage « Notifications sur cet appareil »
-dans le profil). Cette version enregistre les abonnements ; l'envoi à la publication arrive ensuite.
-Sur Vercel, les clés ne sont déclarées que pour Production : une prévisualisation n'affiche rien.
+dans le profil). Chaque publication d'un mois prévient les appareils abonnés de l'équipe, sauf ceux de
+l'administrateur qui publie (« Le planning de <mois> est publié », ou « a été mis à jour »). Un envoi
+qui échoue est relancé chaque heure par cron-job.org (`GET /api/cron/notifications`, `CRON_SECRET`),
+pendant 72 heures. Sur Vercel, les clés et `CRON_SECRET` ne sont déclarés que pour Production :
+une prévisualisation n'affiche ni n'envoie rien.
 
 ## Références
 

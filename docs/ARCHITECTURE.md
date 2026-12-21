@@ -9,7 +9,7 @@
 | `proxy.js` | Refus des mutations d'une autre origine (CSRF) | Accès base |
 | `app/api/*/route.js` | Session, validation des entrées, règles métier, requêtes Prisma | Interface React |
 | `lib/*.js` | Sessions, hachage, client Prisma, filtres du planning, validateurs | JSX |
-| `lib/push/` | Notifications : abonnements des appareils (puis, plus tard, file et envoi) | Import depuis un composant ou un hook |
+| `lib/push/` | Notifications : abonnements des appareils, file d'envois (`jobs.js`) et envoi (`sender.js`, seul à importer `web-push`) | Import depuis un composant ou un hook |
 | `domain/*.js` | Calculs purs (calendrier, format), liste des activités | Cookies, accès réseau, base |
 | `public/sw.js` | Service worker : affichage d'un push et ouverture de son adresse | `fetch`, cache, `install`/`activate` |
 
@@ -28,17 +28,26 @@ un appel `fetch` dans un fichier `.jsx`.
 - `declarations` : une ligne par participant et mois ; validation facultative.
 - `absences` : une ligne par participant et journée indisponible.
 - `tasks` : date, début, fin, activité et participant.
-- `schedules` : état de publication de chaque mois d'équipe.
+- `schedules` : état de publication de chaque mois d'équipe ; `first_published_at`, date de la première
+  publication, posée une fois et jamais effacée (ni par une remise en brouillon) : seule source du libellé
+  « publié » ou « mis à jour ».
 - `rate_limits` : compteurs d'authentification partagés entre instances.
 - `push_subscriptions` : un abonnement de navigateur aux notifications par ligne : `endpoint` (clé
   primaire), clés `p256dh` et `auth`, compte (`user_id`, suppression en cascade), date d'activation
-  (`created_at`) et dernier envoi réussi (`last_success_at`, vide pour l'instant).
+  (`created_at`) et dernier envoi réussi (`last_success_at`).
+- `notification_jobs` : un envoi par ligne : clé unique `cle` (`publication:<équipe>:<mois>:<horodatage ISO>`),
+  `type` et `audience` (`tous_sauf_auteur` pour une publication), équipe, auteur (`author_id`, vidé si le compte
+  est supprimé), contenu rédigé (`payload`, JSON), `created_at` et échéance `expire_at`.
+- `notification_deliveries` : une livraison par abonnement visé : envoi (`job_id`, cascade), `endpoint` (vidé
+  quand l'abonnement est supprimé), `statut` (`en_attente`, `envoyee`, `echec_temporaire`, `abandonnee`),
+  `attempts`, `last_status_code`, bail `reserved_until`, `created_at`, `sent_at` et `abandoned_at`.
 - `_prisma_migrations` : historique interne de Prisma Migrate.
 
 Les clés étrangères `(user_id, team_id)` empêchent l'association d'une absence
 à la mauvaise équipe. L'affectation vérifie aussi le rôle participant.
-Les requêtes passent par Prisma ; les deux requêtes SQL brutes (verrou du mois,
-compteur de tentatives) utilisent des templates paramétrés `$queryRaw`.
+Les requêtes passent par Prisma ; les requêtes SQL brutes (verrou du mois, compteur de tentatives,
+inscription d'un envoi par `INSERT … ON CONFLICT (cle) DO NOTHING`, sélection, réservation et abandon des
+livraisons, qui comparent à l'heure de la base) utilisent des templates paramétrés `$queryRaw` / `$executeRaw`.
 
 ## Authentification et autorisations
 
@@ -110,12 +119,45 @@ Un appareil est reconnu par son abonnement de navigateur, pas par sa session (ar
 
 Le serveur n'accepte qu'un endpoint `https:` d'au plus 2048 caractères, sur un service push connu (Google,
 Mozilla, Apple, Microsoft) : un compte ne peut pas lui faire appeler une adresse arbitraire lors des envois.
-`src/lib/push/` n'est appelé que par les routes API. Cette version n'envoie encore aucune notification.
+`src/lib/push/` n'est appelé que par les routes API.
 
 `public/sw.js`, écrit à la main, est servi avec `Cache-Control: no-cache` et enregistré avec la portée `/`.
 Il affiche `{ title, body, tag }` avec l'icône `/icone-notif.png` et garde `url` ; au toucher, il amène une
 fenêtre ouverte à cette adresse, ou en ouvre une. Seul un chemin interne (commençant par `/`, pas `//`, et
 de même origine une fois résolu) est suivi ; sinon il ouvre `/espace`.
+
+## Notification de chaque publication
+
+`POST /api/publish` est le seul point qui publie, et le seul qui inscrit un envoi (architecture AD-5, AD-6, AD-8) :
+- **Inscription** : dans sa transaction, après le verrou du mois, la route lit `schedules`. Si le mois n'était pas
+  publié, `enqueuePublication` (`src/lib/push/jobs.js`) crée l'envoi (`INSERT … ON CONFLICT (cle) DO NOTHING`) et une
+  livraison par abonnement des comptes de l'équipe, sauf ceux de l'auteur (filtre sur le compte, jamais sur le
+  rôle). Republier un mois déjà publié, modifier une tâche ou remettre en brouillon n'inscrit rien. Un abonnement
+  activé après la publication ne la reçoit pas.
+- **Contenu** : `{ type: 'publication', title: 'Planning Serein', body, url, tag }` ; `body` dit « est publié » si
+  `first_published_at` était vide, sinon « a été mis à jour » ; `url` vaut `/participant/planning/<mois>`, `tag`
+  `publication:<mois>`. Échéance : 72 h après la publication.
+- **Envoi immédiat** : après la validation de la transaction, `sendSoon` (`src/lib/push/sender.js`) confie à `after()`
+  l'envoi des livraisons de cet envoi, juste après la réponse (inchangée). Hors contexte de requête (tests), une
+  ligne de journal suffit : le passage périodique les reprendra.
+- **Passage périodique** : `GET /api/cron/notifications`, appelé chaque heure par cron-job.org avec
+  `Authorization: Bearer <CRON_SECRET>` (comparaison à temps constant ; 503 sans `CRON_SECRET` configuré, 401 sinon).
+  Il traite par lots toutes les livraisons non terminées, sans lancer de lot après 20 s, puis purge les envois
+  échus depuis plus de 30 jours (leurs livraisons suivent). `src/proxy.js` laisse passer GET.
+- **Réservation** : chaque tentative réserve sa livraison par un seul `UPDATE … RETURNING` (statut non terminé, bail
+  vide ou passé) et pose un bail de 2 minutes : deux passages simultanés n'envoient jamais la même livraison, et
+  celle d'une fonction arrêtée redevient disponible à la fin du bail. Après un échec temporaire, le bail reste
+  posé : la livraison n'est pas retentée dans le même passage.
+- **Avant l'envoi** : une livraison dont l'échéance est passée, dont l'abonnement a été supprimé (endpoint vide) ou
+  n'appartient plus à un compte de l'équipe autre que l'auteur, est abandonnée sans envoi.
+- **Envoi** : `web-push` 4.0.0 (`import * as webpush`), runtime Node, au plus 10 envois simultanés, 10 s par requête,
+  TTL = secondes restantes jusqu'à l'échéance. Réponses : 2xx (201) → `envoyee`, `sent_at` et
+  `push_subscriptions.last_success_at` ; 404 ou 410 → `abandonnee` et abonnement supprimé ; 429, 5xx, erreur réseau
+  ou délai dépassé → `echec_temporaire`, relancé au passage suivant (un doublon est toléré) ; tout autre code →
+  `abandonnee`. Aucun échec n'est signalé à l'administrateur.
+- **Sans clés** : si `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` ou `VAPID_SUBJECT` manque côté serveur, rien
+  n'est tenté et les livraisons restent en attente (cas des prévisualisations).
+- **Journaux** : codes et compteurs seulement ; jamais d'endpoint, de clé ni de contenu d'abonnement.
 
 Les polices (Fraunces pour les titres, Hanken Grotesk pour le texte) sont chargées
 par `next/font/google` dans `src/app/layout.jsx` : téléchargées au build, puis
@@ -178,7 +220,9 @@ Ordre de mise en production : appliquez `npm run db:migrate` sur la base de prod
 `20261218000000_mot_de_passe_provisoire` (colonne `users.must_change_password`) doit précéder
 le déploiement de la réinitialisation par l'administrateur : sans elle, la connexion échoue.
 De même, `20261218120000_abonnements_notifications` (table `push_subscriptions`) doit précéder le
-déploiement des notifications : sans elle, l'activation et le rapprochement répondent 500.
+déploiement des notifications : sans elle, l'activation et le rapprochement répondent 500. Et
+`20261221000000_envois_notifications` (`schedules.first_published_at`, tables `notification_jobs` et
+`notification_deliveries`) doit précéder l'envoi à la publication : sans elle, la publication répond 500.
 `npm test` et `npm run test:migrations` appliquent toutes les migrations du dossier, dans l'ordre.
 Pour une base existant avant Prisma, suivez `REPRISE_BASE_EXISTANTE.md`.
 Ne modifiez pas une migration déjà appliquée.

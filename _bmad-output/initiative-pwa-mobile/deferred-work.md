@@ -49,3 +49,7 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-notifications-activation.md`
   summary: Vérifier sur un vrai navigateur à fenêtre et sur appareil l’affichage d’une notification push et l’ouverture de son adresse au toucher (AC3).
   evidence: Non vérifié (maybe-false, high si l’AC3 échoue), revue du 2026-12-21. Dans Chrome sans fenêtre, `ServiceWorker.deliverPushMessage` fait bien arriver deux messages au vrai `sw.js`, sans exception. Mais les notifications y sont inobservables : même un `showNotification` direct donne 0. Le toucher n’est testé que dans `vm`. À trancher avec le bouton « Push » de DevTools dans un Chrome à fenêtre, puis sur iPhone et sur Android lors de la recette C9.
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-notifications-envoi-publication.md`
+  summary: Vérifier que Fluid compute est actif sur le projet Vercel ; sinon fixer `maxDuration` sur `POST /api/publish` pour que l’envoi immédiat par `after()` ne soit pas coupé à 10 s, et corriger le commentaire « 60 s (maximum du plan Hobby) » de `src/app/api/cron/notifications/route.js`.
+  evidence: Non vérifié (maybe-false, medium si confirmé), revue du 2026-12-21. Sans Fluid compute, le plan Hobby coupe une fonction à 10 s par défaut, `after()` compris. Les livraisons non parties attendent alors le passage horaire, et C8 (moins de 5 minutes) n’est plus tenu. Fluid compute est actif par défaut sur les projets créés depuis avril 2025, et le projet date de novembre 2026. À trancher dans Vercel, Settings → Functions.
