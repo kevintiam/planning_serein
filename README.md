@@ -18,6 +18,11 @@ Décompressez le ZIP et ouvrez le dossier dans VS Code.
    - `DATABASE_URL` : URL poolée, utilisée par Prisma Client dans l'application.
    - `DATABASE_URL_UNPOOLED` : URL directe, utilisée par Prisma Migrate.
    - `APP_URL=http://localhost:3000` pour le développement.
+   - Facultatif, notifications : les trois valeurs affichées par `npm run vapid:keys`
+     (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Sans elles,
+     aucune interface de notification n'apparaît et rien n'est envoyé. Pour la relance des envois,
+     `CRON_SECRET` (secret du passage périodique, généré par une commande `node -e`).
+     Voir `docs/INSTALLATION.md`.
 3. Lancez :
 
 ```bash
@@ -44,9 +49,10 @@ comme s'il s'agissait d'une base vide.**
 | `src/app/api` | Routes serveur Next.js : session, validation, règles métier et requêtes Prisma |
 | `src/components` | Composants JSX d'affichage, sans fetch |
 | `src/hooks` | État React et appels réseau (`fetch`) vers les routes API |
-| `src/lib` | Code serveur partagé : sessions, mots de passe, client Prisma, filtres du planning, validateurs |
+| `src/lib` | Code serveur partagé : sessions, mots de passe, client Prisma, filtres du planning, validateurs ; `src/lib/push` : abonnements aux notifications |
 | `src/domain` | Calculs purs du calendrier, liste des activités, formatage |
 | `src/proxy.js` | Refus des mutations venant d'une autre origine (CSRF), avant toutes les routes `/api` |
+| `public` | Icônes, et `sw.js` : service worker des notifications (affichage et ouverture, sans cache) |
 | `prisma` | schema.prisma et migrations SQL versionnées |
 | `scripts` | Initialisation administrateur, mot de passe et contrôles |
 | `tests` | Tests unitaires et intégration Prisma/PostgreSQL (PGlite) |
@@ -59,22 +65,33 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
 
 ## Fichiers Prisma à connaître
 
-- `prisma/schema.prisma` : modèles Team, User, Session, Declaration, Absence,
-  Task, Schedule et RateLimit, avec relations et clés composées.
+- `prisma/schema.prisma` : modèles Team, User, Session, PushSubscription, Declaration,
+  Absence, Task, Schedule, RateLimit, NotificationJob et NotificationDelivery, avec relations
+  et clés composées.
 - `prisma.config.ts` : configuration de la CLI et chargement de `.env`.
 - `src/lib/prisma.js` : singleton Prisma Client et adaptateur PostgreSQL.
 - `prisma/migrations/20261108000000_init/migration.sql` : tables et contraintes.
 - `prisma/migrations/20261218000000_mot_de_passe_provisoire/migration.sql` : colonne
   `users.must_change_password` (mot de passe provisoire à remplacer).
+- `prisma/migrations/20261218120000_abonnements_notifications/migration.sql` : table
+  `push_subscriptions` (abonnement de chaque appareil aux notifications).
+- `prisma/migrations/20261221000000_envois_notifications/migration.sql` : colonne
+  `schedules.first_published_at` et tables `notification_jobs` et `notification_deliveries`
+  (envois des notifications de publication et leurs livraisons).
+
+Avant de déployer une version qui contient une nouvelle migration, appliquez `npm run db:migrate`
+sur la base de production.
 
 Les opérations métier utilisent `findMany`, `findUnique`, `create`, `update`,
 `upsert`, `deleteMany` et `$transaction`. Il n'y a plus de requêtes `pg.query`
 dans les services ou les scripts opérateur.
 Le pilote `pg` reste une dépendance technique de `@prisma/adapter-pg`.
-Deux requêtes SQL brutes paramétrées (`$queryRaw`) restent nécessaires :
+Quelques requêtes SQL brutes paramétrées (`$queryRaw`, `$executeRaw`) restent nécessaires :
 le verrou transactionnel PostgreSQL qui protège les affectations concurrentes
-(`src/lib/planning.js`) et l'incrément atomique du compteur de tentatives
-(`src/lib/auth.js`), qui empêche des requêtes simultanées de contourner la limite.
+(`src/lib/planning.js`), l'incrément atomique du compteur de tentatives
+(`src/lib/auth.js`), qui empêche des requêtes simultanées de contourner la limite, et la file
+des notifications (`src/lib/push/`) : inscription par `INSERT … ON CONFLICT (cle) DO NOTHING`
+et réservation atomique de chaque livraison (`UPDATE … RETURNING`).
 
 ## Commandes
 
@@ -88,6 +105,7 @@ le verrou transactionnel PostgreSQL qui protège les affectations concurrentes
 | `npm run db:studio` | Ouvrir Prisma Studio pour inspecter les données |
 | `npm run admin:create` | Créer l'admin et son équipe via Prisma |
 | `npm run password:reset` | Réinitialiser un mot de passe et révoquer ses sessions |
+| `npm run vapid:keys` | Générer les clés des notifications (affichées, rien n'est écrit) |
 | `npm run dev` | Démarrer Next.js en développement |
 | `npm run build` | Générer le client et compiler Next.js |
 | `npm start` | Serveur de production à servir derrière HTTPS |
@@ -143,6 +161,14 @@ courriel n'est configuré. Un participant qui a oublié son mot de passe est
 réinitialisé par l'administrateur de son équipe depuis « Mon équipe » ; le script
 opérateur `password:reset` reste l'outil pour un administrateur.
 L'inscription passe par un code d'invitation renouvelable.
+
+Notifications : chaque utilisateur active ou désactive les notifications appareil par appareil
+(carte à la première ouverture de l'application installée, réglage « Notifications sur cet appareil »
+dans le profil). Chaque publication d'un mois prévient les appareils abonnés de l'équipe, sauf ceux de
+l'administrateur qui publie (« Le planning de <mois> est publié », ou « a été mis à jour »). Un envoi
+qui échoue est relancé chaque heure par cron-job.org (`GET /api/cron/notifications`, `CRON_SECRET`),
+pendant 72 heures. Sur Vercel, les clés et `CRON_SECRET` ne sont déclarés que pour Production :
+une prévisualisation n'affiche ni n'envoie rien.
 
 ## Références
 

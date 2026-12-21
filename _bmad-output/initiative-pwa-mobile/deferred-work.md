@@ -41,3 +41,15 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-reinit-mot-de-passe.md`
   summary: À la connexion, ne créer la session que si le hachage vérifié et l’indicateur `must_change_password = false` sont toujours en place, sous verrou de ligne.
   evidence: Gravité faible, constat de revue vérifié dans le code le 2026-12-18. `POST /api/auth/login` lit l’utilisateur, compare avec bcrypt (≈ 0,25 s), puis appelle `createSession` hors transaction. Si `resetPassword` (ou `scripts/reset-password.mjs`) est validé dans cet intervalle, une session est créée après la suppression des sessions, sur un compte marqué. PGlite sérialise les transactions et ne peut pas le reproduire en test. Correction probable : transaction avec `updateMany` conditionné sur `password_hash` et `must_change_password: false`, comme `POST /api/auth/password`, avant `createSession(user.id, tx)`.
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-notifications-activation.md`
+  summary: Borner toute l’attente de `forgetDevice()` avant la déconnexion, pas seulement le `DELETE` : `getRegistration`, `getSubscription` et `unsubscribe()` n’ont aucun délai, et le commentaire « l’attente est bornée » le laisse croire.
+  evidence: Non vérifié (maybe-false, medium si confirmé), revue du 2026-12-21. Aucun blocage n’a été démontré : `unsubscribe()` contacte le service push et pourrait retarder `POST /api/auth/logout` sur un réseau lent ou coupé. À trancher sur un vrai téléphone en se déconnectant réseau coupé, puis lent. Correctif probable : un `Promise.race` avec un délai autour de tout `forgetDevice()`.
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-notifications-activation.md`
+  summary: Vérifier sur un vrai navigateur à fenêtre et sur appareil l’affichage d’une notification push et l’ouverture de son adresse au toucher (AC3).
+  evidence: Non vérifié (maybe-false, high si l’AC3 échoue), revue du 2026-12-21. Dans Chrome sans fenêtre, `ServiceWorker.deliverPushMessage` fait bien arriver deux messages au vrai `sw.js`, sans exception. Mais les notifications y sont inobservables : même un `showNotification` direct donne 0. Le toucher n’est testé que dans `vm`. À trancher avec le bouton « Push » de DevTools dans un Chrome à fenêtre, puis sur iPhone et sur Android lors de la recette C9.
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-notifications-envoi-publication.md`
+  summary: Vérifier que Fluid compute est actif sur le projet Vercel ; sinon fixer `maxDuration` sur `POST /api/publish` pour que l’envoi immédiat par `after()` ne soit pas coupé à 10 s, et corriger le commentaire « 60 s (maximum du plan Hobby) » de `src/app/api/cron/notifications/route.js`.
+  evidence: Non vérifié (maybe-false, medium si confirmé), revue du 2026-12-21. Sans Fluid compute, le plan Hobby coupe une fonction à 10 s par défaut, `after()` compris. Les livraisons non parties attendent alors le passage horaire, et C8 (moins de 5 minutes) n’est plus tenu. Fluid compute est actif par défaut sur les projets créés depuis avril 2025, et le projet date de novembre 2026. À trancher dans Vercel, Settings → Functions.

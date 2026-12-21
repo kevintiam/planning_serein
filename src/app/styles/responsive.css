@@ -55,7 +55,8 @@
     width: 100%;
     padding: 16px;
     display: grid;
-    grid-template-columns: 1fr auto;
+    /* Marque, avatar, déconnexion ; les onglets puis le réglage des notifications en dessous. */
+    grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: 14px;
   }
@@ -83,27 +84,34 @@
     padding: 10px 8px;
     font-size: 13px;
   }
+  /* Le bloc profil s'efface : ses éléments se placent dans la grille de la barre (sélecteurs « > » :
+     le libellé et l'état du réglage des notifications restent visibles). */
   .profile {
-    grid-row: 1;
-    grid-column: 2;
-    display: flex;
-    margin: 0;
-    padding: 0;
-    border: 0;
+    display: contents;
   }
-  .profile b,
-  .profile small {
+  .profile > b,
+  .profile > small {
     display: none;
   }
   .profile .avatar {
+    grid-row: 1;
+    grid-column: 2;
     width: 34px;
     height: 34px;
     font-size: 13px;
   }
-  .profile button {
+  .profile > button {
+    grid-row: 1;
+    grid-column: 3;
     margin: 0;
     padding: 7px 11px;
     font-size: 12px;
+  }
+  /* Réglage « Notifications sur cet appareil » sur toute la largeur, sous les onglets. */
+  .profile .notification-setting {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin: 0;
   }
   .main-area {
     margin-left: 0;

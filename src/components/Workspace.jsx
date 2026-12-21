@@ -13,6 +13,7 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 import InvitationBox from './InvitationBox.jsx';
 import PasswordResetBox from './PasswordResetBox.jsx';
 import InstallHelp from './InstallHelp.jsx';
+import NotificationOffer from './NotificationOffer.jsx';
 import Toast from './Toast.jsx';
 import ActivityFilter from './ActivityFilter.jsx';
 import { generateIcs, downloadIcs } from '../domain/ics.js';
@@ -92,6 +93,7 @@ export default function Workspace({ user, section, month }) {
         tabsDisabled={navDisabled}
         onSignOut={model.signOut}
         signOutDisabled={busy || model.declaration.busy}
+        notifications={model.notifications}
       />
       <main className="main-area">
         {/* Fil d'Ariane : équipe / onglet actif, et badge du rôle. */}
@@ -125,15 +127,17 @@ export default function Workspace({ user, section, month }) {
               </button>
             )}
           </div>
-          {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
-          <Toast
-            error={model.error || model.declaration.error || passwordReset.error}
-            message={exportedMsg || model.message || model.declaration.message}
-            warning={model.declaration.warning}
-            onClear={() => setExportedMsg('')}
-          />
+            {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
+            <Toast
+              error={model.error || model.declaration.error || passwordReset.error || model.notifications.error}
+              message={exportedMsg || model.message || model.declaration.message}
+              warning={model.declaration.warning}
+              onClear={() => setExportedMsg('')}
+            />
           {/* Aide à l’installation : téléphone seulement, jamais dans l’application installée. */}
           <InstallHelp />
+          {/* Notifications : carte de la première ouverture, dans l’application installée seulement. */}
+          <NotificationOffer notifications={model.notifications} admin={admin} />
           {/* Nouveau code : affiché une seule fois avec copie en un clic. */}
           {model.invitation && <InvitationBox invitation={model.invitation} />}
           {/* Réinitialisation d'un mot de passe : confirmation, puis provisoire affiché une seule fois. */}
