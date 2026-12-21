@@ -22,6 +22,8 @@ const contentSecurityPolicy = [
   "connect-src 'self'",
   // Manifeste de l'application installable (src/app/manifest.js), servi par le site.
   "manifest-src 'self'",
+  // Service worker des notifications (public/sw.js), servi par le site.
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -57,6 +59,12 @@ const config = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           ...(production ? productionHeaders : []),
         ],
+      },
+      {
+        // Service worker : le navigateur revalide /sw.js à chaque vérification (no-cache). Une nouvelle
+        // version attend la fermeture des fenêtres qu'il contrôle (pas de skipWaiting, voulu par AD-3).
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
       },
     ];
   },
