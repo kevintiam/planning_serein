@@ -20,6 +20,9 @@ l'origine du site ou à `APP_URL` ; le navigateur le fournit automatiquement.
 | POST | `/api/publish` | Admin | month |
 | POST | `/api/invitation` | Admin | objet vide |
 | POST | `/api/members/{id}/password` | Admin | objet vide ; `id` = UUID d'un participant de son équipe |
+| POST | `/api/push/subscription` | Connecté (tous rôles) | abonnement du navigateur : endpoint, keys.p256dh, keys.auth |
+| DELETE | `/api/push/subscription` | Connecté (tous rôles) | endpoint |
+| POST | `/api/push/subscription/check` | Connecté (tous rôles) | endpoint |
 
 ## Exemple : valider les indisponibilités
 
@@ -83,9 +86,44 @@ la connexion. Refus en 400 : nouveau mot de passe de moins de 12 ou de plus de 1
 identique au provisoire, ou compte sans réinitialisation en attente. La confirmation du nouveau
 mot de passe est vérifiée dans le navigateur et n'est pas envoyée.
 
+## Notifications de cet appareil
+
+Ces trois routes posent l'abonnement d'un appareil ; elles n'envoient rien. Toutes leurs réponses,
+erreurs comprises, portent `Cache-Control: no-store`. Aucun journal ne contient d'endpoint ni de clé.
+
+`POST /api/push/subscription` reçoit `PushSubscription.toJSON()` du navigateur, après le bouton
+« Activer » (jamais sans geste de l'utilisateur) :
+
+```json
+{
+  "endpoint": "https://fcm.googleapis.com/fcm/send/…",
+  "expirationTime": null,
+  "keys": { "p256dh": "BNcR…(65 octets en base64url)", "auth": "tBHI…(16 octets en base64url)" }
+}
+```
+
+L'abonnement est refusé en 400 « Abonnement aux notifications invalide. », sans rien écrire, si
+l'endpoint n'est pas en `https:`, dépasse 2048 caractères, porte un port ou des identifiants, ou n'est
+pas sur un service push connu (hôte égal à, ou finissant par, `fcm.googleapis.com`,
+`android.googleapis.com`, `push.services.mozilla.com`, `push.apple.com` ou `notify.windows.com`),
+si `p256dh` ne fait pas 65 octets ou `auth` 16 octets en base64url, ou si le JSON est illisible.
+Réponse : `{ "active": true }`. Un endpoint déjà connu, même d'un autre compte, est rattaché au compte
+connecté avec les nouvelles clés (nouvelle activation).
+
+`DELETE /api/push/subscription` (`{ "endpoint": "…" }`) supprime la ligne de cet endpoint pour le compte
+connecté seulement ; la ligne d'un autre compte n'est jamais touchée. Réponse : `{ "active": false }`,
+même s'il n'y avait rien à supprimer.
+
+`POST /api/push/subscription/check` (`{ "endpoint": "…" }`) rapproche l'abonnement du navigateur du compte
+connecté, à chaque chargement de l'espace. Il ne crée jamais de ligne :
+- ligne du compte connecté : `{ "active": true }`, rien n'est écrit ;
+- ligne d'un autre compte : elle est supprimée, `{ "active": false, "replaced": true }` (l'activation est proposée) ;
+- aucune ligne : `{ "active": false }`.
+
 ## Codes de statut
 
-- 400 : données invalides, mois terminé pour une déclaration, ou changement de mot de passe refusé.
+- 400 : données invalides (abonnement aux notifications compris), mois terminé pour une déclaration,
+  ou changement de mot de passe refusé.
 - 401 : session absente ou identifiants incorrects.
 - 403 : rôle ou origine refusé.
 - 404 : tâche ou participant introuvable dans l'équipe.

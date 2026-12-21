@@ -41,6 +41,7 @@ model User {
   declarations         Declaration[]
   absences             Absence[]
   tasks                Task[]
+  push_subscriptions   PushSubscription[]
 
   // Permet aux autres tables de référencer (id, team_id) : une ligne ne peut pas
   // pointer vers un utilisateur d'une autre équipe.
@@ -58,6 +59,22 @@ model Session {
   @@index([user_id], map: "sessions_user_idx")
   @@index([expires_at], map: "sessions_expiry_idx")
   @@map("sessions")
+}
+
+// Abonnement d'un navigateur aux notifications (AD-4) : une ligne par endpoint, rattachée à un compte.
+// Créé seulement par l'activation explicite (bouton) ; ni la connexion, ni les mots de passe, ni la
+// gestion des sessions n'y touchent. created_at = date d'activation ; last_success_at = dernier envoi réussi.
+model PushSubscription {
+  endpoint        String    @id @db.VarChar(2048)
+  p256dh          String
+  auth            String
+  user_id         String    @db.Uuid
+  created_at      DateTime  @default(now()) @db.Timestamptz
+  last_success_at DateTime? @db.Timestamptz
+  user            User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "push_subscriptions_user_idx")
+  @@map("push_subscriptions")
 }
 
 // Déclaration mensuelle d'un participant. confirmed_at vide = brouillon ; rempli = validée.

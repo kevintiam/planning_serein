@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { usePlanning } from './usePlanning.js';
 import { useDeclaration } from './useDeclaration.js';
 import { usePasswordReset } from './usePasswordReset.js';
+import { usePushSubscription } from './usePushSubscription.js';
 import { currentMonth, shiftMonth } from '../domain/calendar.js';
 import { viewPath } from '../domain/addresses.js';
 /**
- * Assemble tout l'état de l'espace (planning, déclaration, navigation, fenêtres).
+ * Assemble tout l'état de l'espace (planning, déclaration, notifications, navigation, fenêtres).
  * Workspace.jsx ne fait qu'afficher ce que ce hook renvoie.
  * @param section section lue dans l'adresse ('planning', 'equipe' ou 'disponibilites')
  * @param month mois « AAAA-MM » lu dans l'adresse
@@ -19,6 +20,8 @@ export function useWorkspace(user, section, month) {
   const declaration = useDeclaration(user, month, planning.data, planning.reload);
   // Réinitialisation du mot de passe d'un participant (admin, « Mon équipe »), liée à la vue affichée.
   const passwordReset = usePasswordReset(viewPath(user.role, section, month));
+  // Notifications de cet appareil : carte de première ouverture et réglage du profil (les deux rôles).
+  const notifications = usePushSubscription(user);
   // Date de la fenêtre « Attribuer une tâche » ('' = fenêtre fermée).
   const [taskDay, setTaskDay] = useState('');
   // true = la fenêtre de confirmation du code d'invitation est ouverte.
@@ -48,6 +51,7 @@ export function useWorkspace(user, section, month) {
     loading: planning.loading || pending,
     declaration,
     passwordReset,
+    notifications,
     navigate,
     setTab: (value) => navigate({ section: value }),
     taskDay,

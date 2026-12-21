@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSessionRequest } from './useSessionRequest.js';
 import { useInvitation, clearInvitation } from './useInvitation.js';
+import { forgetDevice } from './pushDevice.js';
 /**
  * État principal de l'espace : données du mois affiché, messages et actions serveur.
  * @param month mois « AAAA-MM » lu dans l'adresse (aucune copie locale : l'adresse est la seule source)
@@ -85,10 +86,14 @@ export function usePlanning(month, user) {
       setInvitation(result.invitation);
     });
   }
-  /** Déconnexion (POST /api/auth/logout) puis retour à la page de connexion. */
+  /**
+   * Déconnexion (POST /api/auth/logout) puis retour à la page de connexion. Avant, l'appareil oublie
+   * son abonnement aux notifications pour ce compte (AD-4) ; un échec n'empêche jamais la déconnexion.
+   */
   async function logout() {
     setBusy(true);
     setError('');
+    await forgetDevice();
     try {
       const response = await fetch('/api/auth/logout', {
         method: 'POST',

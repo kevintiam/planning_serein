@@ -9,9 +9,11 @@
 | `proxy.js` | Refus des mutations d'une autre origine (CSRF) | Accès base |
 | `app/api/*/route.js` | Session, validation des entrées, règles métier, requêtes Prisma | Interface React |
 | `lib/*.js` | Sessions, hachage, client Prisma, filtres du planning, validateurs | JSX |
+| `lib/push/` | Notifications : abonnements des appareils (puis, plus tard, file et envoi) | Import depuis un composant ou un hook |
 | `domain/*.js` | Calculs purs (calendrier, format), liste des activités | Cookies, accès réseau, base |
+| `public/sw.js` | Service worker : affichage d'un push et ouverture de son adresse | `fetch`, cache, `install`/`activate` |
 
-`useWorkspace` compose `usePlanning`, `useDeclaration` et `usePasswordReset`.
+`useWorkspace` compose `usePlanning`, `useDeclaration`, `usePasswordReset` et `usePushSubscription`.
 `useTaskForm` recharge les personnes éligibles quand la date ou l'horaire change.
 Un AbortController annule les réponses devenues inutiles.
 Côté navigateur, `fetch` n'apparaît que dans les hooks : `npm run check` refuse
@@ -28,6 +30,9 @@ un appel `fetch` dans un fichier `.jsx`.
 - `tasks` : date, début, fin, activité et participant.
 - `schedules` : état de publication de chaque mois d'équipe.
 - `rate_limits` : compteurs d'authentification partagés entre instances.
+- `push_subscriptions` : un abonnement de navigateur aux notifications par ligne : `endpoint` (clé
+  primaire), clés `p256dh` et `auth`, compte (`user_id`, suppression en cascade), date d'activation
+  (`created_at`) et dernier envoi réussi (`last_success_at`, vide pour l'instant).
 - `_prisma_migrations` : historique interne de Prisma Migrate.
 
 Les clés étrangères `(user_id, team_id)` empêchent l'association d'une absence
@@ -75,7 +80,7 @@ supprimés (`purgeExpired`) : les tables restent petites sans tâche planifiée.
 
 En production, `next.config.mjs` ajoute deux en-têtes :
 - `Content-Security-Policy` : scripts, styles, polices, requêtes, manifeste
-  (`manifest-src 'self'`) et formulaires limités au site lui-même. `'unsafe-inline'`
+  (`manifest-src 'self'`), service worker (`worker-src 'self'`) et formulaires limités au site lui-même. `'unsafe-inline'`
   reste nécessaire pour les petits scripts en ligne de Next.js, faute de nonce.
 - `Strict-Transport-Security` : HTTPS obligatoire pendant 2 ans, sous-domaines inclus.
 Ils sont absents en développement, où Next.js a besoin d'eval, d'un websocket et du HTTP.
@@ -84,6 +89,33 @@ le site installable ; ses icônes sont des PNG générés une fois dans `public/
 (depuis `public/planing-app.png`, favicon depuis le symbole de `public/logo-web.png`),
 avec `public/favicon.ico` (16, 32 et 48 px, même symbole) ; `tests/manifest.test.mjs`
 vérifie les dimensions des PNG et les images du `.ico`.
+
+## Notifications par appareil
+
+Un appareil est reconnu par son abonnement de navigateur, pas par sa session (architecture AD-4) :
+- **Créer** : seul le bouton « Activer les notifications » (carte de première ouverture de l'application
+  installée, ou réglage « Notifications sur cet appareil » du bloc profil) crée ou rattache une ligne, via
+  `POST /api/push/subscription`. La permission est demandée au toucher, avant toute attente (exigence
+  de Safari sur iPhone), puis `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`.
+- **Rapprocher** : à chaque chargement de l'espace, `usePushSubscription` envoie l'endpoint courant à
+  `POST /api/push/subscription/check`. La ligne d'un autre compte est supprimée et l'activation est proposée ;
+  rien n'est jamais créé ni réabonné en silence. Le résultat est gardé pour le document : changer de
+  section ou de mois ne refait pas la vérification.
+- **Déconnexion** : avant `POST /api/auth/logout`, `forgetDevice()` (`src/hooks/pushDevice.js`) supprime la
+  ligne de cet endpoint pour le compte, puis désabonne le navigateur. Un échec (réseau, 401) est ignoré.
+- **Rien d'autre n'y touche** : ni la connexion, ni l'inscription, ni les mots de passe, ni la gestion ou
+  l'expiration des sessions. La suppression d'un compte supprime ses abonnements (cascade).
+- **Sans clé** : sans `NEXT_PUBLIC_VAPID_PUBLIC_KEY` au build, aucune interface de notification n'apparaît et
+  `/sw.js` n'est pas enregistré.
+
+Le serveur n'accepte qu'un endpoint `https:` d'au plus 2048 caractères, sur un service push connu (Google,
+Mozilla, Apple, Microsoft) : un compte ne peut pas lui faire appeler une adresse arbitraire lors des envois.
+`src/lib/push/` n'est appelé que par les routes API. Cette version n'envoie encore aucune notification.
+
+`public/sw.js`, écrit à la main, est servi avec `Cache-Control: no-cache` et enregistré avec la portée `/`.
+Il affiche `{ title, body, tag }` avec l'icône `/icone-notif.png` et garde `url` ; au toucher, il amène une
+fenêtre ouverte à cette adresse, ou en ouvre une. Seul un chemin interne (commençant par `/`, pas `//`, et
+de même origine une fois résolu) est suivi ; sinon il ouvre `/espace`.
 
 Les polices (Fraunces pour les titres, Hanken Grotesk pour le texte) sont chargées
 par `next/font/google` dans `src/app/layout.jsx` : téléchargées au build, puis
@@ -145,6 +177,8 @@ Ordre de mise en production : appliquez `npm run db:migrate` sur la base de prod
 **avant** de déployer le code qui utilise la nouvelle colonne. Par exemple, la migration
 `20261218000000_mot_de_passe_provisoire` (colonne `users.must_change_password`) doit précéder
 le déploiement de la réinitialisation par l'administrateur : sans elle, la connexion échoue.
+De même, `20261218120000_abonnements_notifications` (table `push_subscriptions`) doit précéder le
+déploiement des notifications : sans elle, l'activation et le rapprochement répondent 500.
 `npm test` et `npm run test:migrations` appliquent toutes les migrations du dossier, dans l'ordre.
 Pour une base existant avant Prisma, suivez `REPRISE_BASE_EXISTANTE.md`.
 Ne modifiez pas une migration déjà appliquée.

@@ -18,6 +18,9 @@ Décompressez le ZIP et ouvrez le dossier dans VS Code.
    - `DATABASE_URL` : URL poolée, utilisée par Prisma Client dans l'application.
    - `DATABASE_URL_UNPOOLED` : URL directe, utilisée par Prisma Migrate.
    - `APP_URL=http://localhost:3000` pour le développement.
+   - Facultatif, notifications : les trois valeurs affichées par `npm run vapid:keys`
+     (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Sans elles,
+     aucune interface de notification n'apparaît. Voir `docs/INSTALLATION.md`.
 3. Lancez :
 
 ```bash
@@ -44,9 +47,10 @@ comme s'il s'agissait d'une base vide.**
 | `src/app/api` | Routes serveur Next.js : session, validation, règles métier et requêtes Prisma |
 | `src/components` | Composants JSX d'affichage, sans fetch |
 | `src/hooks` | État React et appels réseau (`fetch`) vers les routes API |
-| `src/lib` | Code serveur partagé : sessions, mots de passe, client Prisma, filtres du planning, validateurs |
+| `src/lib` | Code serveur partagé : sessions, mots de passe, client Prisma, filtres du planning, validateurs ; `src/lib/push` : abonnements aux notifications |
 | `src/domain` | Calculs purs du calendrier, liste des activités, formatage |
 | `src/proxy.js` | Refus des mutations venant d'une autre origine (CSRF), avant toutes les routes `/api` |
+| `public` | Icônes, et `sw.js` : service worker des notifications (affichage et ouverture, sans cache) |
 | `prisma` | schema.prisma et migrations SQL versionnées |
 | `scripts` | Initialisation administrateur, mot de passe et contrôles |
 | `tests` | Tests unitaires et intégration Prisma/PostgreSQL (PGlite) |
@@ -59,13 +63,18 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
 
 ## Fichiers Prisma à connaître
 
-- `prisma/schema.prisma` : modèles Team, User, Session, Declaration, Absence,
-  Task, Schedule et RateLimit, avec relations et clés composées.
+- `prisma/schema.prisma` : modèles Team, User, Session, PushSubscription, Declaration,
+  Absence, Task, Schedule et RateLimit, avec relations et clés composées.
 - `prisma.config.ts` : configuration de la CLI et chargement de `.env`.
 - `src/lib/prisma.js` : singleton Prisma Client et adaptateur PostgreSQL.
 - `prisma/migrations/20261108000000_init/migration.sql` : tables et contraintes.
 - `prisma/migrations/20261218000000_mot_de_passe_provisoire/migration.sql` : colonne
   `users.must_change_password` (mot de passe provisoire à remplacer).
+- `prisma/migrations/20261218120000_abonnements_notifications/migration.sql` : table
+  `push_subscriptions` (abonnement de chaque appareil aux notifications).
+
+Avant de déployer une version qui contient une nouvelle migration, appliquez `npm run db:migrate`
+sur la base de production.
 
 Les opérations métier utilisent `findMany`, `findUnique`, `create`, `update`,
 `upsert`, `deleteMany` et `$transaction`. Il n'y a plus de requêtes `pg.query`
@@ -88,6 +97,7 @@ le verrou transactionnel PostgreSQL qui protège les affectations concurrentes
 | `npm run db:studio` | Ouvrir Prisma Studio pour inspecter les données |
 | `npm run admin:create` | Créer l'admin et son équipe via Prisma |
 | `npm run password:reset` | Réinitialiser un mot de passe et révoquer ses sessions |
+| `npm run vapid:keys` | Générer les clés des notifications (affichées, rien n'est écrit) |
 | `npm run dev` | Démarrer Next.js en développement |
 | `npm run build` | Générer le client et compiler Next.js |
 | `npm start` | Serveur de production à servir derrière HTTPS |
@@ -139,6 +149,11 @@ courriel n'est configuré. Un participant qui a oublié son mot de passe est
 réinitialisé par l'administrateur de son équipe depuis « Mon équipe » ; le script
 opérateur `password:reset` reste l'outil pour un administrateur.
 L'inscription passe par un code d'invitation renouvelable.
+
+Notifications : chaque utilisateur active ou désactive les notifications appareil par appareil
+(carte à la première ouverture de l'application installée, réglage « Notifications sur cet appareil »
+dans le profil). Cette version enregistre les abonnements ; l'envoi à la publication arrive ensuite.
+Sur Vercel, les clés ne sont déclarées que pour Production : une prévisualisation n'affiche rien.
 
 ## Références
 

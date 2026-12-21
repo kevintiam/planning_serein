@@ -14,6 +14,7 @@
     "db:migrate": "prisma migrate deploy",
     "admin:create": "node scripts/create-admin.mjs",
     "password:reset": "node scripts/reset-password.mjs",
+    "vapid:keys": "node scripts/vapid-keys.mjs",
     "test": "node --import ./tests/alias.mjs --test tests/*.test.mjs",
     "check": "node scripts/check-structure.mjs",
     "test:http": "node scripts/smoke-http.mjs",

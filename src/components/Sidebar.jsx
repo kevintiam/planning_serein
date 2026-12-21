@@ -1,5 +1,6 @@
 /** Barre latérale : marque, équipe, navigation par onglets et profil. Aucune logique métier. */
 import { initials } from '../domain/format.js';
+import NotificationSetting from './NotificationSetting.jsx';
 // Tracés SVG des icônes d'onglets, indexés par identifiant d'onglet.
 const ICONS = {
   planning: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
@@ -30,6 +31,7 @@ function NavIcon({ name }) {
  * @param tabsDisabled désactive les onglets pendant une action, un enregistrement ou un chargement
  * @param onSignOut déconnexion
  * @param signOutDisabled désactive le bouton pendant une action en cours
+ * @param notifications réglage des notifications de cet appareil (usePushSubscription)
  */
 export default function Sidebar({
   user,
@@ -40,6 +42,7 @@ export default function Sidebar({
   tabsDisabled,
   onSignOut,
   signOutDisabled,
+  notifications,
 }) {
   return (
     <aside className="sidebar">
@@ -81,6 +84,8 @@ export default function Sidebar({
         </i>
         <b>{user.name}</b>
         <small>{user.email}</small>
+        {/* Cet appareil seulement ; rien sans clé de notification. */}
+        <NotificationSetting notifications={notifications} />
         <button onClick={onSignOut} disabled={signOutDisabled}>
           Se déconnecter
         </button>

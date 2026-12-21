@@ -72,6 +72,18 @@ try {
     assert.equal(response.status, 200, path);
     assert.match(response.headers.get('content-type') ?? '', /^image\//, path);
   }
+  // Service worker des notifications : servi sans session, en JavaScript, revalidé à chaque fois,
+  // autorisé par la CSP, et limité à l'affichage et au toucher (ni fetch, ni cache, ni install/activate).
+  assert.match(csp, /worker-src 'self'/);
+  const worker = await fetch(origin + '/sw.js', { redirect: 'manual' });
+  assert.equal(worker.status, 200);
+  assert.match(worker.headers.get('content-type') ?? '', /^(application|text)\/javascript/);
+  assert.equal(worker.headers.get('cache-control'), 'no-cache');
+  assert.match(worker.headers.get('content-security-policy') ?? '', /worker-src 'self'/);
+  const workerSource = await worker.text();
+  assert.match(workerSource, /addEventListener\('push'/);
+  assert.match(workerSource, /addEventListener\('notificationclick'/);
+  assert.doesNotMatch(workerSource, /addEventListener\('(fetch|install|activate)'/);
   // Vérifier les polices référencées par les feuilles de style, même sans balise de préchargement.
   let css = '';
   for (const [, path] of homeHtml.matchAll(/<link[^>]+href="(\/_next\/static\/[^"]+\.css)"/g)) {
@@ -114,6 +126,20 @@ try {
     assert.equal(response.headers.get('location'), expected, path);
   }
   assert.equal((await fetch(origin + '/api/auth/me')).status, 401);
+  // Abonnements aux notifications : session obligatoire, réponses jamais mises en cache.
+  for (const [method, path] of [
+    ['POST', '/api/push/subscription'],
+    ['DELETE', '/api/push/subscription'],
+    ['POST', '/api/push/subscription/check'],
+  ]) {
+    const response = await fetch(origin + path, {
+      method,
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(response.status, 401, `${method} ${path}`);
+    assert.equal(response.headers.get('cache-control'), 'no-store', `${method} ${path}`);
+  }
   // Une requête venant d'un autre site est refusée (protection CSRF).
   const denied = await fetch(origin + '/api/auth/login', {
     method: 'POST',
@@ -129,7 +155,7 @@ try {
   });
   assert.equal(invalid.status, 400);
   console.log(
-    'PASS HTTP : en-têtes de sécurité, manifeste et icônes, polices locales, pages publiques, redirections vers la connexion, session obligatoire, protection Origin et validation.',
+    'PASS HTTP : en-têtes de sécurité, manifeste et icônes, service worker, polices locales, pages publiques, redirections vers la connexion, session obligatoire (notifications comprises), protection Origin et validation.',
   );
 } finally {
   // Arrête toujours le serveur, même si un test échoue.
