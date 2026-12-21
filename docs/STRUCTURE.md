@@ -183,6 +183,7 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | La fenêtre « Attribuer une tâche » | `TaskDialog.jsx` (affichage) + `useTaskForm.js` (comportement) |
 | Une règle métier (qui est disponible ? quand publier ?) | `src/app/api/*/route.js` et `src/lib/planning.js` |
 | La liste des activités proposées | `src/domain/activities.js` |
+| Le programme PDF de l'admin (lignes, noms, couleurs, page) | `src/domain/programme.js` (contenu) + `src/domain/pdf.js` (rendu) |
 | Les sections de l'espace ou la forme de leurs adresses | `src/domain/addresses.js` |
 | Le retour après expiration | `pageUser` dans `src/lib/auth.js`, `useSessionRequest.js` et `useAuthForm.js` |
 | La réinitialisation d'un mot de passe par l'admin | `src/lib/password-reset.js`, `usePasswordReset.js` + `PasswordResetBox.jsx` |

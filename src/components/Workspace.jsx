@@ -17,6 +17,8 @@ import NotificationOffer from './NotificationOffer.jsx';
 import Toast from './Toast.jsx';
 import ActivityFilter from './ActivityFilter.jsx';
 import { generateIcs, downloadIcs } from '../domain/ics.js';
+import { programmeGrid, programmeFilename, canExportProgramme } from '../domain/programme.js';
+import { tablePdf, downloadPdf } from '../domain/pdf.js';
 import { SECTIONS } from '../domain/addresses.js';
 
 // Libellés des onglets par rôle ; les identifiants et leur ordre viennent de SECTIONS (seule source).
@@ -45,6 +47,13 @@ export default function Workspace({ user, section, month }) {
     const content = generateIcs(data.tasks, user.team_name, month);
     downloadIcs(`planning-${month}.ics`, content);
     setExportedMsg('Planning exporté au format iCalendar (.ics).');
+  };
+
+  // Programme du mois en PDF d'une page, au format du document « Programme-COM » (administrateur).
+  const handleExportPdf = () => {
+    const grid = programmeGrid({ tasks: data.tasks, members: data.members, month, teamName: user.team_name });
+    downloadPdf(programmeFilename(month), tablePdf(grid));
+    setExportedMsg('Programme exporté en PDF.');
   };
 
   // Décompte des activités dans les tâches du mois affiché.
@@ -188,6 +197,16 @@ export default function Workspace({ user, section, month }) {
                   >
                     Exporter (.ics)
                   </button>
+                  {canExportProgramme({ admin, section, tasks: data?.tasks }) && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={handleExportPdf}
+                      title="Programme du mois sur une page, au format Programme-COM"
+                    >
+                      Exporter (PDF)
+                    </button>
+                  )}
                 </>
               )}
               {/* Publication impossible sans tâche, déjà publiée, ou avec des conflits. */}
