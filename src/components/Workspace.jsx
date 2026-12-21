@@ -16,6 +16,8 @@ import InstallHelp from './InstallHelp.jsx';
 import Toast from './Toast.jsx';
 import ActivityFilter from './ActivityFilter.jsx';
 import { generateIcs, downloadIcs } from '../domain/ics.js';
+import { programmeGrid, programmeFilename, canExportProgramme } from '../domain/programme.js';
+import { tablePdf, downloadPdf } from '../domain/pdf.js';
 import { SECTIONS } from '../domain/addresses.js';
 
 // Libellés des onglets par rôle ; les identifiants et leur ordre viennent de SECTIONS (seule source).
@@ -44,6 +46,13 @@ export default function Workspace({ user, section, month }) {
     const content = generateIcs(data.tasks, user.team_name, month);
     downloadIcs(`planning-${month}.ics`, content);
     setExportedMsg('Planning exporté au format iCalendar (.ics).');
+  };
+
+  // Programme du mois en PDF d'une page, au format du document « Programme-COM » (administrateur).
+  const handleExportPdf = () => {
+    const grid = programmeGrid({ tasks: data.tasks, members: data.members, month, teamName: user.team_name });
+    downloadPdf(programmeFilename(month), tablePdf(grid));
+    setExportedMsg('Programme exporté en PDF.');
   };
 
   // Décompte des activités dans les tâches du mois affiché.
@@ -116,13 +125,13 @@ export default function Workspace({ user, section, month }) {
               </button>
             )}
           </div>
-            {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
-            <Toast
-              error={model.error || model.declaration.error || passwordReset.error}
-              message={exportedMsg || model.message || model.declaration.message}
-              warning={model.declaration.warning}
-              onClear={() => setExportedMsg('')}
-            />
+          {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
+          <Toast
+            error={model.error || model.declaration.error || passwordReset.error}
+            message={exportedMsg || model.message || model.declaration.message}
+            warning={model.declaration.warning}
+            onClear={() => setExportedMsg('')}
+          />
           {/* Aide à l’installation : téléphone seulement, jamais dans l’application installée. */}
           <InstallHelp />
           {/* Nouveau code : affiché une seule fois avec copie en un clic. */}
@@ -184,6 +193,16 @@ export default function Workspace({ user, section, month }) {
                   >
                     Exporter (.ics)
                   </button>
+                  {canExportProgramme({ admin, section, tasks: data?.tasks }) && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={handleExportPdf}
+                      title="Programme du mois sur une page, au format Programme-COM"
+                    >
+                      Exporter (PDF)
+                    </button>
+                  )}
                 </>
               )}
               {/* Publication impossible sans tâche, déjà publiée, ou avec des conflits. */}

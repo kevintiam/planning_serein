@@ -117,6 +117,9 @@ Un planning publié reste publié quand un participant modifie sa déclaration, 
 si la modification rend incompatible une tâche qui lui est déjà attribuée (absence
 ce jour-là ou mois dévalidé). Le planning repasse alors en brouillon ; l'admin
 résout le conflit puis republie. Un mois terminé n'est plus modifiable.
+L'admin peut aussi télécharger le programme du mois en PDF d'une page (« Exporter (PDF) »),
+au format du document Programme-COM : une colonne par date qui a des tâches, une ligne par
+activité, les prénoms en majuscules (initiale du nom en gras pour les homonymes).
 Les participants voient uniquement leurs tâches publiées. Une date non cochée
 n'est pas disponible avant validation du mois.
 
@@ -125,6 +128,7 @@ n'est pas disponible avant validation du mois.
 - Styles : `src/app/styles/*.css` (importés par `globals.css`) ; titre : `src/app/layout.jsx`.
 - Interface : `src/components/Workspace.jsx`.
 - Activités proposées : `src/domain/activities.js` (menu et contrôle serveur).
+- Programme PDF : `src/domain/programme.js` (contenu) et `src/domain/pdf.js` (mise en page).
 - Règles métier : `src/app/api/*/route.js` et `src/lib/planning.js`.
 - Schéma : `prisma/schema.prisma`.
 
