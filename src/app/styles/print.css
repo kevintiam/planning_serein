@@ -1,0 +1,132 @@
+/* Feuille de style d'impression : A4 paysage, calendrier net et masquage des contrôles. */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm 10mm;
+  }
+
+  /* Supprime le grain et réinitialise les arrières-plans pour économiser l'encre */
+  body::before {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12px !important;
+  }
+
+  /* Masque tous les éléments interactifs et les contrôles de navigation */
+  .sidebar,
+  header,
+  .page-heading button,
+  .activity-filter-bar,
+  .actions,
+  .month-nav button,
+  .invitation,
+  .toast-container,
+  .remove,
+  .footer-note,
+  .day-count {
+    display: none !important;
+  }
+
+  /* Pleine largeur pour le contenu */
+  .workspace {
+    display: block !important;
+  }
+
+  .main-area {
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .content {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .panel {
+    box-shadow: none !important;
+    border: 1px solid #d0d0d0 !important;
+    background: #ffffff !important;
+  }
+
+  /* En-tête imprimé officiel */
+  .print-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #14302a;
+  }
+
+  .print-header h1 {
+    font-size: 20px !important;
+    margin: 0;
+  }
+
+  .print-header small {
+    font-size: 11px;
+    color: #555555;
+  }
+
+  /* Grille du calendrier adaptée à l'impression */
+  .calendar-scroll {
+    overflow: visible !important;
+  }
+
+  .week-grid,
+  .calendar-grid {
+    min-width: 100% !important;
+  }
+
+  .day {
+    min-height: 85px !important;
+    padding: 6px !important;
+    background: #ffffff !important;
+    border-color: #dcdcdc !important;
+  }
+
+  .day.today > b,
+  .day.today .day-title > :first-child {
+    background: transparent !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+    text-decoration: underline !important;
+  }
+
+  /* Cartes de tâches imprimées : nettes et économiques */
+  .task {
+    margin-top: 4px !important;
+    padding: 4px 6px !important;
+    box-shadow: none !important;
+    border-left-width: 3px !important;
+    break-inside: avoid;
+  }
+
+  .task-pill {
+    font-size: 10px !important;
+    padding: 1px 5px !important;
+  }
+
+  .task-name {
+    font-size: 11px !important;
+  }
+
+  .task-time {
+    font-size: 10px !important;
+  }
+
+  .task-avatar {
+    display: none !important;
+  }
+}
+
+/* En-tête masqué sur écran, visible uniquement à l'impression */
+.print-header {
+  display: none;
+}

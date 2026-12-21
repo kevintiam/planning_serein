@@ -9,6 +9,7 @@ l'origine du site ou à `APP_URL` ; le navigateur le fournit automatiquement.
 |---|---|---|---|
 | POST | `/api/auth/register` | Public avec invitation | name, email, password, invitation |
 | POST | `/api/auth/login` | Public | email, password |
+| POST | `/api/auth/password` | Public, avec le mot de passe provisoire | email, password (le provisoire), newPassword |
 | POST | `/api/auth/logout` | Session éventuelle | objet vide |
 | GET | `/api/auth/me` | Connecté | aucun |
 | GET | `/api/planning` | Connecté | month=YYYY-MM |
@@ -18,6 +19,7 @@ l'origine du site ou à `APP_URL` ; le navigateur le fournit automatiquement.
 | DELETE | `/api/tasks` | Admin | id |
 | POST | `/api/publish` | Admin | month |
 | POST | `/api/invitation` | Admin | objet vide |
+| POST | `/api/members/{id}/password` | Admin | objet vide ; `id` = UUID d'un participant de son équipe |
 
 ## Exemple : valider les indisponibilités
 
@@ -54,15 +56,44 @@ L'équipe est déduite de la session. Le serveur revérifie la déclaration,
 l'absence et les chevauchements dans une transaction avant l'insertion.
 `title` doit faire partie de la liste fixe `src/domain/activities.js` (sinon 400).
 
+## Réinitialisation d'un mot de passe par l'administrateur
+
+`POST /api/members/{id}/password` génère un mot de passe provisoire (16 caractères sans
+caractères ambigus, en 4 groupes de 4 séparés par des tirets), marque le compte
+(`must_change_password`) et ferme toutes les sessions du participant, dans une même transaction.
+Réponse : `{ "password": "K7QM-3TXA-PW9C-HN4E" }`, avec `Cache-Control: no-store`. Seul un
+participant de l'équipe de l'administrateur est accepté : une autre équipe, un administrateur,
+soi-même ou un identifiant inconnu reçoivent la même réponse 404 « Participant introuvable. ».
+
+Tant que le provisoire n'est pas remplacé, `POST /api/auth/login` répond
+`{ "passwordChangeRequired": true }` sans cookie ni session. Le navigateur envoie alors
+`POST /api/auth/password` :
+
+```json
+{
+  "email": "alex@example.org",
+  "password": "K7QM-3TXA-PW9C-HN4E",
+  "newPassword": "une nouvelle phrase de passe"
+}
+```
+
+Le serveur revérifie le provisoire, avec les mêmes compteurs que la connexion. En cas de succès,
+l'indicateur repasse à faux et la session s'ouvre : même réponse `{ user }` et même cookie que
+la connexion. Refus en 400 : nouveau mot de passe de moins de 12 ou de plus de 128 caractères,
+identique au provisoire, ou compte sans réinitialisation en attente. La confirmation du nouveau
+mot de passe est vérifiée dans le navigateur et n'est pas envoyée.
+
 ## Codes de statut
 
-- 400 : données invalides, ou mois terminé pour une déclaration.
+- 400 : données invalides, mois terminé pour une déclaration, ou changement de mot de passe refusé.
 - 401 : session absente ou identifiants incorrects.
 - 403 : rôle ou origine refusé.
-- 404 : tâche introuvable dans l'équipe.
+- 404 : tâche ou participant introuvable dans l'équipe.
 - 409 : affectation incompatible, publication bloquée par un conflit, ou inscription déjà existante.
-- 429 : trop de tentatives d'authentification (connexion : 10 par courriel et 100 par IP en 15 minutes).
+- 429 : trop de tentatives d'authentification (connexion et changement du mot de passe provisoire,
+  compteurs communs : 10 par courriel et 100 par IP en 15 minutes).
 - 500 : erreur technique masquée au client.
 
-Le code d'invitation retourné lors d'une rotation doit être copié à ce moment-là.
-Il n'est pas récupérable en clair depuis la base.
+Le code d'invitation retourné lors d'une rotation, comme le mot de passe provisoire d'une
+réinitialisation, doit être copié à ce moment-là. Ni l'un ni l'autre n'est récupérable en clair
+depuis la base.

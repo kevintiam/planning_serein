@@ -1,0 +1,740 @@
+[
+  {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 2,
+    "title": "What does it take to be installable?",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/install-criteria",
+    "pub_date": "maj. 2024-09-19",
+    "accessed": "2026-11-22",
+    "note": "recoupé par [1]"
+  },
+  {
+    "n": 3,
+    "title": "Revisiting Chrome’s installability criteria",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/blog/update-install-criteria",
+    "pub_date": "2023-12-05",
+    "accessed": "2026-11-22",
+    "note": "uniquement pour la contradiction historique"
+  },
+  {
+    "n": 4,
+    "title": "Get started developing a PWA",
+    "publisher": "Microsoft Learn/Edge",
+    "url": "https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/",
+    "pub_date": "maj. 2025-11-07",
+    "accessed": "2026-11-22",
+    "note": "recoupé [1]"
+  },
+  {
+    "n": 5,
+    "title": "Use Web Apps with Firefox for Android",
+    "publisher": "Mozilla Support",
+    "url": "https://support.mozilla.org/en-US/kb/use-web-apps-firefox-android",
+    "pub_date": "maj. 2025-06-04",
+    "accessed": "2026-11-22",
+    "note": "recoupé [1]"
+  },
+  {
+    "n": 6,
+    "title": "Web Push notifications in Firefox",
+    "publisher": "Mozilla Support",
+    "url": "https://support.mozilla.org/en-US/kb/push-notifications-firefox",
+    "pub_date": "maj. début nov. 2026 (page : « deux semaines »)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 7,
+    "title": "Progressive Web App",
+    "publisher": "Samsung Developer",
+    "url": "https://developer.samsung.com/automation/progressive-web-app.html",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 8,
+    "title": "Samsung Browser",
+    "publisher": "Samsung Galaxy Store",
+    "url": "https://galaxystore.samsung.com/prepost/000005006635",
+    "pub_date": "version 30.0.5.27 datée du 2026-10-23",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 9,
+    "title": "Samsung Browser",
+    "publisher": "Google Play/Samsung",
+    "url": "https://play.google.com/store/apps/details?id=com.sec.android.app.sbrowser",
+    "pub_date": "mise à jour affichée le 2026-11-11, nouveautés v31.0.0.81",
+    "accessed": "2026-11-22",
+    "note": "les fiches régionales varient"
+  },
+  {
+    "n": 10,
+    "title": "Chrome Releases: November 2026",
+    "publisher": "Google Chrome Releases",
+    "url": "https://chromereleases.googleblog.com/2026/11/",
+    "pub_date": "2026-11-17",
+    "accessed": "2026-11-22",
+    "note": "Chrome 158 Android/ordinateur"
+  },
+  {
+    "n": 11,
+    "title": "Chrome for Android Update",
+    "publisher": "Google Chrome Releases",
+    "url": "https://chromereleases.googleblog.com/2026/11/chrome-for-android-update_0145322301.html",
+    "pub_date": "2026-11-18",
+    "accessed": "2026-11-22",
+    "note": "Chrome 159 en diffusion anticipée partielle"
+  },
+  {
+    "n": 12,
+    "title": "Microsoft Edge release notes for Stable Channel",
+    "publisher": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel",
+    "pub_date": "2026-11-19",
+    "accessed": "2026-11-22",
+    "note": "version 158.0.4370.33"
+  },
+  {
+    "n": 13,
+    "title": "Firefox for Android 160.0.1 release notes",
+    "publisher": "Mozilla",
+    "url": "https://www.firefox.com/en-US/firefox/android/160.0.1/releasenotes/",
+    "pub_date": "2026-11-17",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 14,
+    "title": "WebKit Features for Safari 27.2",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/",
+    "pub_date": "2026-10-26",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 15,
+    "title": "Apple security releases",
+    "publisher": "Apple Support",
+    "url": "https://support.apple.com/en-ca/100100",
+    "pub_date": "s.d. (iOS/iPadOS 27.2.1 publié le 2026-11-09)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 16,
+    "title": "WebKit Features in Safari 26.0",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+    "pub_date": "sept. 2025",
+    "accessed": "2026-11-22",
+    "note": "recoupé [14,15]"
+  },
+  {
+    "n": 17,
+    "title": "Turn a website into an app in Safari on iPhone",
+    "publisher": "Apple Support",
+    "url": "https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26",
+    "pub_date": "s.d. (guide iOS 26)",
+    "accessed": "2026-11-22",
+    "note": "recoupé [16]"
+  },
+  {
+    "n": 18,
+    "title": "EU Citizens Q&A – DMA",
+    "publisher": "Commission européenne",
+    "url": "https://digital-markets-act.ec.europa.eu/citizens-and-whistleblower-portal/eu-citizens-qa_en",
+    "pub_date": "s.d. (décision confirmée le 2024-03-01)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 19,
+    "title": "Window: beforeinstallprompt event",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event",
+    "pub_date": "maj. 2026-10-26",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 20,
+    "title": "Designing Websites for iPhone X",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/7929/designing-websites-for-iphone-x/",
+    "pub_date": "2017",
+    "accessed": "2026-11-22",
+    "note": "uniquement pour la mécanique CSS stable"
+  },
+  {
+    "n": 21,
+    "title": "meta name=viewport",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 22,
+    "title": "generateViewport",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/api-reference/functions/generate-viewport",
+    "pub_date": "maj. 2026-06-09",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 23,
+    "title": "WebKit Features in Safari 17.2",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/14787/webkit-features-in-safari-17-2/",
+    "pub_date": "déc. 2023",
+    "accessed": "2026-11-22",
+    "note": "stockage recoupé [59]"
+  },
+  {
+    "n": 24,
+    "title": "How to build a PWA with Next.js",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/guides/progressive-web-apps",
+    "pub_date": "maj. 2026-07-30",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 25,
+    "title": "manifest.json",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest",
+    "pub_date": "maj. 2026-03-03",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 26,
+    "title": "favicon, icon, and apple-icon",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons",
+    "pub_date": "maj. 2026-03-03",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 27,
+    "title": "Configurator mode",
+    "publisher": "Serwist",
+    "url": "https://serwist.pages.dev/docs/next/config",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 28,
+    "title": "npm Serwist organization/packages",
+    "publisher": "Serwist sur npm",
+    "url": "https://www.npmjs.com/org/serwist?activeTab=packages",
+    "pub_date": "mi-nov. 2026 (@serwist/next 9.5.15 signalé)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 29,
+    "title": "createSerwistRoute crashes at runtime on Vercel",
+    "publisher": "dépôt Serwist (GitHub)",
+    "url": "https://github.com/serwist/serwist/issues/360",
+    "pub_date": "s.d. (ouvert, activité jusqu’en nov. 2026)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 30,
+    "title": "next-pwa",
+    "publisher": "npm",
+    "url": "https://www.npmjs.com/package/next-pwa",
+    "pub_date": "2022 (5.6.0, fiche indexée)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 31,
+    "title": "Releases",
+    "publisher": "shadowwalker/next-pwa (GitHub)",
+    "url": "https://github.com/shadowwalker/next-pwa/releases",
+    "pub_date": "2022-12-18 (dernière release affichée)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 32,
+    "title": "ServiceWorkerContainer.register",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 33,
+    "title": "skipWaiting / Clients.claim",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/skipWaiting ; https://developer.mozilla.org/en-US/docs/Web/API/Clients/claim",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": "deux pages"
+  },
+  {
+    "n": 34,
+    "title": "RFC 8030, Generic Event Delivery Using HTTP Push",
+    "publisher": "IETF/RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8030",
+    "pub_date": "déc. 2016",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 35,
+    "title": "RFC 8291, Message Encryption for Web Push",
+    "publisher": "IETF/RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8291",
+    "pub_date": "nov. 2017",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 36,
+    "title": "RFC 8292, Voluntary Application Server Identification (VAPID) for Web Push",
+    "publisher": "IETF/RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8292",
+    "pub_date": "nov. 2017",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 37,
+    "title": "web-push",
+    "publisher": "npm",
+    "url": "https://www.npmjs.com/package/web-push",
+    "pub_date": "2026-11-06 (version 4.0.0)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 38,
+    "title": "support ESM",
+    "publisher": "web-push-libs GitHub",
+    "url": "https://github.com/web-push-libs/web-push/issues/772",
+    "pub_date": "2026-11-06 (annonce de la 4.0.0 par le mainteneur)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 39,
+    "title": "webcrypto-web-push",
+    "publisher": "dépôt block65 (GitHub)",
+    "url": "https://github.com/block65/webcrypto-web-push",
+    "pub_date": "s.d. (releases visibles 2026)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 40,
+    "title": "Functions API Reference",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/functions/functions-api-reference",
+    "pub_date": "s.d. (fiche indexée début 2026)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 41,
+    "title": "Vercel Functions can now run up to 30 minutes",
+    "publisher": "Vercel Changelog",
+    "url": "https://vercel.com/changelog/vercel-functions-can-now-run-up-to-30-minutes",
+    "pub_date": "2026-06-15",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 42,
+    "title": "Vercel Functions Limits",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/functions/limitations",
+    "pub_date": "s.d. (tableau plus ancien indexé en 2026)",
+    "accessed": "2026-11-22",
+    "note": "contradiction avec [41]"
+  },
+  {
+    "n": 43,
+    "title": "Vercel Queues",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/queues",
+    "pub_date": "2026-02-27 (dernière date affichée)",
+    "accessed": "2026-11-22",
+    "note": "toujours étiqueté bêta au 22 nov. 2026"
+  },
+  {
+    "n": 44,
+    "title": "How to ship an Express app on Vercel (section Cron)",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/kb/guide/ship-a-express-app-on-vercel",
+    "pub_date": "maj. 2026-06-15",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 45,
+    "title": "What Is API Idempotency?",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/i/what-is-idempotency",
+    "pub_date": "vers juil. 2026",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 46,
+    "title": "after",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/api-reference/functions/after",
+    "pub_date": "maj. 2026-02-27",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 47,
+    "title": "Sending web push notifications in web apps and browsers",
+    "publisher": "Apple Developer",
+    "url": "https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 48,
+    "title": "WebKit Features in Safari 18.4",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/16574/webkit-features-in-safari-18-4/",
+    "pub_date": "2025",
+    "accessed": "2026-11-22",
+    "note": "recoupé [47]"
+  },
+  {
+    "n": 49,
+    "title": "Bug 268797 – notificationclick events in serviceworkers not firing",
+    "publisher": "WebKit Bugzilla",
+    "url": "https://bugs.webkit.org/show_bug.cgi?id=268797",
+    "pub_date": "2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 50,
+    "title": "Lighter notification prompts on Android",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/blog/notification-prompts-android",
+    "pub_date": "2026-07-22",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 51,
+    "title": "Notification runtime permission",
+    "publisher": "Android Developers",
+    "url": "https://developer.android.com/develop/ui/compose/notifications/notification-permission",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 52,
+    "title": "browser-compat-data: Notification/actions and showNotification/options_actions_parameter",
+    "publisher": "MDN Browser Compat Data",
+    "url": "https://github.com/mdn/browser-compat-data/blob/main/api/Notification.json ; https://github.com/mdn/browser-compat-data/blob/main/api/ServiceWorkerRegistration.json",
+    "pub_date": "s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 53,
+    "title": "Badging for app icons",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/docs/capabilities/web-apis/badging-api",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 54,
+    "title": "browser-compat-data: Navigator/setAppBadge",
+    "publisher": "MDN Browser Compat Data",
+    "url": "https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json",
+    "pub_date": "s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "note": "la présence d’API Android y diverge du rendu décrit par [53]"
+  },
+  {
+    "n": 55,
+    "title": "Push API (W3C Working Draft)",
+    "publisher": "W3C",
+    "url": "https://www.w3.org/TR/2026/WD-push-api-20261116/",
+    "pub_date": "2026-11-16",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 56,
+    "title": "CSP worker-src",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/worker-src",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 57,
+    "title": "CSP manifest-src",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/manifest-src",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 58,
+    "title": "Content-Security-Policy: CSP in workers",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 59,
+    "title": "Tracking Prevention in WebKit",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/tracking-prevention/",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 60,
+    "title": "Session Management Cheat Sheet",
+    "publisher": "OWASP",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 61,
+    "title": "Set-Cookie",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 62,
+    "title": "Clients.openWindow()",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Clients/openWindow",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 63,
+    "title": "Service Workers / BrowserContext",
+    "publisher": "Playwright",
+    "url": "https://playwright.dev/docs/service-workers ; https://playwright.dev/docs/api/class-browsercontext",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": "deux pages"
+  },
+  {
+    "n": 64,
+    "title": "Debug Progressive Web Apps",
+    "publisher": "Chrome DevTools",
+    "url": "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 65,
+    "title": "PWA testing in Lighthouse is deprecated",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/docs/lighthouse/pwa/pwa-cross-browser",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": "état historique recoupé [3]"
+  },
+  {
+    "n": 66,
+    "title": "Enabling Web Inspector",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/web-inspector/enabling-web-inspector/",
+    "pub_date": "maj. 2025-03-19",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 67,
+    "title": "The 2025 Web Almanac: PWA",
+    "publisher": "HTTP Archive",
+    "url": "https://almanac.httparchive.org/en/2025/pwa",
+    "pub_date": "2026 (publié en 2026)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 68,
+    "title": "When Websites Ask to Send Notifications, Ignoring Is the Most Common Response",
+    "publisher": "BinaryBriefing",
+    "url": "https://binarybriefing.com/data-brief/website-notification-permission-behavior-crux",
+    "pub_date": "août 2026 (analyse de données de juillet 2026)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 69,
+    "title": "Communications par voie électronique aux prospects et clients",
+    "publisher": "CNIL",
+    "url": "https://www.cnil.fr/fr/communication-electronique-quelles-regles",
+    "pub_date": "2026-06-10",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 70,
+    "title": "Consent under GDPR: When to act and what to do",
+    "publisher": "European Data Protection Board",
+    "url": "https://www.edpb.europa.eu/system/files_en?file=2026-11%2Fedpb_guidelines-at-a-glance_consent-regulation_en.pdf",
+    "pub_date": "nov. 2026",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 71,
+    "title": "Push API",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Push_API",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 72,
+    "title": "WebAPKs on Android",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/webapks",
+    "pub_date": "s.d.",
+    "accessed": "2026-11-22",
+    "note": "recoupé [1,51]"
+  },
+  {
+    "n": 73,
+    "title": "Meet Declarative Web Push",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/16535/meet-declarative-web-push/",
+    "pub_date": "2025",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 74,
+    "title": "WebKit Bug 293457 — Relocate app_badge",
+    "publisher": "WebKit Bugzilla",
+    "url": "https://bugs.webkit.org/show_bug.cgi?id=293457",
+    "pub_date": "2025-05-22 (correctif commité)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 75,
+    "title": "Releases",
+    "publisher": "Serwist GitHub",
+    "url": "https://github.com/serwist/serwist/releases",
+    "pub_date": "2026-07-22 (dernière release indexée : 9.5.12)",
+    "accessed": "2026-11-22",
+    "note": "à confronter à npm [28]"
+  },
+  {
+    "n": 76,
+    "title": "browser-compat-data: Window/beforeinstallprompt",
+    "publisher": "MDN Browser Compat Data",
+    "url": "https://github.com/mdn/browser-compat-data/blob/main/api/Window.json",
+    "pub_date": "s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 77,
+    "title": "Chrome 158 Release Notes",
+    "publisher": "Chrome Platform Status/Google",
+    "url": "https://chromestatus.com/release-notes/158",
+    "pub_date": "2026-11-17",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 78,
+    "title": "Microsoft Edge 158 web platform release notes",
+    "publisher": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/microsoft-edge/web-platform/release-notes/158",
+    "pub_date": "2026-11-19",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 79,
+    "title": "Web Install Feedback (commentaire sur Android)",
+    "publisher": "Microsoft Edge Explainers (GitHub)",
+    "url": "https://github.com/MicrosoftEdge/MSEdgeExplainers/issues/660",
+    "pub_date": "s.d. (discussion ancienne, date exacte du commentaire non vérifiée)",
+    "accessed": "2026-11-22",
+    "note": "ne constitue pas une preuve de compatibilité actuelle"
+  },
+  {
+    "n": 80,
+    "title": "Installing web applications",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app",
+    "pub_date": "maj. 2026-11-08",
+    "accessed": "2026-11-22",
+    "note": ""
+  },
+  {
+    "n": 81,
+    "title": "User-Agent String Format",
+    "publisher": "Samsung Developer",
+    "url": "https://developer.samsung.com/browser/user-agent-string-format.html",
+    "pub_date": "s.d. (date de mise à jour non indiquée)",
+    "accessed": "2026-11-22",
+    "note": "identifiant de marque Android depuis 31.0.0.79"
+  },
+  {
+    "n": 82,
+    "title": "Support viewport-fit custom metadata viewport property",
+    "publisher": "discussion avec un mainteneur Next.js (GitHub vercel/next.js)",
+    "url": "https://github.com/vercel/next.js/discussions/46542",
+    "pub_date": "2023-02-27 au 2023-03-02",
+    "accessed": "2026-11-22",
+    "note": "prise en charge depuis Next 13.2.3 ; recoupé [22]"
+  }
+]

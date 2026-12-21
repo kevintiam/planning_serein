@@ -1,0 +1,290 @@
+[
+ {
+  "ref": 47,
+  "id": "C2-1",
+  "class": "platform-support",
+  "claim": "Depuis iOS/iPadOS 16.4, le Web Push classique fonctionne pour une web app ajoutée à l’écran d’accueil, à condition d’un manifeste déclarant un mode non browser, d’une permission demandée dans le gestionnaire d’un geste, d’un abonnement, d’un worker et d’une notification visible.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 47,
+    "title": "Sending web push notifications in web apps and browsers",
+    "publisher": "Apple Developer",
+    "url": "https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 48,
+    "title": "WebKit Features in Safari 18.4",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/16574/webkit-features-in-safari-18-4/",
+    "pub_date": "2025"
+   }
+  ]
+ },
+ {
+  "ref": 52,
+  "id": "C2-6",
+  "class": "platform-support",
+  "claim": "Les boutons d’actions personnalisés des notifications ne sont pas pris en charge sur Safari iOS/iPadOS selon les données de compatibilité MDN : prévoir un seul clic principal.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 52,
+    "title": "browser-compat-data: Notification/actions and showNotification/options_actions_parameter",
+    "publisher": "MDN Browser Compat Data",
+    "url": "https://github.com/mdn/browser-compat-data/blob/main/api/Notification.json ; https://github.com/mdn/browser-compat-data/blob/main/api/ServiceWorkerRegistration.json",
+    "pub_date": "s.d. (données courantes)"
+   }
+  ]
+ },
+ {
+  "ref": 53,
+  "id": "C2-7",
+  "class": "platform-support",
+  "claim": "Apple révoque la permission si le worker ne présente pas de notification visible : pas de push silencieux comme mécanisme de mise à jour.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 47,
+    "title": "Sending web push notifications in web apps and browsers",
+    "publisher": "Apple Developer",
+    "url": "https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 48,
+    "title": "WebKit Features in Safari 18.4",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/16574/webkit-features-in-safari-18-4/",
+    "pub_date": "2025"
+   }
+  ]
+ },
+ {
+  "ref": 55,
+  "id": "C2-9",
+  "class": "platform-support",
+  "claim": "Le bogue WebKit 268797 reste ouvert, avec un signalement du 13 novembre 2026 sous iOS 27.2.1 : selon l’état de l’app, le push s’affiche mais notificationclick ne se déclenche pas et la navigation profonde échoue ; d’autres essais du même fil réussissent ou échouent selon l’état, ce qui en fait un risque documenté et non un taux de panne mesuré.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 49,
+    "title": "Bug 268797 – notificationclick events in serviceworkers not firing",
+    "publisher": "WebKit Bugzilla",
+    "url": "https://bugs.webkit.org/show_bug.cgi?id=268797",
+    "pub_date": "2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1"
+   }
+  ]
+ },
+ {
+  "ref": 60,
+  "id": "C3-1",
+  "class": "pattern",
+  "claim": "Afficher une explication liée à une action (« Me prévenir de la publication »), puis demander la permission après le clic, et gérer les états granted, denied et default ; l’installation ne vaut pas permission.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 50,
+    "title": "Lighter notification prompts on Android",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/blog/notification-prompts-android",
+    "pub_date": "2026-07-22"
+   },
+   {
+    "n": 71,
+    "title": "Push API",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Push_API",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 72,
+    "title": "WebAPKs on Android",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/webapks",
+    "pub_date": "s.d."
+   }
+  ]
+ },
+ {
+  "ref": 64,
+  "id": "C4-1",
+  "class": "pattern",
+  "claim": "Stocker une ligne PushSubscription par endpoint unique (userId en clé étrangère, endpoint unique, p256dh, auth, expirationTime nullable, deviceLabel facultatif, createdAt, lastSeenAt, invalidatedAt, catégorie de permission, version de clé VAPID si rotation) ; un compte peut posséder plusieurs endpoints : dédupliquer par endpoint et vérifier l’utilisateur au moment de l’envoi.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 55,
+    "title": "Push API (W3C Working Draft)",
+    "publisher": "W3C",
+    "url": "https://www.w3.org/TR/2026/WD-push-api-20261116/",
+    "pub_date": "2026-11-16"
+   },
+   {
+    "n": 71,
+    "title": "Push API",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Push_API",
+    "pub_date": "s.d."
+   }
+  ]
+ },
+ {
+  "ref": 68,
+  "id": "C5-1",
+  "class": "pattern",
+  "claim": "Sauvegarder la publication du planning et une intention d’envoi durable (outbox) dans la même transaction Prisma ; une file ou un ouvrier lit cette intention, envoie par lots, garde les résultats et retente les échecs temporaires, et l’interface répond dès la transaction confirmée en indiquant que la distribution est en cours.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 41,
+    "title": "Vercel Functions can now run up to 30 minutes",
+    "publisher": "Vercel Changelog",
+    "url": "https://vercel.com/changelog/vercel-functions-can-now-run-up-to-30-minutes",
+    "pub_date": "2026-06-15"
+   },
+   {
+    "n": 42,
+    "title": "Vercel Functions Limits",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/functions/limitations",
+    "pub_date": "s.d. (tableau plus ancien indexé en 2026)"
+   },
+   {
+    "n": 43,
+    "title": "Vercel Queues",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/queues",
+    "pub_date": "2026-02-27 (dernière date affichée)"
+   },
+   {
+    "n": 44,
+    "title": "How to ship an Express app on Vercel (section Cron)",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/kb/guide/ship-a-express-app-on-vercel",
+    "pub_date": "maj. 2026-06-15"
+   },
+   {
+    "n": 45,
+    "title": "What Is API Idempotency?",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/i/what-is-idempotency",
+    "pub_date": "vers juil. 2026"
+   },
+   {
+    "n": 46,
+    "title": "after",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/api-reference/functions/after",
+    "pub_date": "maj. 2026-02-27"
+   }
+  ]
+ },
+ {
+  "ref": 70,
+  "id": "C5-3",
+  "class": "platform-support",
+  "claim": "Pour les rappels, Vercel Cron appelle une route GET planifiée qui sélectionne les échéances non envoyées et les place dans une file ou une table outbox idempotente ; les échecs Cron ne sont pas repris automatiquement.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 44,
+    "title": "How to ship an Express app on Vercel (section Cron)",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/kb/guide/ship-a-express-app-on-vercel",
+    "pub_date": "maj. 2026-06-15"
+   },
+   {
+    "n": 45,
+    "title": "What Is API Idempotency?",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/i/what-is-idempotency",
+    "pub_date": "vers juil. 2026"
+   }
+  ]
+ },
+ {
+  "ref": 80,
+  "id": "D2-1",
+  "class": "platform-support",
+  "claim": "Depuis iOS/iPadOS 17.2, l’ajout à l’écran d’accueil copie une seule fois les cookies du navigateur dans l’app : un utilisateur déjà connecté peut commencer connecté si le cookie est encore valide, puis les stockages sont séparés, si bien qu’une nouvelle connexion ou rotation dans Safari ne synchronise pas la web app.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 23,
+    "title": "WebKit Features in Safari 17.2",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/14787/webkit-features-in-safari-17-2/",
+    "pub_date": "déc. 2023"
+   }
+  ]
+ },
+ {
+  "ref": 83,
+  "id": "D3-1",
+  "class": "security",
+  "claim": "Avec la session fixe de sept jours, l’app doit demander une reconnexion au huitième jour même si l’icône, le worker et le push subsistent ; une notification ne renouvelle pas le cookie.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 60,
+    "title": "Session Management Cheat Sheet",
+    "publisher": "OWASP",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 61,
+    "title": "Set-Cookie",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 62,
+    "title": "Clients.openWindow()",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Clients/openWindow",
+    "pub_date": "s.d."
+   }
+  ]
+ },
+ {
+  "ref": 86,
+  "id": "D4-1",
+  "class": "security",
+  "claim": "Quand notificationclick s’exécute et ouvre une URL HTTPS du même site sous sa portée, la navigation GET de premier niveau envoie le cookie SameSite=Lax non expiré du conteneur de l’app (sur iOS le cookie propre copié à l’installation, sur Android Chrome WebAPK celui du profil Chrome) : l’utilisateur arrive connecté si la session serveur existe.",
+  "contrary_in_report": "Le push livré ne garantit pas que notificationclick s’exécute sur iOS 27.2.1 [49].",
+  "cited_sources": [
+   {
+    "n": 23,
+    "title": "WebKit Features in Safari 17.2",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/14787/webkit-features-in-safari-17-2/",
+    "pub_date": "déc. 2023"
+   },
+   {
+    "n": 61,
+    "title": "Set-Cookie",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 62,
+    "title": "Clients.openWindow()",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Clients/openWindow",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 72,
+    "title": "WebAPKs on Android",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/webapks",
+    "pub_date": "s.d."
+   }
+  ]
+ }
+]

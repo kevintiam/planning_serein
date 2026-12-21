@@ -1,0 +1,2033 @@
+[
+  {
+    "id": "A1-1",
+    "question": "A1",
+    "claim": "Pour la promotion et l’événement d’installation de Chrome, il faut servir en HTTPS (localhost en développement), fournir name ou short_name, des PNG 192 × 192 et 512 × 512, start_url et display (standalone ici), et ne pas déclarer prefer_related_applications à true.",
+    "sources": [
+      1,
+      2,
+      64
+    ],
+    "publisher": "MDN contributors ; Google/web.dev ; Chrome DevTools",
+    "pub_date": "[1] maj. 2026-10-06 ; [2] maj. 2024-09-19 ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (champs et tailles Chromium)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A1-2",
+    "question": "A1",
+    "claim": "Un id stable et scope « / » stabilisent l’identité et le périmètre ; background_color, theme_color, description, screenshots et une icône maskable sont des améliorations ; le dessin important d’une icône maskable doit rester dans la zone sûre visible dans DevTools ; une 512 × 512 maskable séparée est un choix pratique, et Safari recommande aussi une variante opaque 1024 × 1024 pour macOS.",
+    "sources": [
+      1,
+      2,
+      17,
+      23,
+      64
+    ],
+    "publisher": "MDN contributors ; Google/web.dev ; Apple Support ; WebKit/Apple ; Chrome DevTools",
+    "pub_date": "[1] maj. 2026-10-06 ; [2] maj. 2024-09-19 ; [17] s.d. (guide iOS 26) ; [23] déc. 2023 ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (présentation exacte de chaque icône selon l’OS)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A1-3",
+    "question": "A1",
+    "claim": "Le service worker n’est plus une condition générale d’installation : Edge le dit expressément, MDN l’exclut des conditions et la liste actuelle de Chrome pour beforeinstallprompt ne le mentionne pas.",
+    "sources": [
+      1,
+      2,
+      4
+    ],
+    "publisher": "MDN contributors ; Google/web.dev ; Microsoft Learn/Edge",
+    "pub_date": "[1] maj. 2026-10-06 ; [2] maj. 2024-09-19 ; [4] maj. 2025-11-07",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Chrome/Edge ordinateur)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": "Le billet Chrome de décembre 2023 [3] disait encore qu’un gestionnaire fetch était nécessaire pour l’invite automatique (après avoir supprimé l’exigence pour l’installation par menu) ; le rapport le traite comme une règle ancienne remplacée par [2] (sept. 2024) et [1] (oct. 2026)."
+  },
+  {
+    "id": "A1-4",
+    "question": "A1",
+    "claim": "Chrome et Edge peuvent installer manuellement certains sites sans manifeste, le manifeste restant nécessaire pour la promotion et une identité soignée ; les versions ordinateur de Chrome et Edge installent une fenêtre autonome.",
+    "sources": [
+      1,
+      2,
+      4
+    ],
+    "publisher": "MDN contributors ; Google/web.dev ; Microsoft Learn/Edge",
+    "pub_date": "[1] maj. 2026-10-06 ; [2] maj. 2024-09-19 ; [4] maj. 2025-11-07",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Chrome/Edge ordinateur)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A1-5",
+    "question": "A1",
+    "claim": "Samsung Internet suit les champs Chromium du manifeste selon MDN, et son installation est illustrée par Samsung.",
+    "sources": [
+      1,
+      7
+    ],
+    "publisher": "MDN contributors ; Samsung Developer",
+    "pub_date": "[1] maj. 2026-10-06 ; [7] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (détail Samsung, faute de matrice d’essais datée de novembre)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A1-6",
+    "question": "A1",
+    "claim": "Firefox Android propose « Installer » depuis son menu, mais MDN décrit un raccourci marqué du navigateur plutôt qu’un WebAPK, qui s’ouvre dans Firefox : le plein écran autonome dans Firefox Android n’est donc pas acquis.",
+    "sources": [
+      1,
+      5
+    ],
+    "publisher": "MDN contributors ; Mozilla Support",
+    "pub_date": "[1] maj. 2026-10-06 ; [5] maj. 2025-06-04",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (détail Firefox Android, faute de matrice d’essais datée de novembre)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A1-7",
+    "question": "A1",
+    "claim": "Edge Android crée également un raccourci selon MDN, par contraste avec la fenêtre autonome installée par Chrome et Edge ordinateur.",
+    "sources": [
+      1
+    ],
+    "publisher": "MDN contributors",
+    "pub_date": "[1] maj. 2026-10-06",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "A1-8",
+    "question": "A1",
+    "claim": "Ne pas ajouter de gestionnaire fetch vide pour satisfaire l’ancienne règle de Chrome ; vérifier l’événement d’installation sur Chrome 158/159 déployé.",
+    "sources": [
+      2,
+      3,
+      1
+    ],
+    "publisher": "Google/web.dev ; Chrome for Developers ; MDN contributors",
+    "pub_date": "[2] maj. 2024-09-19 ; [3] 2023-12-05 ; [1] maj. 2026-10-06",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": "[3] (déc. 2023) exigeait encore un gestionnaire fetch pour l’invite automatique."
+  },
+  {
+    "id": "A1-9",
+    "question": "A1",
+    "claim": "Versions repères de Chrome : 158 stable (Android et ordinateur, 17 nov. 2026) et 159 en diffusion anticipée partielle (18 nov. 2026).",
+    "sources": [
+      10,
+      11
+    ],
+    "publisher": "Google Chrome Releases",
+    "pub_date": "[10] 2026-11-17 ; [11] 2026-11-18",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "A1-10",
+    "question": "A1",
+    "claim": "Version repère d’Edge ordinateur : 158 (158.0.4370.33, 19 nov. 2026).",
+    "sources": [
+      12
+    ],
+    "publisher": "Microsoft Learn",
+    "pub_date": "[12] 2026-11-19",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "A1-11",
+    "question": "A1",
+    "claim": "Version repère de Firefox Android : 160.0.1 (17 nov. 2026).",
+    "sources": [
+      13
+    ],
+    "publisher": "Mozilla",
+    "pub_date": "[13] 2026-11-17",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "A1-12",
+    "question": "A1",
+    "claim": "Samsung Browser apparaît en 30.0.5.27 dans la fiche Galaxy Store et en 31.0.0.81 dans Google Play et la documentation Samsung sur son identifiant Android ; ces catalogues divergent et la version installée doit être relevée sur les appareils de recette.",
+    "sources": [
+      8,
+      9,
+      81
+    ],
+    "publisher": "Samsung Galaxy Store ; Google Play/Samsung ; Samsung Developer",
+    "pub_date": "[8] version 30.0.5.27 datée du 2026-10-23 ; [9] mise à jour affichée le 2026-11-11, nouveautés v31.0.0.81 ; [81] s.d. (date de mise à jour non indiquée)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (existence de la branche 31) ; moyenne (distribution sur un appareil donné)",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": "Galaxy Store [8] : 30.0.5.27 (23 oct. 2026) contre Google Play [9] : 31.0.0.81 (11 nov. 2026) ; l’entrée [81] de la liste des sources indique 31.0.0.79 (et non 31.0.0.81) pour l’identifiant de marque Android."
+  },
+  {
+    "id": "A2-1",
+    "question": "A2",
+    "claim": "Sur Safari iOS/iPadOS 26 et 27, l’installation passe par Partager → Ajouter à l’écran d’accueil → « Ouvrir en tant qu’app web » → Ajouter ; depuis 26, cette option est activée par défaut pour tout site, même sans manifeste ni worker, et l’utilisateur peut la désactiver.",
+    "sources": [
+      16,
+      17
+    ],
+    "publisher": "WebKit/Apple ; Apple Support",
+    "pub_date": "[16] sept. 2025 ; [17] s.d. (guide iOS 26)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (mécanisme actuel)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "A2-2",
+    "question": "A2",
+    "claim": "Safari exploite notamment les icônes et le mode display du manifeste quand ils sont présents ; un apple-touch-icon reste un repli utile pour des appareils plus anciens ou une icône de mauvaise qualité, mais n’est pas un préalable universel en 27.",
+    "sources": [
+      16,
+      17,
+      23,
+      25,
+      26
+    ],
+    "publisher": "WebKit/Apple ; Apple Support ; Next.js/Vercel",
+    "pub_date": "[16] sept. 2025 ; [17] s.d. (guide iOS 26) ; [23] déc. 2023 ; [25] maj. 2026-03-03 ; [26] maj. 2026-03-03",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A2-3",
+    "question": "A2",
+    "claim": "Les images de lancement par appareil et les anciennes balises apple-mobile-web-app-capable/title/status-bar-style ne sont pas nécessaires pour obtenir l’installation et le standalone modernes ; ne les ajouter que pour un résultat visuel effectivement testé sur une version visée.",
+    "sources": [
+      16,
+      17,
+      23,
+      25,
+      26
+    ],
+    "publisher": "WebKit/Apple ; Apple Support ; Next.js/Vercel",
+    "pub_date": "[16] sept. 2025 ; [17] s.d. (guide iOS 26) ; [23] déc. 2023 ; [25] maj. 2026-03-03 ; [26] maj. 2026-03-03",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (effet visuel précis des balises héritées, non exhaustivement documenté en 27)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A2-4",
+    "question": "A2",
+    "claim": "La Commission européenne confirme que le retrait envisagé des web apps d’écran d’accueil dans l’UE en 2024 a été annulé et n’était pas imposé par le DMA ; le fonctionnement général annoncé pour iOS 26 reste donc pertinent en UE.",
+    "sources": [
+      18,
+      16
+    ],
+    "publisher": "Commission européenne ; WebKit/Apple",
+    "pub_date": "[18] s.d. (décision confirmée le 2024-03-01) ; [16] sept. 2025",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "regulatory",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": "Les articles portant sur la suppression dans une bêta européenne de 2024 décrivent une décision annulée (ces articles n’ont pas d’entrée dans la liste des sources)."
+  },
+  {
+    "id": "A2-5",
+    "question": "A2",
+    "claim": "Safari 27.2 est sorti le 26 octobre 2026 et iOS/iPadOS 27.2.1 le 9 novembre 2026.",
+    "sources": [
+      14,
+      15
+    ],
+    "publisher": "WebKit/Apple ; Apple Support",
+    "pub_date": "[14] 2026-10-26 ; [15] s.d. (iOS/iPadOS 27.2.1 publié le 2026-11-09)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "A3-1",
+    "question": "A3",
+    "claim": "beforeinstallprompt est une faculté non standard des navigateurs Chromium (Chrome et Edge sur ordinateur/Android quand l’événement se produit), dont l’émission n’est pas garantie à chaque visite ; l’événement peut être retenu puis prompt() appelé une seule fois après un clic.",
+    "sources": [
+      1,
+      2,
+      19
+    ],
+    "publisher": "MDN contributors ; Google/web.dev",
+    "pub_date": "[1] maj. 2026-10-06 ; [2] maj. 2024-09-19 ; [19] maj. 2026-10-26",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Chrome ordinateur/Android, Edge ordinateur)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A3-2",
+    "question": "A3",
+    "claim": "Les données MDN déclarent beforeinstallprompt sur Samsung Internet depuis la version 8, ce que confirme une ancienne documentation Samsung ; son déclenchement dans le parcours installé de la version 30 reste à tester.",
+    "sources": [
+      76,
+      7
+    ],
+    "publisher": "MDN Browser Compat Data ; Samsung Developer",
+    "pub_date": "[76] s.d. (données courantes) ; [7] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A3-3",
+    "question": "A3",
+    "claim": "Pour Edge Android, les données agrégées reflètent Chromium mais un commentaire technique Microsoft plus ancien signalait que beforeinstallprompt ne s’y déclenchait pas : non tranché en novembre 2026.",
+    "sources": [
+      76,
+      79
+    ],
+    "publisher": "MDN Browser Compat Data ; Microsoft Edge Explainers (GitHub)",
+    "pub_date": "[76] s.d. (données courantes) ; [79] s.d. (discussion ancienne, date exacte du commentaire non vérifiée)",
+    "accessed": "2026-11-22",
+    "confidence": "faible",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": "Données agrégées MDN [76] (comportement Chromium) contre commentaire Microsoft ancien [79] (événement non déclenché)."
+  },
+  {
+    "id": "A3-4",
+    "question": "A3",
+    "claim": "Firefox Android et Safari iOS n’offrent pas d’invite d’installation programmée : montrer une aide discrète propre au navigateur (sur iPhone, les étapes du menu Partager), uniquement avant installation.",
+    "sources": [
+      1,
+      17,
+      19,
+      24
+    ],
+    "publisher": "MDN contributors ; Apple Support ; Next.js/Vercel",
+    "pub_date": "[1] maj. 2026-10-06 ; [17] s.d. (guide iOS 26) ; [19] maj. 2026-10-26 ; [24] maj. 2026-07-30",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Safari)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A3-5",
+    "question": "A3",
+    "claim": "Chrome et Edge 158 sur ordinateur publient navigator.install() et l’élément HTML install, avec confirmation toujours contrôlée par le navigateur ; la documentation Chrome recommande cet appel depuis un clic si disponible, puis beforeinstallprompt en repli ; un id explicite dans le manifeste facilite ce parcours.",
+    "sources": [
+      77,
+      78,
+      80,
+      2
+    ],
+    "publisher": "Chrome Platform Status/Google ; Microsoft Learn ; Chrome for Developers ; Google/web.dev",
+    "pub_date": "[77] 2026-11-17 ; [78] 2026-11-19 ; [80] maj. 2026-11-08 ; [2] maj. 2024-09-19",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (ordinateur)",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A3-6",
+    "question": "A3",
+    "claim": "Les notes de version 158 n’apportent aucune preuve de disponibilité de navigator.install() ni de l’élément install sur Android.",
+    "sources": [
+      77,
+      78
+    ],
+    "publisher": "Chrome Platform Status/Google ; Microsoft Learn",
+    "pub_date": "[77] 2026-11-17 ; [78] 2026-11-19",
+    "accessed": "2026-11-22",
+    "confidence": "non trouvé (Android)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A3-7",
+    "question": "A3",
+    "claim": "Selon MDN (octobre 2026), les navigateurs iOS tiers (Chrome/Edge iOS) permettent l’ajout à l’écran d’accueil depuis leur menu Partager depuis iOS 16.4.",
+    "sources": [
+      1,
+      19
+    ],
+    "publisher": "MDN contributors",
+    "pub_date": "[1] maj. 2026-10-06 ; [19] maj. 2026-10-26",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": "Un cours web.dev de 2022 affirmait que Chrome/Edge iOS ne pouvaient pas installer (ce cours n’a pas d’entrée dans la liste des sources)."
+  },
+  {
+    "id": "A4-1",
+    "question": "A4",
+    "claim": "display: standalone retire l’interface du navigateur sans supprimer les éléments système ; fullscreen est un mode différent.",
+    "sources": [
+      1,
+      20,
+      21,
+      22,
+      82
+    ],
+    "publisher": "MDN contributors ; WebKit/Apple ; Next.js/Vercel ; discussion avec un mainteneur Next.js (GitHub vercel/next.js)",
+    "pub_date": "[1] maj. 2026-10-06 ; [20] 2017 ; [21] s.d. ; [22] maj. 2026-06-09 ; [82] 2023-02-27 au 2023-03-02",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (mécanismes de layout)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A4-2",
+    "question": "A4",
+    "claim": "Next génère le viewport mobile par défaut, mais l’application peut déclarer explicitement width: device-width, initialScale: 1, viewportFit: cover et themeColor dans export const viewport de src/app/layout.jsx, puis ajouter du padding via env(safe-area-inset-top/right/bottom/left) sur les barres et boutons fixes.",
+    "sources": [
+      1,
+      20,
+      21,
+      22,
+      82
+    ],
+    "publisher": "MDN contributors ; WebKit/Apple ; Next.js/Vercel ; discussion avec un mainteneur Next.js (GitHub vercel/next.js)",
+    "pub_date": "[1] maj. 2026-10-06 ; [20] 2017 ; [21] s.d. ; [22] maj. 2026-06-09 ; [82] 2023-02-27 au 2023-03-02",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (mécanismes de layout)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A4-3",
+    "question": "A4",
+    "claim": "theme-color suggère une couleur d’interface sans contrôler absolument la barre d’état iOS, et les anciennes valeurs apple-mobile-web-app-status-bar-style ne sont pas une solution garantie au rendu iOS 27.",
+    "sources": [
+      1,
+      20,
+      21,
+      22,
+      82
+    ],
+    "publisher": "MDN contributors ; WebKit/Apple ; Next.js/Vercel ; discussion avec un mainteneur Next.js (GitHub vercel/next.js)",
+    "pub_date": "[1] maj. 2026-10-06 ; [20] 2017 ; [21] s.d. ; [22] maj. 2026-06-09 ; [82] 2023-02-27 au 2023-03-02",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (rendu de la barre d’état, à vérifier sur appareil)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "A4-4",
+    "question": "A4",
+    "claim": "Éviter user-scalable=no pour l’accessibilité.",
+    "sources": [
+      21
+    ],
+    "publisher": "MDN contributors",
+    "pub_date": "[21] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B1-1",
+    "question": "B1",
+    "claim": "Dans ce projet JavaScript : src/app/manifest.js (fonction exportée par défaut), src/app/icon.png ou convention icon, src/app/apple-icon.png si un repli est désiré, export const viewport dans le layout serveur, et un dossier public/ à créer pour les icônes référencées par URL et pour sw.js.",
+    "sources": [
+      24,
+      25,
+      26
+    ],
+    "publisher": "Next.js/Vercel",
+    "pub_date": "[24] maj. 2026-07-30 ; [25] maj. 2026-03-03 ; [26] maj. 2026-03-03",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B1-2",
+    "question": "B1",
+    "claim": "Le guide PWA de Next fournit manifeste, permission et abonnement, web-push/VAPID, worker push/notificationclick, aide d’installation iOS et en-têtes du worker ; son stockage de démonstration en mémoire doit être remplacé par Prisma/PostgreSQL.",
+    "sources": [
+      24
+    ],
+    "publisher": "Next.js/Vercel",
+    "pub_date": "[24] maj. 2026-07-30",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": "Le rapport avertit de ne pas confondre l’exemple pédagogique et une architecture prête à servir plusieurs abonnés."
+  },
+  {
+    "id": "B1-3",
+    "question": "B1",
+    "claim": "Les exemples du guide Next ne tiennent pas compte de la rupture ESM de web-push 4.0.0 : adapter les imports réels au paquet installé.",
+    "sources": [
+      24,
+      37,
+      38
+    ],
+    "publisher": "Next.js/Vercel ; npm ; web-push-libs GitHub",
+    "pub_date": "[24] maj. 2026-07-30 ; [37] 2026-11-06 (version 4.0.0) ; [38] 2026-11-06 (annonce de la 4.0.0 par le mainteneur)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B2-1",
+    "question": "B2",
+    "claim": "Un public/sw.js très court qui écoute push et notificationclick, sans interception fetch ni cache, domine pour ce périmètre (peu de dépendances, comportement visible, aucun couplage au bundler ni au build Turbopack) ; son coût est l’entretien du petit handler et les tests iOS.",
+    "sources": [
+      24,
+      32,
+      49,
+      64
+    ],
+    "publisher": "Next.js/Vercel ; MDN contributors ; WebKit Bugzilla ; Chrome DevTools",
+    "pub_date": "[24] maj. 2026-07-30 ; [32] s.d. ; [49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1 ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "pattern",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B2-2",
+    "question": "B2",
+    "claim": "Serwist 9.5.15 est publié en novembre 2026 ; son mode configurateur construit le worker après Next et indique fonctionner avec Turbopack (selon son auteur).",
+    "sources": [
+      27,
+      28
+    ],
+    "publisher": "Serwist ; Serwist sur npm",
+    "pub_date": "[27] s.d. ; [28] mi-nov. 2026 (@serwist/next 9.5.15 signalé)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (compatibilité revendiquée du mode configurateur) ; moyenne (compatibilité effective avec le projet 16.4.5 sans essai de build)",
+    "class": "library-status",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "B2-3",
+    "question": "B2",
+    "claim": "Les modes classiques de Serwist intègrent webpack ou utilisent @serwist/turbopack ; Serwist devient intéressant si l’app a ensuite besoin de fonctionnalités de worker plus vastes, au prix d’une étape de build en plus.",
+    "sources": [
+      27,
+      28
+    ],
+    "publisher": "Serwist ; Serwist sur npm",
+    "pub_date": "[27] s.d. ; [28] mi-nov. 2026 (@serwist/next 9.5.15 signalé)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B2-4",
+    "question": "B2",
+    "claim": "Le ticket Serwist #360 (createSerwistRoute) signale des erreurs de déploiement Vercel dans certains assemblages Next/Serwist ; il est ouvert mais ne démontre ni un échec général ni un échec vérifié de 9.5.15 (portée inconnue).",
+    "sources": [
+      29
+    ],
+    "publisher": "dépôt Serwist (GitHub)",
+    "pub_date": "[29] s.d. (ouvert, activité jusqu’en nov. 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne",
+    "class": "library-status",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "B2-5",
+    "question": "B2",
+    "claim": "Le paquet historique shadowwalker/next-pwa affiche encore npm 5.6.0 et des releases GitHub de 2022, s’appuie sur Workbox/webpack et n’a pas de compatibilité vérifiée avec Next 16/Turbopack (non trouvée) ; il n’apporte rien au push seul et n’est pas à sélectionner, sans pour autant être qualifié d’« abandonné ».",
+    "sources": [
+      30,
+      31
+    ],
+    "publisher": "npm ; shadowwalker/next-pwa (GitHub)",
+    "pub_date": "[30] 2022 (5.6.0, fiche indexée) ; [31] 2022-12-18 (dernière release affichée)",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne",
+    "class": "library-status",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "B3-1",
+    "question": "B3",
+    "claim": "public/sw.js est servi à /sw.js sur l’origine HTTPS ; l’enregistrer avec scope « / » couvre le site entier sans en-tête Service-Worker-Allowed supplémentaire.",
+    "sources": [
+      24,
+      32
+    ],
+    "publisher": "Next.js/Vercel ; MDN contributors",
+    "pub_date": "[24] maj. 2026-07-30 ; [32] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B3-2",
+    "question": "B3",
+    "claim": "/sw.js doit être servi avec un type JavaScript, sans substitution par le HTML de la page de connexion ni par un rewrite, avec Cache-Control: no-cache, no-store, must-revalidate comme le montre Next ; vérifier après déploiement le statut HTTP, la portée, le type et les en-têtes.",
+    "sources": [
+      24,
+      32,
+      64
+    ],
+    "publisher": "Next.js/Vercel ; MDN contributors ; Chrome DevTools",
+    "pub_date": "[24] maj. 2026-07-30 ; [32] s.d. ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "B3-3",
+    "question": "B3",
+    "claim": "Le worker s’actualise par son cycle de vie ; skipWaiting() et clients.claim() accélèrent l’activation et la prise en charge des pages ouvertes, avec un risque de changer de worker pendant une session : pour un worker limité au push, ne les utiliser qu’après vérification des notifications en cours et des déploiements, et ne pas stocker de version ancienne en cache.",
+    "sources": [
+      32,
+      33
+    ],
+    "publisher": "MDN contributors",
+    "pub_date": "[32] s.d. ; [33] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (API) ; moyenne (stratégie de déploiement propre au projet)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C1-1",
+    "question": "C1",
+    "claim": "Le serveur signe avec VAPID et chiffre chaque contenu avec les clés de l’abonnement ; la clé privée VAPID reste dans les variables serveur Vercel, la clé publique peut aller au navigateur.",
+    "sources": [
+      34,
+      35,
+      36
+    ],
+    "publisher": "IETF/RFC Editor",
+    "pub_date": "[34] déc. 2016 ; [35] nov. 2017 ; [36] nov. 2017",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (protocole)",
+    "class": "security",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C1-2",
+    "question": "C1",
+    "claim": "web-push 4.0.0 est publié le 6 novembre 2026 et le mainteneur confirme sa migration ESM : dans une route JavaScript en runtime Node, il faut tester l’import et la génération/l’envoi, sans reprendre un require ancien du guide.",
+    "sources": [
+      37,
+      38
+    ],
+    "publisher": "npm ; web-push-libs GitHub",
+    "pub_date": "[37] 2026-11-06 (version 4.0.0) ; [38] 2026-11-06 (annonce de la 4.0.0 par le mainteneur)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (sortie 4.0) ; moyenne (fonctionnement de bout en bout tant qu’il n’a pas été exécuté sur Vercel)",
+    "class": "library-status",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C1-3",
+    "question": "C1",
+    "claim": "web-push utilise des API Node, d’où un envoi depuis une fonction Node Vercel ; une alternative Web Crypto comme @block65/webcrypto-web-push serait plus adaptée si l’Edge était indispensable, ce qui n’est pas le cas avec Prisma et la pile annoncée (écosystème plus petit, aucun avantage démontré ici).",
+    "sources": [
+      37,
+      39,
+      40
+    ],
+    "publisher": "npm ; dépôt block65 (GitHub) ; Vercel",
+    "pub_date": "[37] 2026-11-06 (version 4.0.0) ; [39] s.d. (releases visibles 2026) ; [40] s.d. (fiche indexée début 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "library-status",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C1-4",
+    "question": "C1",
+    "claim": "La durée maximale d’une fonction Vercel dépend du plan et de maxDuration, et les documents publiés ne concordent pas (ancien tableau à 800 s pour Pro/Enterprise, annonce de juin 2026 d’un maximum expérimental supérieur) : ne pas dimensionner l’envoi massif sur une durée chiffrée unique.",
+    "sources": [
+      41,
+      42
+    ],
+    "publisher": "Vercel Changelog ; Vercel",
+    "pub_date": "[41] 2026-06-15 ; [42] s.d. (tableau plus ancien indexé en 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (plafonds applicables au compte Vercel)",
+    "class": "numeric-limit",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": "[41] (changelog du 15 juin 2026, titré « jusqu’à 30 minutes ») contre [42] (tableau plus ancien à 800 s)."
+  },
+  {
+    "id": "C1-5",
+    "question": "C1",
+    "claim": "Pour l’envoi massif : lots à concurrence bornée, délais d’expiration, nouvelle tentative avec temporisation pour 429/5xx et identifiant d’envoi pour éviter les doubles.",
+    "sources": [
+      34,
+      40,
+      41,
+      42,
+      43,
+      47
+    ],
+    "publisher": "IETF/RFC Editor ; Vercel ; Vercel Changelog ; Apple Developer",
+    "pub_date": "[34] déc. 2016 ; [40] s.d. (fiche indexée début 2026) ; [41] 2026-06-15 ; [42] s.d. (tableau plus ancien indexé en 2026) ; [43] 2026-02-27 (dernière date affichée) ; [47] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C1-6",
+    "question": "C1",
+    "claim": "La file Vercel (Vercel Queues) propose une livraison au moins une fois et des reprises, mais elle est en bêta et sans file d’échecs native.",
+    "sources": [
+      43
+    ],
+    "publisher": "Vercel",
+    "pub_date": "[43] 2026-02-27 (dernière date affichée)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (sémantique de file)",
+    "class": "library-status",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C1-7",
+    "question": "C1",
+    "claim": "Sur une réponse 410, invalider l’abonnement ; sur 404, examiner le fournisseur et la réponse, car Apple décrit aussi un chemin invalide et non une simple expiration.",
+    "sources": [
+      34,
+      47
+    ],
+    "publisher": "IETF/RFC Editor ; Apple Developer",
+    "pub_date": "[34] déc. 2016 ; [47] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (codes Apple)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C2-1",
+    "question": "C2",
+    "claim": "Depuis iOS/iPadOS 16.4, le Web Push classique fonctionne pour une web app ajoutée à l’écran d’accueil, à condition d’un manifeste déclarant un mode non browser, d’une permission demandée dans le gestionnaire d’un geste, d’un abonnement, d’un worker et d’une notification visible.",
+    "sources": [
+      47,
+      48
+    ],
+    "publisher": "Apple Developer ; WebKit/Apple",
+    "pub_date": "[47] s.d. ; [48] 2025",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C2-2",
+    "question": "C2",
+    "claim": "Safari macOS prend en charge Web Push depuis Safari 16.1.",
+    "sources": [
+      47,
+      48
+    ],
+    "publisher": "Apple Developer ; WebKit/Apple",
+    "pub_date": "[47] s.d. ; [48] 2025",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C2-3",
+    "question": "C2",
+    "claim": "Les services push utilisés par Safari ne nécessitent pas de compte Apple Developer.",
+    "sources": [
+      47
+    ],
+    "publisher": "Apple Developer",
+    "pub_date": "[47] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C2-4",
+    "question": "C2",
+    "claim": "La limite d’Apple est de 4 Ko pour le contenu chiffré et la RFC ne garantit que 4096 octets du corps, le texte clair disponible étant moindre : mettre dans le push un titre, une phrase courte et une URL ou un identifiant, puis charger les données privées après ouverture authentifiée.",
+    "sources": [
+      47,
+      34,
+      35
+    ],
+    "publisher": "Apple Developer ; IETF/RFC Editor",
+    "pub_date": "[47] s.d. ; [34] déc. 2016 ; [35] nov. 2017",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "numeric-limit",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C2-5",
+    "question": "C2",
+    "claim": "L’API Badging fonctionne sur l’icône installée iOS/iPadOS (depuis 16.4 pour une app installée, avec la permission système associée).",
+    "sources": [
+      47,
+      54
+    ],
+    "publisher": "Apple Developer ; MDN Browser Compat Data",
+    "pub_date": "[47] s.d. ; [54] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (badge)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C2-6",
+    "question": "C2",
+    "claim": "Les boutons d’actions personnalisés des notifications ne sont pas pris en charge sur Safari iOS/iPadOS selon les données de compatibilité MDN : prévoir un seul clic principal.",
+    "sources": [
+      52
+    ],
+    "publisher": "MDN Browser Compat Data",
+    "pub_date": "[52] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (variantes de présentation des actions dans iOS 27, faute d’essais locaux)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C2-7",
+    "question": "C2",
+    "claim": "Apple révoque la permission si le worker ne présente pas de notification visible : pas de push silencieux comme mécanisme de mise à jour.",
+    "sources": [
+      47,
+      48
+    ],
+    "publisher": "Apple Developer ; WebKit/Apple",
+    "pub_date": "[47] s.d. ; [48] 2025",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (visibilité)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C2-8",
+    "question": "C2",
+    "claim": "Une réponse 201 du service push atteste l’acceptation de la requête, non la lecture par le destinataire.",
+    "sources": [
+      47,
+      48,
+      52,
+      53,
+      54
+    ],
+    "publisher": "Apple Developer ; WebKit/Apple ; MDN Browser Compat Data ; Chrome for Developers",
+    "pub_date": "[47] s.d. ; [48] 2025 ; [52] s.d. (données courantes) ; [53] s.d. ; [54] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C2-9",
+    "question": "C2",
+    "claim": "Le bogue WebKit 268797 reste ouvert, avec un signalement du 13 novembre 2026 sous iOS 27.2.1 : selon l’état de l’app, le push s’affiche mais notificationclick ne se déclenche pas et la navigation profonde échoue ; d’autres essais du même fil réussissent ou échouent selon l’état, ce qui en fait un risque documenté et non un taux de panne mesuré.",
+    "sources": [
+      49
+    ],
+    "publisher": "WebKit Bugzilla",
+    "pub_date": "[49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (existence du signalement) ; faible (fréquence chez les utilisateurs)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C2-10",
+    "question": "C2",
+    "claim": "Un autre ancien bogue d’ouverture systématique à la racine n’a pas été reproduit sous iOS 27.0.1 et ne doit pas être présenté comme un défaut actuel.",
+    "sources": [
+      49,
+      62
+    ],
+    "publisher": "WebKit Bugzilla ; MDN contributors",
+    "pub_date": "[49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1 ; [62] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C2-11",
+    "question": "C2",
+    "claim": "Declarative Web Push, disponible sur iOS/iPadOS 18.4+, place la description visible et une URL navigate dans une charge au format standard, que Safari peut afficher même sans worker.",
+    "sources": [
+      48,
+      73
+    ],
+    "publisher": "WebKit/Apple",
+    "pub_date": "[48] 2025 ; [73] 2025",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (disponibilité)",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C2-12",
+    "question": "C2",
+    "claim": "Declarative Web Push n’est pas encore une solution commune à Chrome/Firefox : garder d’abord le worker standard ; un essai secondaire du format déclaratif avec worker et repli peut améliorer le parcours Apple, à vérifier app ouverte, suspendue et fermée.",
+    "sources": [
+      48,
+      49,
+      73
+    ],
+    "publisher": "WebKit/Apple ; WebKit Bugzilla",
+    "pub_date": "[48] 2025 ; [49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1 ; [73] 2025",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (bénéfice dans cette application)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": "Des signalements de 2026 dans le ticket [49] indiquent des échecs de navigation déclarative quand l’app est suspendue."
+  },
+  {
+    "id": "C2-13",
+    "question": "C2",
+    "claim": "Un exemple de 2025 du champ app_badge a changé ensuite (bogue WebKit 293457) : ne pas copier ce JSON sans contrôle actuel.",
+    "sources": [
+      73,
+      74
+    ],
+    "publisher": "WebKit/Apple ; WebKit Bugzilla",
+    "pub_date": "[73] 2025 ; [74] 2025-05-22 (correctif commité)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C3-1",
+    "question": "C3",
+    "claim": "Afficher une explication liée à une action (« Me prévenir de la publication »), puis demander la permission après le clic, et gérer les états granted, denied et default ; l’installation ne vaut pas permission.",
+    "sources": [
+      50,
+      71,
+      72
+    ],
+    "publisher": "Chrome for Developers ; MDN contributors ; Google/web.dev",
+    "pub_date": "[50] 2026-07-22 ; [71] s.d. ; [72] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "pattern",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C3-2",
+    "question": "C3",
+    "claim": "Chrome Android 155+ a introduit une invite de notification moins intrusive dont l’attente peut se terminer sur default, avec possibilité d’accorder plus tard depuis les contrôles du site ; les anciens mécanismes d’invite silencieuse et la révocation des permissions de sites inactifs/abusifs existent également.",
+    "sources": [
+      50
+    ],
+    "publisher": "Chrome for Developers",
+    "pub_date": "[50] 2026-07-22",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C3-3",
+    "question": "C3",
+    "claim": "Le geste utilisateur est une règle impérative documentée pour Safari ; sur Android, c’est la voie recommandée et la condition de certaines API, sans que tout appel requestPermission sans geste échoue sur chaque version.",
+    "sources": [
+      50,
+      71,
+      72
+    ],
+    "publisher": "Chrome for Developers ; MDN contributors ; Google/web.dev",
+    "pub_date": "[50] 2026-07-22 ; [71] s.d. ; [72] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué (nuance du rapport)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C3-4",
+    "question": "C3",
+    "claim": "Android 13+ impose en outre une permission de notification à l’application native qui affiche la notification (Chrome/WebAPK ou Samsung selon l’installation), et Google précise que le WebAPK n’obtient pas automatiquement l’autorisation à l’installation.",
+    "sources": [
+      51,
+      72,
+      9
+    ],
+    "publisher": "Android Developers ; Google/web.dev ; Google Play/Samsung",
+    "pub_date": "[51] s.d. ; [72] s.d. ; [9] mise à jour affichée le 2026-11-11, nouveautés v31.0.0.81",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Chrome WebAPK) ; moyenne (présentation exacte Samsung selon appareil)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C4-1",
+    "question": "C4",
+    "claim": "Stocker une ligne PushSubscription par endpoint unique (userId en clé étrangère, endpoint unique, p256dh, auth, expirationTime nullable, deviceLabel facultatif, createdAt, lastSeenAt, invalidatedAt, catégorie de permission, version de clé VAPID si rotation) ; un compte peut posséder plusieurs endpoints : dédupliquer par endpoint et vérifier l’utilisateur au moment de l’envoi.",
+    "sources": [
+      55,
+      71
+    ],
+    "publisher": "W3C ; MDN contributors",
+    "pub_date": "[55] 2026-11-16 ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (champs du protocole) ; moyenne (colonnes de suivi, choix d’architecture)",
+    "class": "pattern",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C4-2",
+    "question": "C4",
+    "claim": "L’endpoint est une URL capacité sensible : ne pas l’exposer dans des journaux ou à d’autres rôles.",
+    "sources": [
+      55,
+      71
+    ],
+    "publisher": "W3C ; MDN contributors",
+    "pub_date": "[55] 2026-11-16 ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C4-3",
+    "question": "C4",
+    "claim": "À la déconnexion, détacher/invalider côté serveur l’abonnement de cette session/appareil ; si l’utilisateur désactive toutes les notifications sur l’appareil, appeler unsubscribe() ; ne jamais transférer silencieusement un endpoint d’un compte à un autre sur un téléphone partagé.",
+    "sources": [
+      34,
+      47,
+      55,
+      71
+    ],
+    "publisher": "IETF/RFC Editor ; Apple Developer ; W3C ; MDN contributors",
+    "pub_date": "[34] déc. 2016 ; [47] s.d. ; [55] 2026-11-16 ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C4-4",
+    "question": "C4",
+    "claim": "pushsubscriptionchange existe dans la spécification mais son déclenchement effectif varie : ne pas en faire l’unique entretien ; à chaque visite, comparer getSubscription(), la permission et la ligne en base, puis réenregistrer ou désactiver ; traiter 410 à l’envoi et prévoir une durée de rétention des lignes inactives.",
+    "sources": [
+      34,
+      47,
+      55,
+      71
+    ],
+    "publisher": "IETF/RFC Editor ; Apple Developer ; W3C ; MDN contributors",
+    "pub_date": "[34] déc. 2016 ; [47] s.d. ; [55] 2026-11-16 ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (besoin de réconciliation) ; moyenne (fréquence adéquate) ; non trouvée (durée universelle d’expiration)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C5-1",
+    "question": "C5",
+    "claim": "Sauvegarder la publication du planning et une intention d’envoi durable (outbox) dans la même transaction Prisma ; une file ou un ouvrier lit cette intention, envoie par lots, garde les résultats et retente les échecs temporaires, et l’interface répond dès la transaction confirmée en indiquant que la distribution est en cours.",
+    "sources": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "publisher": "Vercel Changelog ; Vercel ; Next.js/Vercel",
+    "pub_date": "[41] 2026-06-15 ; [42] s.d. (tableau plus ancien indexé en 2026) ; [43] 2026-02-27 (dernière date affichée) ; [44] maj. 2026-06-15 ; [45] vers juil. 2026 ; [46] maj. 2026-02-27",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (mécanismes) ; moyenne (choix entre Vercel Queues bêta et outbox PostgreSQL traité par Cron)",
+    "class": "pattern",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C5-2",
+    "question": "C5",
+    "claim": "Envoyer à tous dans la requête de publication risque le timeout (acceptable seulement pour un essai à très petit nombre de destinataires) ; after() et waitUntil() terminent après la réponse mais restent soumis à la durée de la même fonction et ne constituent pas une file durable (réservés à un travail court non critique).",
+    "sources": [
+      41,
+      42,
+      43,
+      46
+    ],
+    "publisher": "Vercel Changelog ; Vercel ; Next.js/Vercel",
+    "pub_date": "[41] 2026-06-15 ; [42] s.d. (tableau plus ancien indexé en 2026) ; [43] 2026-02-27 (dernière date affichée) ; [46] maj. 2026-02-27",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (mécanismes)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C5-3",
+    "question": "C5",
+    "claim": "Pour les rappels, Vercel Cron appelle une route GET planifiée qui sélectionne les échéances non envoyées et les place dans une file ou une table outbox idempotente ; les échecs Cron ne sont pas repris automatiquement.",
+    "sources": [
+      44,
+      45
+    ],
+    "publisher": "Vercel",
+    "pub_date": "[44] maj. 2026-06-15 ; [45] vers juil. 2026",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (mécanismes)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "C5-4",
+    "question": "C5",
+    "claim": "Le src/proxy.js du projet rejette /api/* sans Origin égal au site : un appel Cron GET, un callback de queue ou une tâche interne sans cet en-tête sera bloqué s’il passe par ce matcher ; prévoir une route hors matcher ou une exception étroite contrôlée par un secret d’exécution, avec authentification et idempotence, sans confondre Origin et authentification.",
+    "sources": [
+      44,
+      45,
+      71
+    ],
+    "publisher": "Vercel ; MDN contributors",
+    "pub_date": "[44] maj. 2026-06-15 ; [45] vers juil. 2026 ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (par déduction de la configuration fournie et du mécanisme Cron)",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C5-5",
+    "question": "C5",
+    "claim": "Les POST du navigateur pour s’abonner restent protégés par la session, le rôle/l’identité et un contrôle CSRF.",
+    "sources": [
+      44,
+      45,
+      71
+    ],
+    "publisher": "Vercel ; MDN contributors",
+    "pub_date": "[44] maj. 2026-06-15 ; [45] vers juil. 2026 ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (par déduction)",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T4-1",
+    "question": "C5",
+    "claim": "(Tableau 4) Si la bêta de Vercel Queues est refusée, l’outbox et le consommateur Cron doivent être conçus avec verrouillage.",
+    "sources": [
+      43,
+      45
+    ],
+    "publisher": "Vercel",
+    "pub_date": "[43] 2026-02-27 (dernière date affichée) ; [45] vers juil. 2026",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C6-1",
+    "question": "C6",
+    "claim": "Si le RGPD s’applique, documenter la finalité, la base juridique, l’information, la minimisation du contenu visible sur l’écran verrouillé, la conservation des endpoints, la sécurité, les droits et une préférence/désactivation simple ; la permission système du navigateur est une exigence technique distincte de la base juridique.",
+    "sources": [
+      69,
+      70,
+      47
+    ],
+    "publisher": "CNIL ; European Data Protection Board ; Apple Developer",
+    "pub_date": "[69] 2026-06-10 ; [70] nov. 2026 ; [47] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (principes)",
+    "class": "regulatory",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C6-2",
+    "question": "C6",
+    "claim": "Un avis de planning ou un rappel lié au service peut relever de l’exécution de la relation ou de l’intérêt légitime selon le contexte, une promotion suivant d’autres règles ; la CNIL distingue messages relationnels/transactionnels et prospection, l’EDPB rappelle que le consentement employeur/salarié peut ne pas être libre, et exiger un « consentement RGPD pour chaque push » serait excessif.",
+    "sources": [
+      69,
+      70
+    ],
+    "publisher": "CNIL ; European Data Protection Board",
+    "pub_date": "[69] 2026-06-10 ; [70] nov. 2026",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (application exacte aux rôles de cette équipe, non documentée dans la demande)",
+    "class": "regulatory",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "C6-3",
+    "question": "C6",
+    "claim": "Le RGPD ne s’applique pas du seul fait que l’application est utilisée au Canada (phrase sans renvoi).",
+    "sources": [],
+    "publisher": "",
+    "pub_date": "",
+    "accessed": "",
+    "confidence": "non indiqué",
+    "class": "regulatory",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D1-1",
+    "question": "D1",
+    "claim": "Le default-src 'self' existant sert de repli pour manifest-src et, selon l’ordre de repli CSP, pour worker-src : /manifest.webmanifest et /sw.js à la même origine ne sont pas bloqués ; ajouter explicitement manifest-src 'self'; worker-src 'self' clarifie l’intention sans relâcher le reste.",
+    "sources": [
+      56,
+      57,
+      58
+    ],
+    "publisher": "MDN contributors",
+    "pub_date": "[56] s.d. ; [57] s.d. ; [58] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D1-2",
+    "question": "D1",
+    "claim": "img-src 'self' data: accepte les icônes locales, script-src 'self' le code d’enregistrement local, et next/font reste compatible avec font-src 'self' ; le worker reçoit sa propre CSP depuis la réponse HTTP de /sw.js (le guide Next donne default-src 'self'; script-src 'self' et les en-têtes de cache).",
+    "sources": [
+      24,
+      56,
+      57,
+      58
+    ],
+    "publisher": "Next.js/Vercel ; MDN contributors",
+    "pub_date": "[24] maj. 2026-07-30 ; [56] s.d. ; [57] s.d. ; [58] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D1-3",
+    "question": "D1",
+    "claim": "Le connect-src 'self' du document suffit aux POST de souscription ; l’envoi VAPID depuis la fonction Node vers le service push n’étant pas initié par la page, il ne requiert pas d’ajouter des domaines push à la CSP de la page ; si le worker contacte une autre origine, examiner sa propre CSP.",
+    "sources": [
+      34,
+      35,
+      36,
+      58
+    ],
+    "publisher": "IETF/RFC Editor ; MDN contributors",
+    "pub_date": "[34] déc. 2016 ; [35] nov. 2017 ; [36] nov. 2017 ; [58] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (portée des politiques, sous réserve du réseau sortant Vercel)",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D2-1",
+    "question": "D2",
+    "claim": "Depuis iOS/iPadOS 17.2, l’ajout à l’écran d’accueil copie une seule fois les cookies du navigateur dans l’app : un utilisateur déjà connecté peut commencer connecté si le cookie est encore valide, puis les stockages sont séparés, si bien qu’une nouvelle connexion ou rotation dans Safari ne synchronise pas la web app.",
+    "sources": [
+      23
+    ],
+    "publisher": "WebKit/Apple",
+    "pub_date": "[23] déc. 2023",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Safari)",
+    "class": "platform-support",
+    "load_bearing": true,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "D2-2",
+    "question": "D2",
+    "claim": "Chrome WebAPK sur Android utilise le profil Chrome et partage ses cookies et son stockage ; Samsung et Firefox Android n’ont pas de preuve récente équivalente de partage exact.",
+    "sources": [
+      72
+    ],
+    "publisher": "Google/web.dev",
+    "pub_date": "[72] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (Chrome WebAPK) ; faible (autres navigateurs)",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "D2-3",
+    "question": "D2",
+    "claim": "L’exemption ITP de WebKit pour le domaine propre d’une web app installée et l’explication WebKit sur le cookie first-party httpOnly posé par le serveur ne changent pas la date d’expiration décidée par l’application ; les restrictions ITP sur les cookies JavaScript ou certains cas CNAME ne s’extrapolent pas à ce cookie serveur (Safari 27.2 a corrigé un cas de plafonnement lié à CNAME, distinct du schéma du projet).",
+    "sources": [
+      23,
+      59,
+      14
+    ],
+    "publisher": "WebKit/Apple",
+    "pub_date": "[23] déc. 2023 ; [59] s.d. ; [14] 2026-10-26",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "D3-1",
+    "question": "D3",
+    "claim": "Avec la session fixe de sept jours, l’app doit demander une reconnexion au huitième jour même si l’icône, le worker et le push subsistent ; une notification ne renouvelle pas le cookie.",
+    "sources": [
+      60,
+      61,
+      62
+    ],
+    "publisher": "OWASP ; MDN contributors",
+    "pub_date": "[60] s.d. ; [61] s.d. ; [62] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (effet de la politique fixe)",
+    "class": "security",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D3-2",
+    "question": "D3",
+    "claim": "Une session glissante (renouvellement à l’activité authentifiée, expiration absolue, rotation d’identifiant, révocation serveur) réduit les reconnexions mais augmente la fenêtre d’utilisation d’une session compromise et la complexité de révocation ; OWASP recommande de combiner limites d’inactivité et absolue côté serveur.",
+    "sources": [
+      60
+    ],
+    "publisher": "OWASP",
+    "pub_date": "[60] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (compromis)",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D3-3",
+    "question": "D3",
+    "claim": "Pour conserver le choix actuel, afficher une reconnexion claire et préserver une URL de destination validée après authentification.",
+    "sources": [
+      60,
+      61,
+      62
+    ],
+    "publisher": "OWASP ; MDN contributors",
+    "pub_date": "[60] s.d. ; [61] s.d. ; [62] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (niveau d’ergonomie jugé acceptable)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "D4-1",
+    "question": "D4",
+    "claim": "Quand notificationclick s’exécute et ouvre une URL HTTPS du même site sous sa portée, la navigation GET de premier niveau envoie le cookie SameSite=Lax non expiré du conteneur de l’app (sur iOS le cookie propre copié à l’installation, sur Android Chrome WebAPK celui du profil Chrome) : l’utilisateur arrive connecté si la session serveur existe.",
+    "sources": [
+      23,
+      61,
+      62,
+      72
+    ],
+    "publisher": "WebKit/Apple ; MDN contributors ; Google/web.dev",
+    "pub_date": "[23] déc. 2023 ; [61] s.d. ; [62] s.d. ; [72] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (sémantique du cookie) ; moyenne (trajet de navigation iOS, à cause du bogue ouvert [49])",
+    "class": "security",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": "Le push livré ne garantit pas que notificationclick s’exécute sur iOS 27.2.1 [49]."
+  },
+  {
+    "id": "D4-2",
+    "question": "D4",
+    "claim": "L’URL de notification est une indication de navigation, non une autorisation : l’API serveur revérifie l’identité et le rôle, un GET n’effectue aucune publication, et si la session a expiré il faut rediriger vers la connexion avec une destination interne contrôlée (éviter un open redirect).",
+    "sources": [
+      23,
+      61,
+      62,
+      72
+    ],
+    "publisher": "WebKit/Apple ; MDN contributors ; Google/web.dev",
+    "pub_date": "[23] déc. 2023 ; [61] s.d. ; [62] s.d. ; [72] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "security",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E1-1",
+    "question": "E1",
+    "claim": "Avec node:test, vérifier côté serveur l’autorisation, la transaction publication/outbox, le dédoublonnage, les erreurs 404/410/429/5xx, l’expiration et les secrets.",
+    "sources": [
+      3,
+      63,
+      64,
+      65
+    ],
+    "publisher": "Chrome for Developers ; Playwright ; Chrome DevTools",
+    "pub_date": "[3] 2023-12-05 ; [63] s.d. ; [64] s.d. ; [65] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E1-2",
+    "question": "E1",
+    "claim": "Avec Playwright Chromium, vérifier manifeste/ressources, enregistrement et activation du worker, permission accordée/refusée, création d’abonnement et navigation sur clic ; browserContext.serviceWorkers() n’est pris en charge que sous Chromium, la permission peut être accordée via le contexte de test, et les push simulés de Chrome DevTools testent le handler sans prouver la distribution réelle par APNs/FCM.",
+    "sources": [
+      63,
+      64
+    ],
+    "publisher": "Playwright ; Chrome DevTools",
+    "pub_date": "[63] s.d. ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E1-3",
+    "question": "E1",
+    "claim": "La catégorie PWA de Lighthouse a été retirée/dépréciée : un ancien « score PWA » n’est pas un critère de livraison ; DevTools Application fournit les panneaux Manifest, Service Workers et la simulation Push.",
+    "sources": [
+      65,
+      3,
+      64
+    ],
+    "publisher": "Chrome for Developers ; Chrome DevTools",
+    "pub_date": "[65] s.d. ; [3] 2023-12-05 ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "élevée",
+    "class": "library-status",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "E1-4",
+    "question": "E1",
+    "claim": "Une recette sur vrai iPhone/iPad (installation, permission, appareil verrouillé, app ouverte/fermée, notification reçue, clic, cookie avant/après expiration, désabonnement) reste nécessaire ; Web Inspector peut inspecter la web app d’écran d’accueil depuis un Mac, mais un simulateur et Playwright WebKit ne remplacent pas la chaîne APNs et les états de l’appareil.",
+    "sources": [
+      47,
+      49,
+      66
+    ],
+    "publisher": "Apple Developer ; WebKit Bugzilla ; WebKit/Apple",
+    "pub_date": "[47] s.d. ; [49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1 ; [66] maj. 2025-03-19",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (nécessité de ce test)",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E2-1",
+    "question": "E2",
+    "claim": "Aucun bilan public vérifiable de la même pile après six à douze mois, chiffrant à la fois expiration silencieuse, push iOS perdu et taux d’installation, n’a été trouvé ; le ticket WebKit 268797 est un ensemble de témoignages et de reproductions, pas une mesure de fréquence.",
+    "sources": [
+      49
+    ],
+    "publisher": "WebKit Bugzilla",
+    "pub_date": "[49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1",
+    "accessed": "2026-11-22",
+    "confidence": "non trouvé",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E2-2",
+    "question": "E2",
+    "claim": "Les codes 410 et les révocations de permission justifient une réconciliation et des métriques internes : appareils opt-in, actifs, abonnements 410, acceptation par service, présentation et clic observables, taux d’installation mesuré sans identifiant personnel superflu.",
+    "sources": [
+      34,
+      47,
+      49,
+      50,
+      55
+    ],
+    "publisher": "IETF/RFC Editor ; Apple Developer ; WebKit Bugzilla ; Chrome for Developers ; W3C",
+    "pub_date": "[34] déc. 2016 ; [47] s.d. ; [49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1 ; [50] 2026-07-22 ; [55] 2026-11-16",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "pattern",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E2-3",
+    "question": "E2",
+    "claim": "Le Web Almanac 2025 (données de son échantillon) donne 16 % d’acceptation de la permission de notification sur mobile et 6 % sur ordinateur.",
+    "sources": [
+      67
+    ],
+    "publisher": "HTTP Archive",
+    "pub_date": "[67] 2026 (publié en 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (chiffres publiés) ; faible (transférabilité)",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E2-4",
+    "question": "E2",
+    "claim": "Une analyse indépendante de juillet 2026 calcule 19,90 % d’acceptation moyenne par origine parmi les seules origines CrUX éligibles, équipondérées et non représentatives du volume des invites ; ni ce chiffre ni celui du Web Almanac ne sont un taux propre aux applications professionnelles ni une preuve d’évolution comparable.",
+    "sources": [
+      68
+    ],
+    "publisher": "BinaryBriefing",
+    "pub_date": "[68] août 2026 (analyse de données de juillet 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (chiffres publiés) ; faible (transférabilité)",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "E3-1",
+    "question": "E3",
+    "claim": "web-push a connu une longue pause de publications (3.6.7 en janvier 2024 selon le suivi des mainteneurs), puis la 4.0.0 du 6 novembre 2026 et des commits récents, avec un mainteneur actif (Marco Castelluccio, projet web-push-libs) ; le README npm contient encore un exemple require ancien, signe d’un risque d’intégration ESM et non d’abandon.",
+    "sources": [
+      37,
+      38
+    ],
+    "publisher": "npm ; web-push-libs GitHub",
+    "pub_date": "[37] 2026-11-06 (version 4.0.0) ; [38] 2026-11-06 (annonce de la 4.0.0 par le mainteneur)",
+    "accessed": "2026-11-22",
+    "confidence": "élevée (reprise) ; faible (cadence future)",
+    "class": "library-status",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": "L’ancienne plainte « aucune release depuis trois ans » date d’avant la 4.0.0 et ne décrit plus le présent (plainte sans entrée dans la liste des sources)."
+  },
+  {
+    "id": "E3-2",
+    "question": "E3",
+    "claim": "Serwist, soutenu par ses mainteneurs communautaires et des publications automatisées, affiche 9.5.15 vers le 17 novembre 2026 et plusieurs versions 9.5.x dans les derniers mois, avec un ticket actif sur Vercel ; la liste des releases GitHub indexée s’arrête à 9.5.12 alors que npm affiche 9.5.15 : privilégier npm pour la version publiée.",
+    "sources": [
+      28,
+      75,
+      29
+    ],
+    "publisher": "Serwist sur npm ; Serwist GitHub ; dépôt Serwist (GitHub)",
+    "pub_date": "[28] mi-nov. 2026 (@serwist/next 9.5.15 signalé) ; [75] 2026-07-22 (dernière release indexée : 9.5.12) ; [29] s.d. (ouvert, activité jusqu’en nov. 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "moyenne (rythme exact) ; élevée (existence de publications récentes)",
+    "class": "library-status",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": "Divergence d’indexation : GitHub [75] 9.5.12 (22 juil. 2026) contre npm [28] 9.5.15."
+  },
+  {
+    "id": "E3-3",
+    "question": "E3",
+    "claim": "Aucun risque chiffré d’abandon de Serwist n’a été trouvé ; son risque d’intégration est supérieur à celui du worker manuel pour cette fonction minime.",
+    "sources": [
+      27,
+      28,
+      29,
+      75
+    ],
+    "publisher": "Serwist ; Serwist sur npm ; dépôt Serwist (GitHub) ; Serwist GitHub",
+    "pub_date": "[27] s.d. ; [28] mi-nov. 2026 (@serwist/next 9.5.15 signalé) ; [29] s.d. (ouvert, activité jusqu’en nov. 2026) ; [75] 2026-07-22 (dernière release indexée : 9.5.12)",
+    "accessed": "2026-11-22",
+    "confidence": "non trouvé (risque chiffré d’abandon)",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-1",
+    "question": "A1",
+    "claim": "(Tableau 3) Chrome Android 158 installe en WebAPK si les services Google (GMS) sont présents, en standalone avec manifeste, et permet l’installation par menu sans worker depuis la version 108.",
+    "sources": [
+      1,
+      2,
+      3,
+      72
+    ],
+    "publisher": "MDN contributors ; Google/web.dev ; Chrome for Developers",
+    "pub_date": "[1] maj. 2026-10-06 ; [2] maj. 2024-09-19 ; [3] 2023-12-05 ; [72] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-2",
+    "question": "C2",
+    "claim": "(Tableau 3) Badge d’app sur Chrome Android et Samsung Internet : point Android automatique (point système) ; l’API est détectable mais le rendu numérique n’est pas garanti.",
+    "sources": [
+      53,
+      54
+    ],
+    "publisher": "Chrome for Developers ; MDN Browser Compat Data",
+    "pub_date": "[53] s.d. ; [54] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": "Contradiction MDN/Chrome : MDN BCD [54] déclare l’API présente sur Android alors que Chrome [53] décrit un rendu différent."
+  },
+  {
+    "id": "T3-3",
+    "question": "C2",
+    "claim": "(Tableau 3) Actions de notification sur Chrome Android 158 : oui, boutons persistants sous réserve de l’OS.",
+    "sources": [
+      52,
+      64
+    ],
+    "publisher": "MDN Browser Compat Data ; Chrome DevTools",
+    "pub_date": "[52] s.d. (données courantes) ; [64] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-4",
+    "question": "A1",
+    "claim": "(Tableau 3) Samsung Internet 30/31 installe en WebAPK Samsung, en standalone, avec les champs Chromium.",
+    "sources": [
+      1,
+      7,
+      8
+    ],
+    "publisher": "MDN contributors ; Samsung Developer ; Samsung Galaxy Store",
+    "pub_date": "[1] maj. 2026-10-06 ; [7] s.d. ; [8] version 30.0.5.27 datée du 2026-10-23",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-5",
+    "question": "C2",
+    "claim": "(Tableau 3) Samsung Internet 30/31 prend en charge le push (documentation Samsung et API sous permission) ; les actions de notification sont compatibles Chromium selon MDN, avec essai V30/31 requis.",
+    "sources": [
+      6,
+      7,
+      71,
+      52,
+      8,
+      9
+    ],
+    "publisher": "Mozilla Support ; Samsung Developer ; MDN contributors ; MDN Browser Compat Data ; Samsung Galaxy Store ; Google Play/Samsung",
+    "pub_date": "[6] maj. début nov. 2026 (page : « deux semaines ») ; [7] s.d. ; [71] s.d. ; [52] s.d. (données courantes) ; [8] version 30.0.5.27 datée du 2026-10-23 ; [9] mise à jour affichée le 2026-11-11, nouveautés v31.0.0.81",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-6",
+    "question": "C2",
+    "claim": "(Tableau 3) Firefox Android 160.0.1 prend en charge le push via le service Mozilla/FCM, avec permission et worker.",
+    "sources": [
+      6,
+      71
+    ],
+    "publisher": "Mozilla Support ; MDN contributors",
+    "pub_date": "[6] maj. début nov. 2026 (page : « deux semaines ») ; [71] s.d.",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-7",
+    "question": "C2",
+    "claim": "(Tableau 3) Firefox Android 160.0.1 : API Badging et actions de notification non prises en charge selon MDN.",
+    "sources": [
+      54,
+      52
+    ],
+    "publisher": "MDN Browser Compat Data",
+    "pub_date": "[54] s.d. (données courantes) ; [52] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "platform-support",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "T3-8",
+    "question": "C2",
+    "claim": "(Tableau 3) Chrome et Edge 158 ordinateur : API Badging sur Windows/macOS depuis la version 81 (Linux non universel) et actions de notification prises en charge selon MDN.",
+    "sources": [
+      53,
+      54,
+      52
+    ],
+    "publisher": "Chrome for Developers ; MDN Browser Compat Data",
+    "pub_date": "[53] s.d. ; [54] s.d. (données courantes) ; [52] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-9",
+    "question": "A1",
+    "claim": "(Tableau 3) Safari macOS 27.2 permet « Ajouter au Dock » depuis Safari 17, même sans manifeste, sans beforeinstallprompt (menu Safari).",
+    "sources": [
+      1,
+      16,
+      23,
+      19
+    ],
+    "publisher": "MDN contributors ; WebKit/Apple",
+    "pub_date": "[1] maj. 2026-10-06 ; [16] sept. 2025 ; [23] déc. 2023 ; [19] maj. 2026-10-26",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "T3-10",
+    "question": "C2",
+    "claim": "(Tableau 3) Safari macOS : badge d’app pour app installée depuis Safari 17 ; actions de notification non prises en charge selon MDN.",
+    "sources": [
+      54,
+      52
+    ],
+    "publisher": "MDN Browser Compat Data",
+    "pub_date": "[54] s.d. (données courantes) ; [52] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "non indiqué",
+    "class": "version-compat",
+    "load_bearing": false,
+    "single_publisher_two_source_class": true,
+    "contrary": ""
+  },
+  {
+    "id": "OPEN-1",
+    "question": "OPEN",
+    "claim": "Version de Samsung Internet distribuée dans chaque région, déclenchement effectif de beforeinstallprompt, actions et badge numérique en 30/31 : non vérifiés sur appareil ; les tableaux déclarent l’événement sans garantir le parcours.",
+    "sources": [
+      7,
+      8,
+      9,
+      52,
+      53,
+      54,
+      76
+    ],
+    "publisher": "Samsung Developer ; Samsung Galaxy Store ; Google Play/Samsung ; MDN Browser Compat Data ; Chrome for Developers",
+    "pub_date": "[7] s.d. ; [8] version 30.0.5.27 datée du 2026-10-23 ; [9] mise à jour affichée le 2026-11-11, nouveautés v31.0.0.81 ; [52] s.d. (données courantes) ; [53] s.d. ; [54] s.d. (données courantes) ; [76] s.d. (données courantes)",
+    "accessed": "2026-11-22",
+    "confidence": "non vérifié",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "OPEN-2",
+    "question": "OPEN",
+    "claim": "Probabilité de perte de push ou de clic profond sur iOS 27.2.1 et date de correction du bogue WebKit 268797 : non trouvées.",
+    "sources": [
+      49
+    ],
+    "publisher": "WebKit Bugzilla",
+    "pub_date": "[49] 2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1",
+    "accessed": "2026-11-22",
+    "confidence": "non trouvé",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "OPEN-3",
+    "question": "OPEN",
+    "claim": "Taux d’installation et taux d’acceptation des permissions pour une app de planning d’équipe comparable après six à douze mois : non trouvés.",
+    "sources": [
+      67,
+      68
+    ],
+    "publisher": "HTTP Archive ; BinaryBriefing",
+    "pub_date": "[67] 2026 (publié en 2026) ; [68] août 2026 (analyse de données de juillet 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "non trouvé",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "OPEN-4",
+    "question": "OPEN",
+    "claim": "Plafond de durée Vercel effectivement activé pour le projet et éligibilité aux durées longues en bêta : documents contradictoires, à lire dans le plan et la configuration du compte au déploiement.",
+    "sources": [
+      41,
+      42
+    ],
+    "publisher": "Vercel Changelog ; Vercel",
+    "pub_date": "[41] 2026-06-15 ; [42] s.d. (tableau plus ancien indexé en 2026)",
+    "accessed": "2026-11-22",
+    "confidence": "non tranché (documents contradictoires)",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "OPEN-5",
+    "question": "OPEN",
+    "claim": "Durée universelle d’un abonnement push et garantie de pushsubscriptionchange sur chaque navigateur : non trouvées ; s’en remettre à la réconciliation à l’ouverture et au traitement des réponses d’envoi.",
+    "sources": [
+      47,
+      55
+    ],
+    "publisher": "Apple Developer ; W3C",
+    "pub_date": "[47] s.d. ; [55] 2026-11-16",
+    "accessed": "2026-11-22",
+    "confidence": "non trouvé",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "OPEN-6",
+    "question": "OPEN",
+    "claim": "Compatibilité de bout en bout de web-push 4.0.0 et de Serwist 9.5.15 avec ce dépôt (Next 16.4.5, Prisma 7, Vercel) : non vérifiée, le code source et un environnement iPhone du projet étant hors de l’étude.",
+    "sources": [
+      27,
+      28,
+      29,
+      37,
+      38
+    ],
+    "publisher": "Serwist ; Serwist sur npm ; dépôt Serwist (GitHub) ; npm ; web-push-libs GitHub",
+    "pub_date": "[27] s.d. ; [28] mi-nov. 2026 (@serwist/next 9.5.15 signalé) ; [29] s.d. (ouvert, activité jusqu’en nov. 2026) ; [37] 2026-11-06 (version 4.0.0) ; [38] 2026-11-06 (annonce de la 4.0.0 par le mainteneur)",
+    "accessed": "2026-11-22",
+    "confidence": "non vérifié",
+    "class": "other",
+    "load_bearing": false,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  },
+  {
+    "id": "S1-9",
+    "question": "S1",
+    "claim": "Environ 8 à 15 jours de développement et de recette pour une personne connaissant l’application, davantage si les tests sur appareils et l’exploitation des envois sont à créer.",
+    "sources": [],
+    "publisher": "",
+    "pub_date": "",
+    "accessed": "",
+    "confidence": "non indiqué (jugement de projet, non mesure publiée)",
+    "class": "estimate",
+    "load_bearing": true,
+    "single_publisher_two_source_class": false,
+    "contrary": ""
+  }
+]

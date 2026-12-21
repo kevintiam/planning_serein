@@ -1,0 +1,167 @@
+[
+ {
+  "ref": 47,
+  "id": "C2-1",
+  "status": "overturned",
+  "independent_source": {
+   "title": "Web push for iOS",
+   "publisher": "OneSignal",
+   "url": "https://documentation.onesignal.com/docs/en/web-push-for-ios",
+   "pub_date": "s.d.",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "OneSignal confirme iOS 16.4+, l'ajout à l'écran d'accueil, la demande depuis un tap (« only after a visitor opens that icon ») et la révocation sans notification affichée, mais précise que le display standalone/fullscreen n'est exigé que d'iOS 16.4 à 18 : « On iOS 26 and later, sites open as web apps by default ». Le billet WebKit Safari 26.0 (https://webkit.org/blog/17333/webkit-features-in-safari-26-0/) le confirme : « Giving users a web app experience simply no longer requires a manifest file ».",
+  "cited_source_check": "confirmé",
+  "correction": "Depuis iOS/iPadOS 16.4, le Web Push classique fonctionne pour une web app ouverte depuis l'écran d'accueil, avec une permission demandée dans le gestionnaire d'un geste, un abonnement, un service worker et une notification visible à chaque push. D'iOS 16.4 à 18, il fallait un manifeste display standalone ou fullscreen ; depuis iOS 26, tout site ajouté avec « Ouvrir comme web app » (activé par défaut) devient une web app, avec ou sans manifeste. Le manifeste reste recommandé (icônes, portée, nom)."
+ },
+ {
+  "ref": 52,
+  "id": "C2-6",
+  "status": "verified",
+  "independent_source": {
+   "title": "Does Web Push Notification Actions work on iOS 16.4 ?",
+   "publisher": "Apple Developer Forums",
+   "url": "https://developer.apple.com/forums/thread/726793",
+   "pub_date": "2023-03 (dernière réponse 2024-11)",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Des développeurs constatent que les actions définies sont ignorées et que seul « View » s'affiche ; la réponse la plus récente indique « As of 2024-11-03, iOS is not supported yet ». Les données MDN BCD lues aujourd'hui (branche main) gardent showNotification options.actions à version_added false pour Safari, en miroir pour Safari iOS. Aucune source de 2026 n'annonce de prise en charge.",
+  "cited_source_check": "confirmé",
+  "correction": ""
+ },
+ {
+  "ref": 53,
+  "id": "C2-7",
+  "status": "verified",
+  "independent_source": {
+   "title": "Web push for iOS",
+   "publisher": "OneSignal",
+   "url": "https://documentation.onesignal.com/docs/en/web-push-for-ios",
+   "pub_date": "s.d.",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "OneSignal indique que Safari révoque la permission de notification du site quand un push arrive et que le service worker n'affiche pas de notification, et qu'un gestionnaire push personnalisé qui n'en affiche pas peut déclencher cette révocation. La documentation Apple citée dit : « Safari doesn't support invisible push notifications… If you don't, Safari revokes the push notification permission for your site. »",
+  "cited_source_check": "confirmé",
+  "correction": ""
+ },
+ {
+  "ref": 55,
+  "id": "C2-9",
+  "status": "verified",
+  "independent_source": {
+   "title": "Apple Releases iOS 27.2.1 With Bug Fixes",
+   "publisher": "MacRumors",
+   "url": "https://macrumors.com/2026/11/09/apple-releases-ios-27-2-1-with-bug-fixes",
+   "pub_date": "2026-11-09",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "iOS 27.2.1 est sorti le 9 novembre 2026, avant le signalement du 13 novembre. Le bogue 268797 est toujours au statut NEW (dernière modification 2026-11-13). Le commentaire 41 de petrovich.m.y du 2026-11-13 dit « Still reproducible on iOS 27.2.1 (iPhone, Home Screen web app) » : avec l'app ouverte depuis l'icône, au premier plan ou en arrière-plan, l'app revient au premier plan mais notificationclick ne se déclenche jamais, alors que les taps suivants marchent si l'app a été lancée depuis une notification. Ce commentaire ne parle pas de navigation ; l'échec de navigation vient du commentaire 37 (iOS 26.6.1). Progressier (https://intercom.help/progressier/en/articles/9213767-why-ios-push-notifications-sometimes-don-t-redirect-to-the-correct-url-in-a-pwa, 2024-08-28) décrit le même bogue en dehors du ticket : « the notificationclick event is simply never fired by the service worker ».",
+  "cited_source_check": "confirmé",
+  "correction": ""
+ },
+ {
+  "ref": 60,
+  "id": "C3-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "Sending web push notifications in web apps and browsers",
+   "publisher": "Apple Developer",
+   "url": "https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers",
+   "pub_date": "s.d.",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Apple dit : « Provide a method for the user to grant permission with a gesture, such as clicking or tapping a button », puis d'appeler l'abonnement depuis le gestionnaire de ce geste. OneSignal ajoute que l'invite n'apparaît qu'après ouverture de l'icône et un tap sur un bouton : l'installation ne donne donc pas la permission. Le billet Chrome cité (2026-07-22) recommande une demande liée au contexte et prévient que la permission peut rester « default » ; il ne dit rien de l'installation.",
+  "cited_source_check": "confirmé",
+  "correction": ""
+ },
+ {
+  "ref": 64,
+  "id": "C4-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "Web Push Notifications in Production: Architecture, Failures & Scale",
+   "publisher": "SuprSend (Gaurav Verma)",
+   "url": "https://www.suprsend.com/post/web-push-notifications-production-architecture",
+   "pub_date": "2026-06-23",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "L'article recommande une table push_subscriptions avec une clé étrangère user_id, un endpoint unique et non nul, les colonnes p256dh et auth, expiration_time, last_used_at et des horodatages. « Each browser profile and device creates its own subscription » : un utilisateur a donc plusieurs lignes. La contrainte d'unicité « Prevents duplicate subscriptions », la réinscription se fait par upsert sur l'endpoint, et les 404/410 suppriment ou désactivent la ligne. L'article ne parle ni de la version de clé VAPID ni de la catégorie de permission.",
+  "cited_source_check": "non ouvert",
+  "correction": ""
+ },
+ {
+  "ref": 68,
+  "id": "C5-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "Pattern: Transactional outbox",
+   "publisher": "microservices.io (Chris Richardson)",
+   "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+   "pub_date": "s.d.",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "La page dit : « store the message in the database as part of the transaction that updates the business entities ». Un relais séparé lit l'outbox et publie les messages ; un message peut être publié plus d'une fois, donc les consommateurs doivent être idempotents. Les lots, la conservation des résultats et la réponse immédiate de l'interface sont des choix de conception compatibles avec ce schéma ; la page ne les décrit pas.",
+  "cited_source_check": "non ouvert",
+  "correction": ""
+ },
+ {
+  "ref": 70,
+  "id": "C5-3",
+  "status": "verified",
+  "independent_source": {
+   "title": "Vercel Cron Jobs (article)",
+   "publisher": "Encore (Ivan Cernja)",
+   "url": "https://encore.dev/articles/vercel-cron-jobs",
+   "pub_date": "2026-11-18",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "L'article dit : « At each scheduled time Vercel sends an HTTP GET to that path on the production deployment » et « If the function throws or times out, Vercel does not invoke it again ». Il ajoute qu'un même passage peut être invoqué deux fois : il faut donc rester idempotent. La page Vercel Schedules Concepts (même éditeur que les sources citées, https://vercel.com/docs/schedules/concepts) le confirme pour les cibles Function et Path (« No ») et indique que la cible Queue topic, elle, est reprise (« If a failed run must be retried, target a queue topic »). Vercel propose aussi une migration de Cron Jobs vers Schedules, en bêta publique.",
+  "cited_source_check": "non ouvert",
+  "correction": ""
+ },
+ {
+  "ref": 80,
+  "id": "D2-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "iOS PWA Compatibility",
+   "publisher": "firt.dev (Maximiliano Firtman)",
+   "url": "https://firt.dev/notes/pwa-ios/",
+   "pub_date": "maj. 2026-10-13",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Le tableau, mis à jour le 13 octobre 2026, marque « Login cookies copied to the installed app » comme pris en charge depuis 17.2 et « Storage shared with Browser » comme non pris en charge, sans changement signalé pour iOS 26 ou 27. Le billet WebKit 17.2 cité dit que « the cookies are copied over » et que « no other website data is shared ». Aucune source trouvée n'atteste un test propre à iOS 27. Le bogue WebKit 272325 (ouvert, iOS 17.x) signale aussi des remises à zéro intermittentes de cookies dans les web apps de l'écran d'accueil.",
+  "cited_source_check": "confirmé",
+  "correction": ""
+ },
+ {
+  "ref": 83,
+  "id": "D3-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management (section Reauthentication)",
+   "publisher": "NIST",
+   "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+   "pub_date": "2025-08",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "NIST distingue un délai global, qui limite la session à une durée fixe comptée depuis l'authentification ou la dernière réauthentification, et un délai d'inactivité ; la réauthentification périodique « SHALL be performed ». Une session fixe de sept jours impose donc une reconnexion à son terme, quelle que soit l'activité. Que la notification ne renouvelle pas le cookie est une déduction de conception : le push passe par le service de push, sans requête vers l'origine ni Set-Cookie. Aucune source ne le dit explicitement.",
+  "cited_source_check": "non ouvert",
+  "correction": ""
+ },
+ {
+  "ref": 86,
+  "id": "D4-1",
+  "status": "verified",
+  "independent_source": {
+   "title": "Cookies: HTTP State Management Mechanism (draft-ietf-httpbis-rfc6265bis-22), §5.6.7.1 Lax",
+   "publisher": "IETF HTTP WG",
+   "url": "https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis",
+   "pub_date": "2025-12-01",
+   "accessed": "2026-11-22"
+  },
+  "evidence": "Le brouillon dit que le mode Lax envoie les cookies avec les requêtes inter-sites « if and only if they are top-level navigations which use a safe HTTP method », et toujours avec les requêtes du même site. MDN (cité) indique qu'openWindow ouvre « a new top level browsing context » : une navigation GET de premier niveau vers le même site envoie donc le cookie Lax non expiré. Cela découle de la règle de la spécification ; aucune source trouvée ne teste openWindow avec un cookie sur iOS 27 ou dans une WebAPK. Réserves iOS : notificationclick peut ne pas se déclencher (bogue 268797), openWindow peut ouvrir la racine de la web app (bogue 263687), et des cookies peuvent être remis à zéro (bogue 272325).",
+  "cited_source_check": "confirmé",
+  "correction": ""
+ }
+]

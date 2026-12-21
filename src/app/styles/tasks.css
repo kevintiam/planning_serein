@@ -1,0 +1,219 @@
+/* Styles raffinés pour les tâches du planning et pastilles par activité. */
+
+.task {
+  --task-accent: var(--forest);
+  --task-bg: var(--sage);
+  --task-pill-bg: var(--sage-2);
+  --task-ink: var(--forest-night);
+  position: relative;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--task-accent);
+  border-radius: 4px var(--r-sm) var(--r-sm) 4px;
+  background: var(--task-bg);
+  box-shadow: 0 1px 3px rgba(20, 48, 42, 0.05);
+  overflow-wrap: anywhere;
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+  animation: rise 0.35s var(--ease) both;
+}
+
+.task:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -2px rgba(20, 48, 42, 0.12);
+}
+
+/* Palette par activité */
+.task[data-activity='Stories'] { --task-accent: #8b5cf6; --task-bg: #f8f6ff; --task-pill-bg: #ede9fe; --task-ink: #5b21b6; }
+.task[data-activity='Photo'] { --task-accent: #0284c7; --task-bg: #f0f9ff; --task-pill-bg: #e0f2fe; --task-ink: #0369a1; }
+.task[data-activity='Selection'] { --task-accent: #4f46e5; --task-bg: #f5f6ff; --task-pill-bg: #e0e7ff; --task-ink: #3730a3; }
+.task[data-activity='Creation'] { --task-accent: #059669; --task-bg: #f0fdf7; --task-pill-bg: #d1fae5; --task-ink: #065f46; }
+.task[data-activity='Redaction'] { --task-accent: #d97706; --task-bg: #fffbf0; --task-pill-bg: #fef3c7; --task-ink: #92400e; }
+.task[data-activity='Vignette'] { --task-accent: #ea580c; --task-bg: #fff8f3; --task-pill-bg: #ffedd5; --task-ink: #9a3412; }
+.task[data-activity='Citation'] { --task-accent: #9333ea; --task-bg: #fbf5ff; --task-pill-bg: #f3e8ff; --task-ink: #6b21a8; }
+.task[data-activity='Video Invitation'] { --task-accent: #e11d48; --task-bg: #fff3f5; --task-pill-bg: #ffe4e6; --task-ink: #9f1239; }
+.task[data-activity='Validation'] { --task-accent: #16a34a; --task-bg: #f3fcf5; --task-pill-bg: #dcfce7; --task-ink: #166534; }
+.task[data-activity='Publication'] { --task-accent: var(--forest); --task-bg: #f2f7f3; --task-pill-bg: var(--sage); --task-ink: var(--forest-night); }
+
+/* En-tête de la tâche : badge activité + heure */
+.task-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.task-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--task-pill-bg);
+  color: var(--task-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.task-time {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Assigné avec avatar miniature */
+.task-member {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.task-avatar {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--task-accent);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.task-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-conflict {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fde8e8;
+  color: var(--clay-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.task.conflict {
+  --task-accent: var(--clay);
+  --task-bg: var(--clay-soft);
+  --task-pill-bg: #f6cbba;
+  --task-ink: var(--clay-ink);
+}
+
+
+/* Barre de filtres par activité au-dessus du calendrier */
+.activity-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 20px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+
+.filter-pill span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-pill:hover {
+  border-color: var(--faint);
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.filter-pill.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #ffffff;
+  box-shadow: 0 2px 8px -2px rgba(18, 53, 43, 0.35);
+}
+
+.filter-pill.active span {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Teinte au focus/actif par activité pour le filtre */
+.filter-pill[data-activity='Stories'].active { background: #7c3aed; border-color: #7c3aed; }
+.filter-pill[data-activity='Photo'].active { background: #0284c7; border-color: #0284c7; }
+.filter-pill[data-activity='Selection'].active { background: #4f46e5; border-color: #4f46e5; }
+.filter-pill[data-activity='Creation'].active { background: #059669; border-color: #059669; }
+.filter-pill[data-activity='Redaction'].active { background: #d97706; border-color: #d97706; }
+.filter-pill[data-activity='Vignette'].active { background: #ea580c; border-color: #ea580c; }
+.filter-pill[data-activity='Citation'].active { background: #9333ea; border-color: #9333ea; }
+.filter-pill[data-activity='Video Invitation'].active { background: #e11d48; border-color: #e11d48; }
+.filter-pill[data-activity='Validation'].active { background: #16a34a; border-color: #16a34a; }
+.filter-pill[data-activity='Publication'].active { background: var(--forest); border-color: var(--forest); }
+
+/* Cellule de charge de travail dans le tableau d'équipe */
+.workload-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.workload-cell b {
+  font-size: 13.5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.workload-cell small {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.workload-zero {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}

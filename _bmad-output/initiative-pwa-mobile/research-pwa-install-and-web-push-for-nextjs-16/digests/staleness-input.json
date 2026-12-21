@@ -1,0 +1,758 @@
+[
+ {
+  "claim": "A1-1",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 1,
+  "lb": true
+ },
+ {
+  "claim": "A1-2",
+  "class": "pattern",
+  "pub_date": "2026-10-06",
+  "ref": 2,
+  "lb": false
+ },
+ {
+  "claim": "A1-3",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 3,
+  "lb": true
+ },
+ {
+  "claim": "A1-4",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 4,
+  "lb": false
+ },
+ {
+  "claim": "A1-5",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 5,
+  "lb": false
+ },
+ {
+  "claim": "A1-6",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 6,
+  "lb": true
+ },
+ {
+  "claim": "A1-7",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 7,
+  "lb": false
+ },
+ {
+  "claim": "A1-8",
+  "class": "pattern",
+  "pub_date": "2026-10-06",
+  "ref": 8,
+  "lb": false
+ },
+ {
+  "claim": "A1-9",
+  "class": "version-compat",
+  "pub_date": "2026-11-18",
+  "ref": 9,
+  "lb": false
+ },
+ {
+  "claim": "A1-10",
+  "class": "version-compat",
+  "pub_date": "2026-11-19",
+  "ref": 10,
+  "lb": false
+ },
+ {
+  "claim": "A1-11",
+  "class": "version-compat",
+  "pub_date": "2026-11-17",
+  "ref": 11,
+  "lb": false
+ },
+ {
+  "claim": "A1-12",
+  "class": "version-compat",
+  "pub_date": "2026-11-11",
+  "ref": 12,
+  "lb": false
+ },
+ {
+  "claim": "A2-1",
+  "class": "platform-support",
+  "pub_date": "2025-10-10",
+  "ref": 13,
+  "lb": true
+ },
+ {
+  "claim": "A2-2",
+  "class": "platform-support",
+  "pub_date": "2026-03-03",
+  "ref": 14,
+  "lb": false
+ },
+ {
+  "claim": "A2-3",
+  "class": "platform-support",
+  "pub_date": "2026-03-03",
+  "ref": 15,
+  "lb": false
+ },
+ {
+  "claim": "A2-4",
+  "class": "regulatory",
+  "pub_date": "2025-01-01",
+  "ref": 16,
+  "lb": false
+ },
+ {
+  "claim": "A2-5",
+  "class": "version-compat",
+  "pub_date": "2026-11-09",
+  "ref": 17,
+  "lb": false
+ },
+ {
+  "claim": "A3-1",
+  "class": "platform-support",
+  "pub_date": "2026-10-26",
+  "ref": 18,
+  "lb": true
+ },
+ {
+  "claim": "A3-2",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 19,
+  "lb": false
+ },
+ {
+  "claim": "A3-3",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 20,
+  "lb": false
+ },
+ {
+  "claim": "A3-4",
+  "class": "platform-support",
+  "pub_date": "2026-10-26",
+  "ref": 21,
+  "lb": true
+ },
+ {
+  "claim": "A3-5",
+  "class": "version-compat",
+  "pub_date": "2026-11-19",
+  "ref": 22,
+  "lb": false
+ },
+ {
+  "claim": "A3-6",
+  "class": "platform-support",
+  "pub_date": "2026-11-19",
+  "ref": 23,
+  "lb": false
+ },
+ {
+  "claim": "A3-7",
+  "class": "platform-support",
+  "pub_date": "2026-10-26",
+  "ref": 24,
+  "lb": false
+ },
+ {
+  "claim": "A4-1",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 25,
+  "lb": false
+ },
+ {
+  "claim": "A4-2",
+  "class": "pattern",
+  "pub_date": "2026-10-06",
+  "ref": 26,
+  "lb": false
+ },
+ {
+  "claim": "A4-3",
+  "class": "platform-support",
+  "pub_date": "2026-10-06",
+  "ref": 27,
+  "lb": false
+ },
+ {
+  "claim": "A4-4",
+  "class": "pattern",
+  "pub_date": "2026-11-22",
+  "ref": 28,
+  "lb": false
+ },
+ {
+  "claim": "B1-1",
+  "class": "pattern",
+  "pub_date": "2026-07-30",
+  "ref": 29,
+  "lb": false
+ },
+ {
+  "claim": "B1-2",
+  "class": "pattern",
+  "pub_date": "2026-07-30",
+  "ref": 30,
+  "lb": false
+ },
+ {
+  "claim": "B1-3",
+  "class": "version-compat",
+  "pub_date": "2026-11-06",
+  "ref": 31,
+  "lb": false
+ },
+ {
+  "claim": "B2-1",
+  "class": "pattern",
+  "pub_date": "2026-11-13",
+  "ref": 32,
+  "lb": true
+ },
+ {
+  "claim": "B2-2",
+  "class": "library-status",
+  "pub_date": "2026-11-22",
+  "ref": 33,
+  "lb": true
+ },
+ {
+  "claim": "B2-3",
+  "class": "pattern",
+  "pub_date": "2026-01-01",
+  "ref": 34,
+  "lb": false
+ },
+ {
+  "claim": "B2-4",
+  "class": "library-status",
+  "pub_date": "2026-01-01",
+  "ref": 35,
+  "lb": false
+ },
+ {
+  "claim": "B2-5",
+  "class": "library-status",
+  "pub_date": "2022-12-18",
+  "ref": 36,
+  "lb": false
+ },
+ {
+  "claim": "B3-1",
+  "class": "pattern",
+  "pub_date": "2026-07-30",
+  "ref": 37,
+  "lb": false
+ },
+ {
+  "claim": "B3-2",
+  "class": "security",
+  "pub_date": "2026-07-30",
+  "ref": 38,
+  "lb": false
+ },
+ {
+  "claim": "B3-3",
+  "class": "pattern",
+  "pub_date": "2026-11-22",
+  "ref": 39,
+  "lb": false
+ },
+ {
+  "claim": "C1-1",
+  "class": "security",
+  "pub_date": "2026-11-22",
+  "ref": 40,
+  "lb": true
+ },
+ {
+  "claim": "C1-2",
+  "class": "library-status",
+  "pub_date": "2026-11-22",
+  "ref": 41,
+  "lb": true
+ },
+ {
+  "claim": "C1-3",
+  "class": "library-status",
+  "pub_date": "2026-11-06",
+  "ref": 42,
+  "lb": true
+ },
+ {
+  "claim": "C1-4",
+  "class": "numeric-limit",
+  "pub_date": "2026-06-15",
+  "ref": 43,
+  "lb": false
+ },
+ {
+  "claim": "C1-5",
+  "class": "pattern",
+  "pub_date": "2026-06-15",
+  "ref": 44,
+  "lb": false
+ },
+ {
+  "claim": "C1-6",
+  "class": "library-status",
+  "pub_date": "2026-07-10",
+  "ref": 45,
+  "lb": true
+ },
+ {
+  "claim": "C1-7",
+  "class": "pattern",
+  "pub_date": "2016-01-01",
+  "ref": 46,
+  "lb": false
+ },
+ {
+  "claim": "C2-1",
+  "class": "platform-support",
+  "pub_date": "2025-01-01",
+  "ref": 47,
+  "lb": true
+ },
+ {
+  "claim": "C2-2",
+  "class": "version-compat",
+  "pub_date": "2025-01-01",
+  "ref": 48,
+  "lb": false
+ },
+ {
+  "claim": "C2-3",
+  "class": "other",
+  "pub_date": "2026-11-22",
+  "ref": 49,
+  "lb": false
+ },
+ {
+  "claim": "C2-4",
+  "class": "numeric-limit",
+  "pub_date": "2017-01-01",
+  "ref": 50,
+  "lb": false
+ },
+ {
+  "claim": "C2-5",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 51,
+  "lb": false
+ },
+ {
+  "claim": "C2-6",
+  "class": "platform-support",
+  "pub_date": "2023-03-01",
+  "ref": 52,
+  "lb": true
+ },
+ {
+  "claim": "C2-7",
+  "class": "platform-support",
+  "pub_date": "2025-01-01",
+  "ref": 53,
+  "lb": true
+ },
+ {
+  "claim": "C2-8",
+  "class": "other",
+  "pub_date": "2025-01-01",
+  "ref": 54,
+  "lb": false
+ },
+ {
+  "claim": "C2-9",
+  "class": "platform-support",
+  "pub_date": "2026-11-13",
+  "ref": 55,
+  "lb": true
+ },
+ {
+  "claim": "C2-10",
+  "class": "platform-support",
+  "pub_date": "2026-11-13",
+  "ref": 56,
+  "lb": false
+ },
+ {
+  "claim": "C2-11",
+  "class": "version-compat",
+  "pub_date": "2025-01-01",
+  "ref": 57,
+  "lb": false
+ },
+ {
+  "claim": "C2-12",
+  "class": "pattern",
+  "pub_date": "2026-11-13",
+  "ref": 58,
+  "lb": false
+ },
+ {
+  "claim": "C2-13",
+  "class": "version-compat",
+  "pub_date": "2025-05-22",
+  "ref": 59,
+  "lb": false
+ },
+ {
+  "claim": "C3-1",
+  "class": "pattern",
+  "pub_date": "2026-07-22",
+  "ref": 60,
+  "lb": true
+ },
+ {
+  "claim": "C3-2",
+  "class": "version-compat",
+  "pub_date": "2026-07-22",
+  "ref": 61,
+  "lb": false
+ },
+ {
+  "claim": "C3-3",
+  "class": "platform-support",
+  "pub_date": "2026-07-22",
+  "ref": 62,
+  "lb": false
+ },
+ {
+  "claim": "C3-4",
+  "class": "platform-support",
+  "pub_date": "2026-11-11",
+  "ref": 63,
+  "lb": false
+ },
+ {
+  "claim": "C4-1",
+  "class": "pattern",
+  "pub_date": "2026-11-16",
+  "ref": 64,
+  "lb": true
+ },
+ {
+  "claim": "C4-2",
+  "class": "security",
+  "pub_date": "2026-11-16",
+  "ref": 65,
+  "lb": false
+ },
+ {
+  "claim": "C4-3",
+  "class": "security",
+  "pub_date": "2026-11-16",
+  "ref": 66,
+  "lb": false
+ },
+ {
+  "claim": "C4-4",
+  "class": "platform-support",
+  "pub_date": "2026-11-16",
+  "ref": 67,
+  "lb": false
+ },
+ {
+  "claim": "C5-1",
+  "class": "pattern",
+  "pub_date": "2026-06-15",
+  "ref": 68,
+  "lb": true
+ },
+ {
+  "claim": "C5-2",
+  "class": "pattern",
+  "pub_date": "2026-06-15",
+  "ref": 69,
+  "lb": false
+ },
+ {
+  "claim": "C5-3",
+  "class": "platform-support",
+  "pub_date": "2026-11-18",
+  "ref": 70,
+  "lb": true
+ },
+ {
+  "claim": "C5-4",
+  "class": "security",
+  "pub_date": "2026-06-15",
+  "ref": 71,
+  "lb": false
+ },
+ {
+  "claim": "C5-5",
+  "class": "security",
+  "pub_date": "2026-06-15",
+  "ref": 72,
+  "lb": false
+ },
+ {
+  "claim": "T4-1",
+  "class": "pattern",
+  "pub_date": "2026-02-27",
+  "ref": 73,
+  "lb": false
+ },
+ {
+  "claim": "C6-1",
+  "class": "regulatory",
+  "pub_date": "2026-06-10",
+  "ref": 74,
+  "lb": false
+ },
+ {
+  "claim": "C6-2",
+  "class": "regulatory",
+  "pub_date": "2026-06-10",
+  "ref": 75,
+  "lb": false
+ },
+ {
+  "claim": "C6-3",
+  "class": "regulatory",
+  "pub_date": "2026-11-22",
+  "ref": 76,
+  "lb": false
+ },
+ {
+  "claim": "D1-1",
+  "class": "security",
+  "pub_date": "2026-11-22",
+  "ref": 77,
+  "lb": false
+ },
+ {
+  "claim": "D1-2",
+  "class": "security",
+  "pub_date": "2026-07-30",
+  "ref": 78,
+  "lb": false
+ },
+ {
+  "claim": "D1-3",
+  "class": "security",
+  "pub_date": "2017-01-01",
+  "ref": 79,
+  "lb": false
+ },
+ {
+  "claim": "D2-1",
+  "class": "platform-support",
+  "pub_date": "2026-10-13",
+  "ref": 80,
+  "lb": true
+ },
+ {
+  "claim": "D2-2",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 81,
+  "lb": false
+ },
+ {
+  "claim": "D2-3",
+  "class": "platform-support",
+  "pub_date": "2026-10-26",
+  "ref": 82,
+  "lb": false
+ },
+ {
+  "claim": "D3-1",
+  "class": "security",
+  "pub_date": "2025-08-01",
+  "ref": 83,
+  "lb": true
+ },
+ {
+  "claim": "D3-2",
+  "class": "security",
+  "pub_date": "2026-11-22",
+  "ref": 84,
+  "lb": false
+ },
+ {
+  "claim": "D3-3",
+  "class": "pattern",
+  "pub_date": "2026-11-22",
+  "ref": 85,
+  "lb": false
+ },
+ {
+  "claim": "D4-1",
+  "class": "security",
+  "pub_date": "2025-12-01",
+  "ref": 86,
+  "lb": true
+ },
+ {
+  "claim": "D4-2",
+  "class": "security",
+  "pub_date": "2023-01-01",
+  "ref": 87,
+  "lb": false
+ },
+ {
+  "claim": "E1-1",
+  "class": "pattern",
+  "pub_date": "2023-12-05",
+  "ref": 88,
+  "lb": false
+ },
+ {
+  "claim": "E1-2",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 89,
+  "lb": false
+ },
+ {
+  "claim": "E1-3",
+  "class": "library-status",
+  "pub_date": "2023-12-05",
+  "ref": 90,
+  "lb": false
+ },
+ {
+  "claim": "E1-4",
+  "class": "pattern",
+  "pub_date": "2026-11-13",
+  "ref": 91,
+  "lb": false
+ },
+ {
+  "claim": "E2-1",
+  "class": "other",
+  "pub_date": "2026-11-13",
+  "ref": 92,
+  "lb": false
+ },
+ {
+  "claim": "E2-2",
+  "class": "pattern",
+  "pub_date": "2026-11-16",
+  "ref": 93,
+  "lb": false
+ },
+ {
+  "claim": "E2-3",
+  "class": "other",
+  "pub_date": "2026-01-01",
+  "ref": 94,
+  "lb": false
+ },
+ {
+  "claim": "E2-4",
+  "class": "other",
+  "pub_date": "2026-01-01",
+  "ref": 95,
+  "lb": false
+ },
+ {
+  "claim": "E3-1",
+  "class": "library-status",
+  "pub_date": "2026-11-06",
+  "ref": 96,
+  "lb": false
+ },
+ {
+  "claim": "E3-2",
+  "class": "library-status",
+  "pub_date": "2026-07-22",
+  "ref": 97,
+  "lb": false
+ },
+ {
+  "claim": "E3-3",
+  "class": "other",
+  "pub_date": "2026-07-22",
+  "ref": 98,
+  "lb": false
+ },
+ {
+  "claim": "T3-1",
+  "class": "version-compat",
+  "pub_date": "2026-10-06",
+  "ref": 99,
+  "lb": true
+ },
+ {
+  "claim": "T3-2",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 100,
+  "lb": false
+ },
+ {
+  "claim": "T3-3",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 101,
+  "lb": false
+ },
+ {
+  "claim": "T3-4",
+  "class": "platform-support",
+  "pub_date": "2026-10-23",
+  "ref": 102,
+  "lb": false
+ },
+ {
+  "claim": "T3-5",
+  "class": "platform-support",
+  "pub_date": "2026-11-11",
+  "ref": 103,
+  "lb": false
+ },
+ {
+  "claim": "T3-6",
+  "class": "platform-support",
+  "pub_date": "2026-01-01",
+  "ref": 104,
+  "lb": false
+ },
+ {
+  "claim": "T3-7",
+  "class": "platform-support",
+  "pub_date": "2026-11-22",
+  "ref": 105,
+  "lb": false
+ },
+ {
+  "claim": "T3-8",
+  "class": "version-compat",
+  "pub_date": "2026-11-22",
+  "ref": 106,
+  "lb": false
+ },
+ {
+  "claim": "T3-9",
+  "class": "version-compat",
+  "pub_date": "2026-10-26",
+  "ref": 107,
+  "lb": false
+ },
+ {
+  "claim": "T3-10",
+  "class": "version-compat",
+  "pub_date": "2026-11-22",
+  "ref": 108,
+  "lb": false
+ }
+]

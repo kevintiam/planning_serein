@@ -55,7 +55,9 @@ Le projet se déploie sur un hébergeur Next.js Node compatible PostgreSQL
 - Définissez `DATABASE_URL`, `DATABASE_URL_UNPOOLED` et `APP_URL` dans les secrets
   de l'hébergeur. `APP_URL` est l'origine publique exacte, sans slash final.
 - Appliquez `npm run db:migrate` avec la connexion de production, une seule fois
-  par migration, avant de servir la nouvelle version.
+  par migration, avant de servir la nouvelle version. C'est le cas de
+  `20261218000000_mot_de_passe_provisoire` (réinitialisation par l'administrateur) :
+  sans cette colonne, la connexion de la nouvelle version échoue.
 - Exécutez `npm run build`, puis `npm start` si l'hébergeur ne le fait pas. Le build
   a besoin d'Internet : `next/font` y télécharge les polices, ensuite servies par le site.
 - Utilisez HTTPS : les cookies de production sont Secure, et l'en-tête HSTS
@@ -90,7 +92,7 @@ Le build ne doit pas appliquer automatiquement les migrations.
 | Origine refusée | APP_URL doit correspondre exactement au protocole, hôte et port |
 | Impossible de rester connecté en production | HTTPS obligatoire pour le cookie Secure |
 | Aucun participant proposé | Mois validé, pas d'absence et pas de chevauchement |
-| Mauvais mot de passe | Script `password:reset`, puis nouvelle connexion |
+| Mauvais mot de passe | Participant : réinitialisation par l'administrateur de son équipe dans « Mon équipe » ; administrateur : script `password:reset`, puis nouvelle connexion |
 | Inscription refusée | Code valide et courriel non déjà utilisé |
 
 ## Limites de vérification de la livraison

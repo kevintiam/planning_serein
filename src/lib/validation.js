@@ -24,8 +24,8 @@ export const isValidDate = (date) => {
   return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 };
 
-/** Mois « AAAA-MM » (entre 2000 et 2099). */
-export const isValidMonth = (month) => typeof month === 'string' && /^20\d{2}-(0[1-9]|1[0-2])$/.test(month);
+/** Mois « AAAA-MM » (entre 2000 et 2099) : défini dans le domaine, partagé avec le navigateur (adresses). */
+export { isValidMonth } from '../domain/calendar.js';
 
 /** Heure « HH:MM » sur 24 heures. */
 export const isValidTime = (time) => typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);

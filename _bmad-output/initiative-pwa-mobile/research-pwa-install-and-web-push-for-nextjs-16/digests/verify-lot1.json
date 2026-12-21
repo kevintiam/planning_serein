@@ -1,0 +1,371 @@
+[
+ {
+  "ref": 1,
+  "id": "A1-1",
+  "class": "platform-support",
+  "claim": "Pour la promotion et l’événement d’installation de Chrome, il faut servir en HTTPS (localhost en développement), fournir name ou short_name, des PNG 192 × 192 et 512 × 512, start_url et display (standalone ici), et ne pas déclarer prefer_related_applications à true.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06"
+   },
+   {
+    "n": 2,
+    "title": "What does it take to be installable?",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/install-criteria",
+    "pub_date": "maj. 2024-09-19"
+   },
+   {
+    "n": 64,
+    "title": "Debug Progressive Web Apps",
+    "publisher": "Chrome DevTools",
+    "url": "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+    "pub_date": "s.d."
+   }
+  ]
+ },
+ {
+  "ref": 3,
+  "id": "A1-3",
+  "class": "platform-support",
+  "claim": "Le service worker n’est plus une condition générale d’installation : Edge le dit expressément, MDN l’exclut des conditions et la liste actuelle de Chrome pour beforeinstallprompt ne le mentionne pas.",
+  "contrary_in_report": "Le billet Chrome de décembre 2023 [3] disait encore qu’un gestionnaire fetch était nécessaire pour l’invite automatique (après avoir supprimé l’exigence pour l’installation par menu) ; le rapport le traite comme une règle ancienne remplacée par [2] (sept. 2024) et [1] (oct. 2026).",
+  "cited_sources": [
+   {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06"
+   },
+   {
+    "n": 2,
+    "title": "What does it take to be installable?",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/install-criteria",
+    "pub_date": "maj. 2024-09-19"
+   },
+   {
+    "n": 4,
+    "title": "Get started developing a PWA",
+    "publisher": "Microsoft Learn/Edge",
+    "url": "https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/",
+    "pub_date": "maj. 2025-11-07"
+   }
+  ]
+ },
+ {
+  "ref": 6,
+  "id": "A1-6",
+  "class": "platform-support",
+  "claim": "Firefox Android propose « Installer » depuis son menu, mais MDN décrit un raccourci marqué du navigateur plutôt qu’un WebAPK, qui s’ouvre dans Firefox : le plein écran autonome dans Firefox Android n’est donc pas acquis.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06"
+   },
+   {
+    "n": 5,
+    "title": "Use Web Apps with Firefox for Android",
+    "publisher": "Mozilla Support",
+    "url": "https://support.mozilla.org/en-US/kb/use-web-apps-firefox-android",
+    "pub_date": "maj. 2025-06-04"
+   }
+  ]
+ },
+ {
+  "ref": 13,
+  "id": "A2-1",
+  "class": "platform-support",
+  "claim": "Sur Safari iOS/iPadOS 26 et 27, l’installation passe par Partager → Ajouter à l’écran d’accueil → « Ouvrir en tant qu’app web » → Ajouter ; depuis 26, cette option est activée par défaut pour tout site, même sans manifeste ni worker, et l’utilisateur peut la désactiver.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 16,
+    "title": "WebKit Features in Safari 26.0",
+    "publisher": "WebKit/Apple",
+    "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+    "pub_date": "sept. 2025"
+   },
+   {
+    "n": 17,
+    "title": "Turn a website into an app in Safari on iPhone",
+    "publisher": "Apple Support",
+    "url": "https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26",
+    "pub_date": "s.d. (guide iOS 26)"
+   }
+  ]
+ },
+ {
+  "ref": 18,
+  "id": "A3-1",
+  "class": "platform-support",
+  "claim": "beforeinstallprompt est une faculté non standard des navigateurs Chromium (Chrome et Edge sur ordinateur/Android quand l’événement se produit), dont l’émission n’est pas garantie à chaque visite ; l’événement peut être retenu puis prompt() appelé une seule fois après un clic.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06"
+   },
+   {
+    "n": 2,
+    "title": "What does it take to be installable?",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/install-criteria",
+    "pub_date": "maj. 2024-09-19"
+   },
+   {
+    "n": 19,
+    "title": "Window: beforeinstallprompt event",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event",
+    "pub_date": "maj. 2026-10-26"
+   }
+  ]
+ },
+ {
+  "ref": 21,
+  "id": "A3-4",
+  "class": "platform-support",
+  "claim": "Firefox Android et Safari iOS n’offrent pas d’invite d’installation programmée : montrer une aide discrète propre au navigateur (sur iPhone, les étapes du menu Partager), uniquement avant installation.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06"
+   },
+   {
+    "n": 17,
+    "title": "Turn a website into an app in Safari on iPhone",
+    "publisher": "Apple Support",
+    "url": "https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26",
+    "pub_date": "s.d. (guide iOS 26)"
+   },
+   {
+    "n": 19,
+    "title": "Window: beforeinstallprompt event",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event",
+    "pub_date": "maj. 2026-10-26"
+   },
+   {
+    "n": 24,
+    "title": "How to build a PWA with Next.js",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/guides/progressive-web-apps",
+    "pub_date": "maj. 2026-07-30"
+   }
+  ]
+ },
+ {
+  "ref": 32,
+  "id": "B2-1",
+  "class": "pattern",
+  "claim": "Un public/sw.js très court qui écoute push et notificationclick, sans interception fetch ni cache, domine pour ce périmètre (peu de dépendances, comportement visible, aucun couplage au bundler ni au build Turbopack) ; son coût est l’entretien du petit handler et les tests iOS.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 24,
+    "title": "How to build a PWA with Next.js",
+    "publisher": "Next.js/Vercel",
+    "url": "https://nextjs.org/docs/app/guides/progressive-web-apps",
+    "pub_date": "maj. 2026-07-30"
+   },
+   {
+    "n": 32,
+    "title": "ServiceWorkerContainer.register",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 49,
+    "title": "Bug 268797 – notificationclick events in serviceworkers not firing",
+    "publisher": "WebKit Bugzilla",
+    "url": "https://bugs.webkit.org/show_bug.cgi?id=268797",
+    "pub_date": "2024 (rapport initial) ; signalement du 2026-11-13 sous iOS 27.2.1"
+   },
+   {
+    "n": 64,
+    "title": "Debug Progressive Web Apps",
+    "publisher": "Chrome DevTools",
+    "url": "https://developer.chrome.com/docs/devtools/progressive-web-apps",
+    "pub_date": "s.d."
+   }
+  ]
+ },
+ {
+  "ref": 33,
+  "id": "B2-2",
+  "class": "library-status",
+  "claim": "Serwist 9.5.15 est publié en novembre 2026 ; son mode configurateur construit le worker après Next et indique fonctionner avec Turbopack (selon son auteur).",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 27,
+    "title": "Configurator mode",
+    "publisher": "Serwist",
+    "url": "https://serwist.pages.dev/docs/next/config",
+    "pub_date": "s.d."
+   },
+   {
+    "n": 28,
+    "title": "npm Serwist organization/packages",
+    "publisher": "Serwist sur npm",
+    "url": "https://www.npmjs.com/org/serwist?activeTab=packages",
+    "pub_date": "mi-nov. 2026 (@serwist/next 9.5.15 signalé)"
+   }
+  ]
+ },
+ {
+  "ref": 99,
+  "id": "T3-1",
+  "class": "version-compat",
+  "claim": "(Tableau 3) Chrome Android 158 installe en WebAPK si les services Google (GMS) sont présents, en standalone avec manifeste, et permet l’installation par menu sans worker depuis la version 108.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 1,
+    "title": "Making PWAs installable",
+    "publisher": "MDN contributors",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+    "pub_date": "maj. 2026-10-06"
+   },
+   {
+    "n": 2,
+    "title": "What does it take to be installable?",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/install-criteria",
+    "pub_date": "maj. 2024-09-19"
+   },
+   {
+    "n": 3,
+    "title": "Revisiting Chrome’s installability criteria",
+    "publisher": "Chrome for Developers",
+    "url": "https://developer.chrome.com/blog/update-install-criteria",
+    "pub_date": "2023-12-05"
+   },
+   {
+    "n": 72,
+    "title": "WebAPKs on Android",
+    "publisher": "Google/web.dev",
+    "url": "https://web.dev/articles/webapks",
+    "pub_date": "s.d."
+   }
+  ]
+ },
+ {
+  "ref": 40,
+  "id": "C1-1",
+  "class": "security",
+  "claim": "Le serveur signe avec VAPID et chiffre chaque contenu avec les clés de l’abonnement ; la clé privée VAPID reste dans les variables serveur Vercel, la clé publique peut aller au navigateur.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 34,
+    "title": "RFC 8030, Generic Event Delivery Using HTTP Push",
+    "publisher": "IETF/RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8030",
+    "pub_date": "déc. 2016"
+   },
+   {
+    "n": 35,
+    "title": "RFC 8291, Message Encryption for Web Push",
+    "publisher": "IETF/RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8291",
+    "pub_date": "nov. 2017"
+   },
+   {
+    "n": 36,
+    "title": "RFC 8292, Voluntary Application Server Identification (VAPID) for Web Push",
+    "publisher": "IETF/RFC Editor",
+    "url": "https://www.rfc-editor.org/rfc/rfc8292",
+    "pub_date": "nov. 2017"
+   }
+  ]
+ },
+ {
+  "ref": 41,
+  "id": "C1-2",
+  "class": "library-status",
+  "claim": "web-push 4.0.0 est publié le 6 novembre 2026 et le mainteneur confirme sa migration ESM : dans une route JavaScript en runtime Node, il faut tester l’import et la génération/l’envoi, sans reprendre un require ancien du guide.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 37,
+    "title": "web-push",
+    "publisher": "npm",
+    "url": "https://www.npmjs.com/package/web-push",
+    "pub_date": "2026-11-06 (version 4.0.0)"
+   },
+   {
+    "n": 38,
+    "title": "support ESM",
+    "publisher": "web-push-libs GitHub",
+    "url": "https://github.com/web-push-libs/web-push/issues/772",
+    "pub_date": "2026-11-06 (annonce de la 4.0.0 par le mainteneur)"
+   }
+  ]
+ },
+ {
+  "ref": 42,
+  "id": "C1-3",
+  "class": "library-status",
+  "claim": "web-push utilise des API Node, d’où un envoi depuis une fonction Node Vercel ; une alternative Web Crypto comme @block65/webcrypto-web-push serait plus adaptée si l’Edge était indispensable, ce qui n’est pas le cas avec Prisma et la pile annoncée (écosystème plus petit, aucun avantage démontré ici).",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 37,
+    "title": "web-push",
+    "publisher": "npm",
+    "url": "https://www.npmjs.com/package/web-push",
+    "pub_date": "2026-11-06 (version 4.0.0)"
+   },
+   {
+    "n": 39,
+    "title": "webcrypto-web-push",
+    "publisher": "dépôt block65 (GitHub)",
+    "url": "https://github.com/block65/webcrypto-web-push",
+    "pub_date": "s.d. (releases visibles 2026)"
+   },
+   {
+    "n": 40,
+    "title": "Functions API Reference",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/functions/functions-api-reference",
+    "pub_date": "s.d. (fiche indexée début 2026)"
+   }
+  ]
+ },
+ {
+  "ref": 45,
+  "id": "C1-6",
+  "class": "library-status",
+  "claim": "La file Vercel (Vercel Queues) propose une livraison au moins une fois et des reprises, mais elle est en bêta et sans file d’échecs native.",
+  "contrary_in_report": "",
+  "cited_sources": [
+   {
+    "n": 43,
+    "title": "Vercel Queues",
+    "publisher": "Vercel",
+    "url": "https://vercel.com/docs/queues",
+    "pub_date": "2026-02-27 (dernière date affichée)"
+   }
+  ]
+ }
+]

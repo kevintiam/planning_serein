@@ -25,12 +25,22 @@ function NavIcon({ name }) {
 }
 /**
  * @param tabs liste [identifiant, libellé] des onglets
- * @param tab onglet actif
+ * @param section section affichée (lue dans l'adresse) : son onglet est actif
  * @param onTab appelé avec l'identifiant de l'onglet cliqué
+ * @param tabsDisabled désactive les onglets pendant une action, un enregistrement ou un chargement
  * @param onSignOut déconnexion
  * @param signOutDisabled désactive le bouton pendant une action en cours
  */
-export default function Sidebar({ user, admin, tabs, tab, onTab, onSignOut, signOutDisabled }) {
+export default function Sidebar({
+  user,
+  admin,
+  tabs,
+  section,
+  onTab,
+  tabsDisabled,
+  onSignOut,
+  signOutDisabled,
+}) {
   return (
     <aside className="sidebar">
       <a href="/espace" className="brand">
@@ -46,9 +56,10 @@ export default function Sidebar({ user, admin, tabs, tab, onTab, onSignOut, sign
         {tabs.map(([value, label]) => (
           <button
             key={value}
-            className={tab === value ? 'active' : ''}
+            className={section === value ? 'active' : ''}
             /* Indique l'onglet actif aux lecteurs d'écran. */
-            aria-current={tab === value ? 'page' : undefined}
+            aria-current={section === value ? 'page' : undefined}
+            disabled={tabsDisabled}
             onClick={() => onTab(value)}
           >
             <NavIcon name={value} />

@@ -4,13 +4,13 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { NextRequest } from 'next/server';
 import { sha256 } from '../src/lib/crypto.js';
 import { ACTIVITIES } from '../src/domain/activities.js';
+import { applyMigrations } from './helpers/migrations.mjs';
 
 /**
  * Appelle une route comme le ferait le navigateur.
@@ -39,8 +39,8 @@ test('Inscription, connexion, rôles, déclarations, tâches et publication', as
   const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
   let prisma;
   try {
-    // Applique la vraie migration SQL du projet, puis branche lib/prisma.js sur cette base.
-    await pg.exec(await readFile('prisma/migrations/20261108000000_init/migration.sql', 'utf8'));
+    // Applique les vraies migrations SQL du projet, puis branche lib/prisma.js sur cette base.
+    await applyMigrations(pg);
     await server.start();
     process.env.DATABASE_URL = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?sslmode=disable`;
     process.env.DATABASE_POOL_MAX = '1';
