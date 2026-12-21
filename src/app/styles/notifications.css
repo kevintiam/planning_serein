@@ -1,5 +1,6 @@
 /* Notifications de cet appareil : carte de la première ouverture (NotificationOffer.jsx, R10) et réglage
-   du bloc profil de la barre latérale (NotificationSetting.jsx, R11). Placement à 760 px : responsive.css. */
+   du bloc profil de la barre latérale (NotificationSetting.jsx, R11). Sur téléphone, le réglage passe dans
+   le panneau de compte, aux couleurs du fond clair (bottom-bar.css). */
 
 /* Carte : même allure que l'aide à l'installation (install.css). */
 .notification-offer {
@@ -40,7 +41,7 @@
 }
 
 /* Ligne du réglage, interrupteur ou explication. Sélecteurs à deux classes : ils l'emportent sur
-   « .profile button » (sidebar.css et responsive.css). */
+   « .profile button » (sidebar.css). Dans le panneau de compte : bottom-bar.css. */
 .notification-setting p,
 .profile .notification-switch {
   display: grid;
