@@ -35,9 +35,12 @@ export const metadata = {
 };
 
 // Viewport mobile : largeur de l'appareil, zoom laissé libre ; themeColor colore la barre d'Android.
+// viewportFit « cover » : la page occupe tout l'écran de l'iPhone, et env(safe-area-inset-*) donne
+// les marges de la barre d'accueil et de l'encoche (bottom-bar.css, tokens.css, sidebar.css).
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
   themeColor: '#1e5443',
 };
 

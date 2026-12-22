@@ -9,6 +9,7 @@ import { dailyAvailability } from '../domain/calendar.js';
 import TeamTable from './TeamTable.jsx';
 import TaskDialog from './TaskDialog.jsx';
 import Sidebar from './Sidebar.jsx';
+import BottomBar from './BottomBar.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import InvitationBox from './InvitationBox.jsx';
 import PasswordResetBox from './PasswordResetBox.jsx';
@@ -19,17 +20,11 @@ import ActivityFilter from './ActivityFilter.jsx';
 import { generateIcs, downloadIcs } from '../domain/ics.js';
 import { programmeGrid, programmeFilename, canExportProgramme } from '../domain/programme.js';
 import { tablePdf, downloadPdf } from '../domain/pdf.js';
-import { SECTIONS } from '../domain/addresses.js';
-
-// Libellés des onglets par rôle ; les identifiants et leur ordre viennent de SECTIONS (seule source).
-const TAB_LABELS = {
-  admin: { planning: 'Planning mensuel', equipe: 'Mon équipe' },
-  participant: { disponibilites: 'Mes disponibilités', planning: 'Mes tâches' },
-};
+import { TAB_LABELS, sidebarTabs, navItems } from '../domain/navigation.js';
 
 /**
- * Espace connecté (admin ou participant) : barre latérale, en-tête, indicateurs,
- * calendrier ou tableau selon la section, et fenêtres (tâche, code d'invitation).
+ * Espace connecté (admin ou participant) : barre latérale (barre du bas sur téléphone), en-tête,
+ * indicateurs, calendrier ou tableau selon la section, et fenêtres (tâche, code d'invitation, compte).
  * @param user utilisateur fourni par la page serveur (vérifié côté serveur)
  * @param section section lue dans l'adresse par la page serveur
  * @param month mois « AAAA-MM » lu dans l'adresse par la page serveur
@@ -72,8 +67,6 @@ export default function Workspace({ user, section, month }) {
     if (!activityFilter) return data.tasks;
     return data.tasks.filter((t) => t.title === activityFilter);
   }, [data?.tasks, activityFilter]);
-  // Onglets [identifiant, libellé] selon le rôle.
-  const tabs = SECTIONS[user.role].map((key) => [key, TAB_LABELS[user.role][key]]);
   // Mêmes conditions que les flèches de mois : pas de navigation pendant une action ou un chargement.
   const navDisabled = busy || model.declaration.busy || loading;
   // true si au moins une tâche est en conflit (la publication est alors bloquée).
@@ -87,7 +80,7 @@ export default function Workspace({ user, section, month }) {
       <Sidebar
         user={user}
         admin={admin}
-        tabs={tabs}
+        tabs={sidebarTabs(user.role)}
         section={section}
         onTab={model.setTab}
         tabsDisabled={navDisabled}
@@ -99,7 +92,7 @@ export default function Workspace({ user, section, month }) {
         {/* Fil d'Ariane : équipe / onglet actif, et badge du rôle. */}
         <header>
           <span>
-            {user.team_name} / {tabs.find(([key]) => key === section)?.[1]}
+            {user.team_name} / {TAB_LABELS[user.role][section]}
           </span>
           <span className="badge green">{admin ? 'Administrateur' : 'Participant'}</span>
         </header>
@@ -127,13 +120,13 @@ export default function Workspace({ user, section, month }) {
               </button>
             )}
           </div>
-            {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
-            <Toast
-              error={model.error || model.declaration.error || passwordReset.error || model.notifications.error}
-              message={exportedMsg || model.message || model.declaration.message}
-              warning={model.declaration.warning}
-              onClear={() => setExportedMsg('')}
-            />
+          {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
+          <Toast
+            error={model.error || model.declaration.error || passwordReset.error || model.notifications.error}
+            message={exportedMsg || model.message || model.declaration.message}
+            warning={model.declaration.warning}
+            onClear={() => setExportedMsg('')}
+          />
           {/* Aide à l’installation : téléphone seulement, jamais dans l’application installée. */}
           <InstallHelp />
           {/* Notifications : carte de la première ouverture, dans l’application installée seulement. */}
@@ -272,6 +265,15 @@ export default function Workspace({ user, section, month }) {
           <p className="footer-note">Un planning simple, pour avancer ensemble.</p>
         </div>
       </main>
+      {/* Téléphone (760 px ou moins) : sections et « Profil » dans une barre fixée en bas. */}
+      <BottomBar
+        items={navItems(user.role, section, navDisabled)}
+        onTab={model.setTab}
+        user={user}
+        notifications={model.notifications}
+        onSignOut={model.signOut}
+        signOutDisabled={busy || model.declaration.busy}
+      />
       {/* Fenêtre de confirmation avant de remplacer le code d'invitation. */}
       {model.inviteAsked && (
         <ConfirmDialog

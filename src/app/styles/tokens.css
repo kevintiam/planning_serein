@@ -25,6 +25,10 @@
   --gold-soft: #f2e5c8;
   --gold-ink: #74561b;
   --focus: #3c7bbf;
+  /* Texte, repère actif et filets sur fond forêt (barre latérale, barre du bas) */
+  --on-forest: #f6f2e8;
+  --on-forest-muted: #c4d3ca;
+  --on-forest-line: #ffffff14;
   /* Typographie */
   /* --font-display et --font-body : Fraunces et Hanken Grotesk, posées par next/font (layout.jsx). */
   --display: var(--font-display), 'Iowan Old Style', Georgia, serif;
@@ -37,6 +41,10 @@
   --shadow-md: 0 1px 2px #3b2d1a0a, 0 8px 24px -8px #3b2d1a1f;
   --shadow-lg: 0 2px 4px #3b2d1a0a, 0 24px 60px -16px #2a20123d;
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  /* Seuil téléphone (architecture AD-9) : 760 px, le seul de l'application. Une variable CSS ne vaut rien
+     dans une condition @media : toute règle téléphone s'écrit donc « @media (max-width: 760px) ». */
+  /* Barre du bas du téléphone (bottom-bar.css) : hauteur hors zone sûre, réservée sous l'espace et les messages. */
+  --bottom-bar: 64px;
 }
 
 *,
@@ -49,8 +57,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* viewportFit « cover » (layout.jsx) : en paysage, l'iPhone étend la page sous l'encoche. Les marges de la
+   zone sûre (0 sans encoche) y gardent le contenu ; la barre latérale fixe s'élargit d'autant (sidebar.css). */
 body {
   margin: 0;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   min-height: 100vh;
   font: 400 15px/1.55 var(--body);
   color: var(--ink);

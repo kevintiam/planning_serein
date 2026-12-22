@@ -50,15 +50,14 @@
   .workspace {
     display: block;
   }
+  /* En haut, la marque seule : les sections passent dans la barre du bas, l'avatar, la déconnexion
+     et le réglage des notifications dans le panneau de compte (bottom-bar.css). Bandeau d'un bord à
+     l'autre de l'écran, encoche comprise ; la marque reste dans la zone sûre. */
   .sidebar {
     position: relative;
-    width: 100%;
-    padding: 16px;
-    display: grid;
-    /* Marque, avatar, déconnexion ; les onglets puis le réglage des notifications en dessous. */
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 14px;
+    width: auto;
+    margin-inline: calc(-1 * env(safe-area-inset-left, 0px)) calc(-1 * env(safe-area-inset-right, 0px));
+    padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px));
   }
   .sidebar .brand {
     padding: 0;
@@ -66,56 +65,16 @@
   }
   .team-title,
   .nav-label,
-  .sidebar-note {
-    display: none;
-  }
-  .sidebar nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: var(--r-md);
-    background: #ffffff0d;
-  }
-  .sidebar nav button {
-    flex: 1;
-    justify-content: center;
-    padding: 10px 8px;
-    font-size: 13px;
-  }
-  /* Le bloc profil s'efface : ses éléments se placent dans la grille de la barre (sélecteurs « > » :
-     le libellé et l'état du réglage des notifications restent visibles). */
+  .sidebar nav,
+  .sidebar-note,
   .profile {
-    display: contents;
-  }
-  .profile > b,
-  .profile > small {
     display: none;
   }
-  .profile .avatar {
-    grid-row: 1;
-    grid-column: 2;
-    width: 34px;
-    height: 34px;
-    font-size: 13px;
-  }
-  .profile > button {
-    grid-row: 1;
-    grid-column: 3;
-    margin: 0;
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-  /* Réglage « Notifications sur cet appareil » sur toute la largeur, sous les onglets. */
-  .profile .notification-setting {
-    grid-row: 3;
-    grid-column: 1 / -1;
-    margin: 0;
-  }
+  /* Le bas de l'espace réserve la barre du bas et la zone sûre : rien n'est caché dessous. */
   .main-area {
     margin-left: 0;
     width: 100%;
+    padding-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom, 0px));
   }
   header {
     position: static;

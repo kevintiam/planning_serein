@@ -53,3 +53,27 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-notifications-envoi-publication.md`
   summary: Vérifier que Fluid compute est actif sur le projet Vercel ; sinon fixer `maxDuration` sur `POST /api/publish` pour que l’envoi immédiat par `after()` ne soit pas coupé à 10 s, et corriger le commentaire « 60 s (maximum du plan Hobby) » de `src/app/api/cron/notifications/route.js`.
   evidence: Non vérifié (maybe-false, medium si confirmé), revue du 2026-12-21. Sans Fluid compute, le plan Hobby coupe une fonction à 10 s par défaut, `after()` compris. Les livraisons non parties attendent alors le passage horaire, et C8 (moins de 5 minutes) n’est plus tenu. Fluid compute est actif par défaut sur les projets créés depuis avril 2025, et le projet date de novembre 2026. À trancher dans Vercel, Settings → Functions.
+
+- source_plan: none
+  summary: Écrans participant sans défilement horizontal dès 360 px (déclarer, valider, consulter le planning), éléments tactiles d’au moins 44 × 44 px (epic-ecrans-telephone R6, R7, C6, C7).
+  evidence: Séparé le 2026-12-21 de la demande « corrige les fonctionnalités et adapte l’interface au mobile » ; le porteur du projet a choisi de commencer par la barre du bas.
+
+- source_plan: none
+  summary: Mise à jour de l’écran au retour dans l’application et bouton « Réessayer » sur chaque message d’erreur (epic-ecrans-telephone R16).
+  evidence: Séparé le 2026-12-21 de la demande « corrige les fonctionnalités et adapte l’interface au mobile » ; livrable séparément de la barre du bas.
+
+- source_plan: none
+  summary: Version publiée conservée pendant les retouches et les conflits : les participants voient le dernier planning publié jusqu’à la publication suivante (epic-version-publiee R9).
+  evidence: Séparé le 2026-12-21 de la demande « corrige les fonctionnalités et adapte l’interface au mobile » ; dépend des écrans téléphone (tickets.toml, epic 5 après epic 4).
+
+- source_plan: none
+  summary: Planning et Mon équipe de l’administrateur sur téléphone, avec les mêmes actions que sur ordinateur (epic-administrateur-telephone R8, R18).
+  evidence: Séparé le 2026-12-21 de la demande « corrige les fonctionnalités et adapte l’interface au mobile » ; dépend de la barre du bas et de la version publiée (tickets.toml, epic 6).
+
+- source_plan: none
+  summary: Correctifs de fiabilité : session créée pendant une réinitialisation de mot de passe, attente non bornée de `forgetDevice()`, invite d’installation Android perdue avant l’hydratation, faille `cross-spawn` (via `prisma` → `@prisma/dev`, Windows seulement).
+  evidence: Séparé le 2026-12-21 de la demande « corrige les fonctionnalités et adapte l’interface au mobile » ; chacun est déjà décrit plus haut dans ce fichier, sauf `cross-spawn` (`npm audit`, corrigeable par `npm audit fix`).
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-barre-du-bas.md`
+  summary: En paysage, sur les iPhone à encoche (812 à 932 px, au-dessus du seuil téléphone), la barre latérale fixe dépasse la hauteur de l’écran ; le réglage des notifications et « Se déconnecter » sont inaccessibles (pas de défilement dans `.sidebar`).
+  evidence: Revue du 2026-12-21, constat 2 (medium). Antérieur à la barre du bas : `sidebar.css` en `position: fixed; inset: 0 auto 0 0`, sans `overflow`, soit environ 600 px de contenu pour 375 à 430 px de haut. Le plan de la barre du bas interdit de changer la barre latérale au-dessus de 760 px. Piste : `overflow-y: auto` sur `.sidebar`, ou un seuil en hauteur (`max-height`) qui bascule vers la barre du bas.

@@ -58,7 +58,8 @@ planning_serein/
 │   │   │   ├── panels.css      ← tableau d'équipe, fenêtres (dialogues)
 │   │   │   ├── password.css    ← réinitialisation du mot de passe (cibles de 44 px)
 │   │   │   ├── notifications.css ← carte de première ouverture et réglage du profil
-│   │   │   └── responsive.css  ← adaptations mobile / tablette
+│   │   │   ├── bottom-bar.css  ← barre du bas et panneau de compte (téléphone)
+│   │   │   └── responsive.css  ← adaptations mobile / tablette (seuil téléphone : 760 px)
 │   │   │
 │   │   └── api/                ── ROUTES API (côté serveur)
 │   │       ├── auth/register/  ← POST  inscription
@@ -80,7 +81,10 @@ planning_serein/
 │   │
 │   ├── components/             ── L'INTERFACE (affichage uniquement)
 │   │   ├── Workspace.jsx       ← l'espace connecté : assemble tout le reste
-│   │   ├── Sidebar.jsx         ← barre latérale (logo, onglets, profil)
+│   │   ├── Sidebar.jsx         ← barre latérale (logo, onglets, profil), au-dessus de 760 px
+│   │   ├── BottomBar.jsx       ← barre du bas du téléphone (sections, « Profil » et son panneau)
+│   │   ├── AccountPanel.jsx    ← panneau de compte du téléphone (notifications, déconnexion)
+│   │   ├── NavIcon.jsx         ← icônes de navigation (seule source des tracés)
 │   │   ├── MonthBar.jsx        ← titre du mois + flèches ‹ ›
 │   │   ├── PlanningCalendar.jsx    ← calendrier des tâches (admin et participant)
 │   │   ├── AvailabilityCalendar.jsx← calendrier « je coche mes absences »
@@ -122,6 +126,7 @@ planning_serein/
 │   ├── domain/                 ── OUTILS PURS (utilisables partout)
 │   │   ├── activities.js       ← liste fixe des activités (menu + contrôle serveur)
 │   │   ├── addresses.js        ← vues (resolveView, viewPath) et retour (loginPath, afterLogin)
+│   │   ├── navigation.js       ← libellés des sections, entrées de la barre du bas (navItems)
 │   │   ├── calendar.js         ← mois courant (heure d'Ottawa), jours du mois, mois suivant…
 │   │   ├── notifications.js    ← clé VAPID décodée, état du réglage et de la carte
 │   │   └── format.js           ← initiales des avatars
@@ -185,6 +190,7 @@ Exemple : l'admin attribue une tâche. Chaque couche n'appelle que celle juste e
 | La liste des activités proposées | `src/domain/activities.js` |
 | Le programme PDF de l'admin (lignes, noms, couleurs, page) | `src/domain/programme.js` (contenu) + `src/domain/pdf.js` (rendu) |
 | Les sections de l'espace ou la forme de leurs adresses | `src/domain/addresses.js` |
+| Les libellés des sections, la barre du bas ou le panneau de compte | `src/domain/navigation.js`, `BottomBar.jsx`, `AccountPanel.jsx`, `bottom-bar.css` |
 | Le retour après expiration | `pageUser` dans `src/lib/auth.js`, `useSessionRequest.js` et `useAuthForm.js` |
 | La réinitialisation d'un mot de passe par l'admin | `src/lib/password-reset.js`, `usePasswordReset.js` + `PasswordResetBox.jsx` |
 | Le changement du mot de passe provisoire | `src/app/api/auth/password/route.js`, `useAuthForm.js` + `AuthForm.jsx` |
@@ -208,6 +214,9 @@ passe à `Workspace` ; aucun `useState` n'en garde de copie. Pour changer de sec
 par `navigate` de `useWorkspace.js`, seule fonction qui demande confirmation s'il reste des changements
 non enregistrés, puis change l'adresse. Le mois courant vient de `currentMonth()` (`src/domain/calendar.js`),
 à l'heure d'Ottawa.
+
+Autre règle de conception : **un seul seuil téléphone**, 760 px (déclaré dans `tokens.css`). Toute règle
+téléphone s'écrit `@media (max-width: 760px)` ; voir « Navigation sur téléphone » dans `ARCHITECTURE.md`.
 
 ### Retour après expiration de la session
 
@@ -247,7 +256,7 @@ Avec `NEXT_PUBLIC_VAPID_PUBLIC_KEY` au build, `usePushSubscription` enregistre `
 chargement de l'espace, envoie l'abonnement du navigateur à `/api/push/subscription/check` : la ligne d'un
 autre compte est retirée et l'activation est proposée. Seuls les boutons « Activer les notifications »
 (carte de la première ouverture de l'application installée) et l'interrupteur « Notifications sur cet
-appareil » (bloc profil, les deux rôles, ordinateur compris) créent une ligne. « Plus tard » est retenu dans
+appareil » (bloc profil, ou panneau de compte sur téléphone ; les deux rôles, ordinateur compris) créent une ligne. « Plus tard » est retenu dans
 `localStorage`, par compte. La déconnexion supprime la ligne de l'appareil, puis le désabonne, sans jamais
 bloquer. Les composants n'importent jamais `src/lib/push/` : tout passe par les routes `/api/push`.
 

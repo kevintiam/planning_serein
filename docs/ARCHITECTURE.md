@@ -10,7 +10,7 @@
 | `app/api/*/route.js` | Session, validation des entrées, règles métier, requêtes Prisma | Interface React |
 | `lib/*.js` | Sessions, hachage, client Prisma, filtres du planning, validateurs | JSX |
 | `lib/push/` | Notifications : abonnements des appareils, file d'envois (`jobs.js`) et envoi (`sender.js`, seul à importer `web-push`) | Import depuis un composant ou un hook |
-| `domain/*.js` | Calculs purs (calendrier, format), liste des activités | Cookies, accès réseau, base |
+| `domain/*.js` | Calculs purs (calendrier, format), liste des activités, sections et libellés de navigation | Cookies, accès réseau, base |
 | `public/sw.js` | Service worker : affichage d'un push et ouverture de son adresse | `fetch`, cache, `install`/`activate` |
 
 `useWorkspace` compose `usePlanning`, `useDeclaration`, `usePasswordReset` et `usePushSubscription`.
@@ -99,12 +99,36 @@ le site installable ; ses icônes sont des PNG générés une fois dans `public/
 avec `public/favicon.ico` (16, 32 et 48 px, même symbole) ; `tests/manifest.test.mjs`
 vérifie les dimensions des PNG et les images du `.ico`.
 
+## Navigation sur téléphone
+
+Le seuil téléphone est unique (architecture AD-9) : 760 px, déclaré une fois dans `tokens.css`. Toute
+règle téléphone s'écrit `@media (max-width: 760px)`, car une variable CSS ne vaut rien dans une condition
+`@media`. Au-dessus du seuil, la barre latérale (`Sidebar.jsx`) reste seule. En dessous :
+
+- **En haut** : la marque seule. Les onglets, l'avatar, la déconnexion et le réglage des notifications
+  quittent l'en-tête (`responsive.css`).
+- **Barre du bas** (`BottomBar.jsx`, `bottom-bar.css`) : fixée en bas, une entrée par section de
+  `SECTIONS[role]` avec les libellés courts de `navItems` (`src/domain/navigation.js`), puis « Profil ».
+  Un toucher de section passe par `model.setTab`, donc par `navigate` et sa garde. Chaque entrée mesure
+  au moins 44 × 44 px. Les icônes viennent de `NavIcon.jsx`, seule source des tracés, partagée avec la
+  barre latérale.
+- **Panneau de compte** (`AccountPanel.jsx`) : `<dialog>` natif ouvert en modal, sans adresse propre
+  (AD-2). Il montre l'identité, `NotificationSetting` et « Se déconnecter » (`model.signOut`, avec sa
+  garde). « Fermer », Échap ou un toucher hors du panneau le ferment ; le focus revient sur « Profil ».
+- **Rien sous la barre** : `.main-area` réserve `--bottom-bar` (64 px) et la zone sûre. Les messages
+  (`toasts.css`) passent au-dessus de la barre, dans la largeur de l'écran.
+
+`viewportFit: 'cover'` (`layout.jsx`) donne accès à `env(safe-area-inset-*)`. La barre du bas laisse
+libre la barre d'accueil de l'iPhone. En paysage, `body` s'écarte de l'encoche, et la barre latérale
+fixe comme le bandeau du téléphone s'élargissent pour la couvrir. À l'impression, ni barre ni panneau.
+`tests/navigation.test.mjs` vérifie les entrées par rôle et lit les feuilles de style.
+
 ## Notifications par appareil
 
 Un appareil est reconnu par son abonnement de navigateur, pas par sa session (architecture AD-4) :
 - **Créer** : seul le bouton « Activer les notifications » (carte de première ouverture de l'application
-  installée, ou réglage « Notifications sur cet appareil » du bloc profil) crée ou rattache une ligne, via
-  `POST /api/push/subscription`. La permission est demandée au toucher, avant toute attente (exigence
+  installée, ou réglage « Notifications sur cet appareil » du bloc profil ou du panneau de compte) crée ou
+  rattache une ligne, via `POST /api/push/subscription`. La permission est demandée au toucher, avant toute attente (exigence
   de Safari sur iPhone), puis `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`.
 - **Rapprocher** : à chaque chargement de l'espace, `usePushSubscription` envoie l'endpoint courant à
   `POST /api/push/subscription/check`. La ligne d'un autre compte est supprimée et l'activation est proposée ;

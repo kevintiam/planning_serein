@@ -1,6 +1,7 @@
 /**
- * Réglage « Notifications sur cet appareil » du bloc profil (R11) : active ou désactive cet appareil seul,
- * ordinateur compris. Affichage seul : l'état et les actions viennent de usePushSubscription.
+ * Réglage « Notifications sur cet appareil » (R11) : bloc profil de la barre latérale, ou panneau de compte
+ * sur téléphone. Active ou désactive cet appareil seul, ordinateur compris.
+ * Affichage seul : l'état et les actions viennent de usePushSubscription.
  * Sans clé de notification (available faux), rien n'apparaît.
  */
 
@@ -18,7 +19,8 @@ export default function NotificationSetting({ notifications }) {
   if (!available) return null;
   const on = status === 'active';
   return (
-    // Conteneur propre : « .profile > button » reste le seul bouton « Se déconnecter » (responsive.css).
+    // Conteneur propre (.notification-setting) : la barre latérale et le panneau de compte le stylent
+    // sans toucher à leurs autres boutons.
     <div className="notification-setting">
       {status === 'active' || status === 'inactive' ? (
         // Interrupteur : l'état est annoncé par aria-checked ; le texte visible le répète pour les yeux.

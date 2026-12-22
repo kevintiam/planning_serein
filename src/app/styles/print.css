@@ -19,6 +19,8 @@
 
   /* Masque tous les éléments interactifs et les contrôles de navigation */
   .sidebar,
+  .bottom-bar,
+  .account-panel,
   header,
   .page-heading button,
   .activity-filter-bar,

@@ -10,10 +10,11 @@
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 5;
-  width: var(--sidebar);
+  /* Fixée au bord de l'écran : elle couvre la marge de l'encoche (tokens.css) et place son contenu après. */
+  width: calc(var(--sidebar) + env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
-  padding: 28px 18px 20px;
+  padding: 28px 18px 20px calc(18px + env(safe-area-inset-left, 0px));
   color: #e9efe6;
   background: radial-gradient(120% 60% at 0% 0%, #1d4a3c 0, transparent 60%), var(--forest-night);
   border-right: 1px solid #ffffff10;
@@ -73,7 +74,7 @@ nav button {
   border: 0;
   border-radius: var(--r-sm);
   background: transparent;
-  color: #c4d3ca;
+  color: var(--on-forest-muted);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -92,7 +93,7 @@ nav button:hover {
 }
 
 nav button.active {
-  background: #f6f2e8;
+  background: var(--on-forest);
   color: var(--forest-night);
   font-weight: 700;
 }
@@ -134,7 +135,7 @@ nav button.active svg {
   column-gap: 12px;
   margin-top: 18px;
   padding: 18px 8px 0;
-  border-top: 1px solid #ffffff14;
+  border-top: 1px solid var(--on-forest-line);
   overflow-wrap: anywhere;
 }
 
