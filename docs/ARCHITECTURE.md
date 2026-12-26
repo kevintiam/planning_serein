@@ -30,7 +30,9 @@ un appel `fetch` dans un fichier `.jsx`.
 - `tasks` : date, début, fin, activité et participant.
 - `schedules` : état de publication de chaque mois d'équipe ; `first_published_at`, date de la première
   publication, posée une fois et jamais effacée (ni par une remise en brouillon) : seule source du libellé
-  « publié » ou « mis à jour ».
+  « publié » ou « mis à jour ». `published_tasks` : copie JSON des tâches de la dernière publication, gardée
+  pendant un brouillon ; seule source des tâches vues par un participant (`publishedTasksOf`).
+  `version_published_at` : date de cette copie, gardée elle aussi pendant un brouillon.
 - `rate_limits` : compteurs d'authentification partagés entre instances.
 - `push_subscriptions` : un abonnement de navigateur aux notifications par ligne : `endpoint` (clé
   primaire), clés `p256dh` et `auth`, compte (`user_id`, suppression en cascade), date d'activation
@@ -123,6 +125,29 @@ libre la barre d'accueil de l'iPhone. En paysage, `body` s'écarte de l'encoche,
 fixe comme le bandeau du téléphone s'élargissent pour la couvrir. À l'impression, ni barre ni panneau.
 `tests/navigation.test.mjs` vérifie les entrées par rôle et lit les feuilles de style.
 
+### Actualisation au retour et « Réessayer »
+
+`useReturnRefresh` relit le mois quand la page redevient visible ou reprend le focus, sans vider l'écran. Rien n'est
+relu pendant une action, une navigation ou une saisie non enregistrée, et une réponse arrivée après une plus récente
+est ignorée. Chaque erreur de l'espace propose « Réessayer » (`Toast.jsx`, `Feedback.jsx`) : l'action en échec est
+rejouée, sauf si elle était déjà enregistrée ; dans ce cas, seul le mois est relu. Dans un formulaire, le bouton d'envoi
+sert à réessayer. `src/app/error.jsx` appelle `retry`, qui redemande la page au serveur.
+
+### Écrans du téléphone et cibles tactiles
+
+- **Planning** (`PlanningAgenda.jsx`, `agenda.css`) : une liste par jour remplace la grille du mois
+  (`tasksByDay`, `src/domain/calendar.js`). Le participant voit les seuls jours qui ont une tâche ;
+  l'administrateur voit tous les jours, avec les personnes disponibles : toucher un jour ouvre
+  « Attribuer une tâche », et chaque tâche garde « Retirer ». La page contient les deux
+  rendus et la feuille de style choisit : le serveur ignore la largeur de l'écran. L'impression garde la
+  grille.
+- **« Mon équipe »** (`TeamTable.jsx`, `team.css`) : le même tableau s'affiche en une fiche par personne.
+- **Carte d'une tâche** (`TaskCard.jsx`) : partagée par la grille et la liste.
+- **Cibles d'au moins 44 × 44 px** (`touch.css`, importée en dernier) : la hauteur vaut pour tous les boutons
+  et champs, la largeur seulement pour les boutons réduits à une icône ou à un mot court.
+- **Dès 360 px**, aucun défilement horizontal, pour les deux rôles. `tests/planning-agenda.test.mjs`
+  et `tests/touch-targets.test.mjs` le contrôlent dans les feuilles ; les tailles rendues se mesurent en recette.
+
 ## Notifications par appareil
 
 Un appareil est reconnu par son abonnement de navigateur, pas par sa session (architecture AD-4) :
@@ -150,9 +175,23 @@ Il affiche `{ title, body, tag }` avec l'icône `/icone-notif.png` et garde `url
 fenêtre ouverte à cette adresse, ou en ouvre une. Seul un chemin interne (commençant par `/`, pas `//`, et
 de même origine une fois résolu) est suivi ; sinon il ouvre `/espace`.
 
+## Rappel mensuel et alerte de conflit
+
+Mêmes file, envoi et relance que la publication (section suivante) ; seuls changent le déclencheur et l'audience.
+- **Rappel** (`enqueueDueReminders`, `dueReminder` dans `src/domain/reminder.js`) : le passage périodique inscrit,
+  du 27 à 9 h au 28 à 9 h (heure d'Ottawa), un envoi par équipe pour le mois suivant, à tous les participants
+  abonnés, qu'ils aient validé ou non. Clé `rappel:<équipe>:<mois>`, échéance fixe le 28 à 9 h : ensuite, le rappel
+  est abandonné. Trois appelants, sans doublon : cron-job.org chaque heure, une tâche cron-job.org dédiée le 27 à
+  9 h, et la tâche Vercel de secours (`vercel.json`, le 27 à 14 h UTC).
+- **Alerte de conflit** (`enqueueConflicts`) : `PUT /api/declarations` compare, sous le verrou du mois, les conflits
+  avant et après l'écriture. Chaque jour devenu en conflit donne une alerte aux administrateurs, si la tâche est à la
+  fois dans la version publiée et encore au planning (sinon il n'y aurait rien à montrer). Clé
+  `conflit:<participant>:<jour>:<version_published_at>` : refaire le même conflit sur la même version n'alerte pas
+  deux fois. Échéance : 72 h. Le texte nomme le participant et le jour, ni l'activité ni l'horaire (C5).
+
 ## Notification de chaque publication
 
-`POST /api/publish` est le seul point qui publie, et le seul qui inscrit un envoi (architecture AD-5, AD-6, AD-8) :
+`POST /api/publish` est le seul point qui publie, et le seul qui inscrit un envoi « publication » (architecture AD-5, AD-6, AD-8) :
 - **Inscription** : dans sa transaction, après le verrou du mois, la route lit `schedules`. Si le mois n'était pas
   publié, `enqueuePublication` (`src/lib/push/jobs.js`) crée l'envoi (`INSERT … ON CONFLICT (cle) DO NOTHING`) et une
   livraison par abonnement des comptes de l'équipe, sauf ceux de l'auteur (filtre sur le compte, jamais sur le
@@ -173,7 +212,7 @@ de même origine une fois résolu) est suivi ; sinon il ouvre `/espace`.
   celle d'une fonction arrêtée redevient disponible à la fin du bail. Après un échec temporaire, le bail reste
   posé : la livraison n'est pas retentée dans le même passage.
 - **Avant l'envoi** : une livraison dont l'échéance est passée, dont l'abonnement a été supprimé (endpoint vide) ou
-  n'appartient plus à un compte de l'équipe autre que l'auteur, est abandonnée sans envoi.
+  n'appartient plus à un compte de l'équipe visé par l'audience, est abandonnée sans envoi.
 - **Envoi** : `web-push` 4.0.0 (`import * as webpush`), runtime Node, au plus 10 envois simultanés, 10 s par requête,
   TTL = secondes restantes jusqu'à l'échéance. Réponses : 2xx (201) → `envoyee`, `sent_at` et
   `push_subscriptions.last_success_at` ; 404 ou 410 → `abandonnee` et abonnement supprimé ; 429, 5xx, erreur réseau
@@ -207,7 +246,13 @@ Une erreur annule toute la transaction.
 La lecture mensuelle utilise une transaction `RepeatableRead` : publication,
 déclarations, absences, tâches et relations des participants proviennent du même
 instantané PostgreSQL. Une tâche ajoutée pendant cette lecture ne peut donc pas
-être affichée avec l'ancien état « publié ». La lecture suivante voit le brouillon.
+être affichée avec l'ancien état « publié ». La lecture suivante voit le brouillon (administrateur).
+
+**Version publiée conservée (AD-6).** Une retouche ou un conflit remet le mois en brouillon pour
+l'administrateur seulement : les participants gardent la copie de la dernière publication, jusqu'à la
+suivante. Un mois vidé de ses tâches se publie donc aussi, s'il a déjà une version publiée (`canPublish`,
+`src/domain/publication.js`) : sinon les tâches retirées resteraient affichées. Pour un participant,
+`published` signifie « une version publiée existe » ; pour l'administrateur, « aucune retouche depuis ».
 
 Un brouillon ne rend personne disponible. Confirmer un mois sans aucune absence
 signifie « disponible tous les jours de ce mois ».
@@ -247,6 +292,8 @@ De même, `20261218120000_abonnements_notifications` (table `push_subscriptions`
 déploiement des notifications : sans elle, l'activation et le rapprochement répondent 500. Et
 `20261221000000_envois_notifications` (`schedules.first_published_at`, tables `notification_jobs` et
 `notification_deliveries`) doit précéder l'envoi à la publication : sans elle, la publication répond 500.
+De même, `20261226000000_version_publiee` (`schedules.published_tasks` et `version_published_at`) doit précéder la version qui conserve le
+planning publié : sans elle, la lecture du planning et la déclaration répondent 500.
 `npm test` et `npm run test:migrations` appliquent toutes les migrations du dossier, dans l'ordre.
 Pour une base existant avant Prisma, suivez `REPRISE_BASE_EXISTANTE.md`.
 Ne modifiez pas une migration déjà appliquée.

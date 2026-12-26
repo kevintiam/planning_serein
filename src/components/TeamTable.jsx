@@ -1,4 +1,5 @@
-/** Vue administrative des membres et de leur déclaration mensuelle. */
+/** Vue administrative des membres et de leur déclaration mensuelle : tableau, ou une fiche par personne
+    sur téléphone (team.css). Les rôles ARIA gardent le sens du tableau quand display change. */
 import { initials } from '../domain/format.js';
 /**
  * Tableau de l'équipe pour le mois affiché.
@@ -9,17 +10,19 @@ import { initials } from '../domain/format.js';
 export default function TeamTable({ data, onResetPassword, disabled }) {
   return (
     <div className="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Participant</th>
-            <th>Déclaration du mois</th>
-            <th>Jours indisponibles</th>
-            <th>Charge du mois</th>
-            <th className="team-access">Accès</th>
+      <table className="team-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader">Participant</th>
+            <th role="columnheader">Déclaration du mois</th>
+            <th role="columnheader">Jours indisponibles</th>
+            <th role="columnheader">Charge du mois</th>
+            <th className="team-access" role="columnheader">
+              Accès
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {data.members.map((member) => {
             // Déclaration de ce membre pour le mois (undefined s’il n’a rien envoyé).
             const declaration = data.declarations.find((row) => row.user_id === member.id);
@@ -35,8 +38,8 @@ export default function TeamTable({ data, onResetPassword, disabled }) {
               return sum + (eh * 60 + em - (sh * 60 + sm)) / 60;
             }, 0);
             return (
-              <tr key={member.id}>
-                <td>
+              <tr key={member.id} role="row">
+                <td role="cell">
                   <div className="member">
                     <i className="avatar" aria-hidden="true">
                       {initials(member.name)}
@@ -47,19 +50,19 @@ export default function TeamTable({ data, onResetPassword, disabled }) {
                     </div>
                   </div>
                 </td>
-                <td>
+                <td role="cell" data-label="Déclaration du mois">
                   <span className={`badge ${declaration?.confirmed_at ? 'green' : 'amber'}`}>
                     {declaration?.confirmed_at ? 'Validée' : declaration ? 'Brouillon' : 'En attente'}
                   </span>
                 </td>
-                <td>
+                <td role="cell" data-label="Jours indisponibles">
                   {days.length
                     ? days.join(', ')
                     : declaration?.confirmed_at
                       ? 'Disponible tout le mois'
                       : 'Non confirmé'}
                 </td>
-                <td>
+                <td role="cell" data-label="Charge du mois">
                   {memberTasks.length ? (
                     <div className="workload-cell">
                       <b>
@@ -74,7 +77,7 @@ export default function TeamTable({ data, onResetPassword, disabled }) {
                   )}
                 </td>
                 {/* Réinitialisation après confirmation ; rien n'indique qui a un mot de passe provisoire. */}
-                <td className="team-access">
+                <td className="team-access" role="cell">
                   <button
                     type="button"
                     className="secondary"

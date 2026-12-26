@@ -204,10 +204,10 @@ test('Inscription, connexion, rôles, déclarations, tâches et publication', as
     assert.equal((await monthOf(admin)).data.published, true);
     assert.equal((await monthOf(bob)).data.tasks.length, 1);
 
-    // Bob dévalide son mois alors qu'il a une tâche : conflit, le planning est dépublié.
+    // Bob dévalide son mois alors qu'il a une tâche : conflit, brouillon pour l'admin ; il garde la version publiée.
     assert.equal((await declare(bob, ['2099-11-20'], false)).data.conflict, true);
     assert.equal((await monthOf(admin)).data.published, false);
-    assert.equal((await monthOf(bob)).data.tasks.length, 0);
+    assert.equal((await monthOf(bob)).data.tasks.length, 1);
     // Il revalide : plus de conflit, mais le planning n'est republié que par l'admin.
     assert.equal((await declare(bob, ['2099-11-20'], true)).data.conflict, false);
     assert.equal((await monthOf(admin)).data.published, false);

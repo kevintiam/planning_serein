@@ -24,8 +24,9 @@ planning_serein/
 │       ├── 20261108000000_init/migration.sql   ← le SQL qui crée les tables
 │       ├── 20261218000000_mot_de_passe_provisoire/migration.sql ← colonne users.must_change_password
 │       ├── 20261218120000_abonnements_notifications/migration.sql ← table push_subscriptions
-│       └── 20261221000000_envois_notifications/migration.sql ← schedules.first_published_at,
-│                                  tables notification_jobs et notification_deliveries
+│       ├── 20261221000000_envois_notifications/migration.sql ← schedules.first_published_at,
+│       │                          tables notification_jobs et notification_deliveries
+│       └── 20261226000000_version_publiee/migration.sql ← schedules.published_tasks (copie publiée), version_published_at
 │
 ├── public/
 │   ├── sw.js                   ← service worker (écrit à la main) : affiche un push, ouvre son adresse
@@ -59,7 +60,10 @@ planning_serein/
 │   │   │   ├── password.css    ← réinitialisation du mot de passe (cibles de 44 px)
 │   │   │   ├── notifications.css ← carte de première ouverture et réglage du profil
 │   │   │   ├── bottom-bar.css  ← barre du bas et panneau de compte (téléphone)
-│   │   │   └── responsive.css  ← adaptations mobile / tablette (seuil téléphone : 760 px)
+│   │   │   ├── responsive.css  ← adaptations mobile / tablette (seuil téléphone : 760 px)
+│   │   │   ├── agenda.css      ← planning en liste par jour (téléphone)
+│   │   │   ├── team.css        ← « Mon équipe » en fiches (téléphone)
+│   │   │   └── touch.css       ← cibles tactiles de 44 px (téléphone), importée en dernier
 │   │   │
 │   │   └── api/                ── ROUTES API (côté serveur)
 │   │       ├── auth/register/  ← POST  inscription
@@ -81,12 +85,15 @@ planning_serein/
 │   │
 │   ├── components/             ── L'INTERFACE (affichage uniquement)
 │   │   ├── Workspace.jsx       ← l'espace connecté : assemble tout le reste
+│   │   ├── MonthStats.jsx      ← les trois indicateurs du mois
 │   │   ├── Sidebar.jsx         ← barre latérale (logo, onglets, profil), au-dessus de 760 px
 │   │   ├── BottomBar.jsx       ← barre du bas du téléphone (sections, « Profil » et son panneau)
 │   │   ├── AccountPanel.jsx    ← panneau de compte du téléphone (notifications, déconnexion)
 │   │   ├── NavIcon.jsx         ← icônes de navigation (seule source des tracés)
 │   │   ├── MonthBar.jsx        ← titre du mois + flèches ‹ ›
 │   │   ├── PlanningCalendar.jsx    ← calendrier des tâches (admin et participant)
+│   │   ├── PlanningAgenda.jsx  ← planning en liste par jour (téléphone)
+│   │   ├── TaskCard.jsx        ← carte d'une tâche, partagée par la grille et la liste
 │   │   ├── AvailabilityCalendar.jsx← calendrier « je coche mes absences »
 │   │   ├── TaskDialog.jsx      ← fenêtre « Attribuer une tâche »
 │   │   ├── NobodyAvailable.jsx ← message « personne n'est disponible »
@@ -102,6 +109,7 @@ planning_serein/
 │   ├── hooks/                  ── L'ÉTAT ET LES ACTIONS (navigateur ; seuls à faire fetch())
 │   │   ├── useWorkspace.js     ← assemble les autres hooks pour Workspace ; seule
 │   │   │                          fonction de navigation (garde, puis nouvelle adresse)
+│   │   ├── useReturnRefresh.js ← relit le mois au retour dans l’application
 │   │   ├── useSessionRequest.js← requêtes protégées et redirection commune sur 401
 │   │   ├── useInvitation.js    ← code en mémoire pour l’administrateur qui l’a créé
 │   │   ├── usePlanning.js      ← chargement du mois reçu, publier, retirer…
@@ -124,6 +132,8 @@ planning_serein/
 │   │   └── validation.js       ← validateurs (courriel, mot de passe, dates, heures, UUID, abonnement)
 │   │
 │   ├── domain/                 ── OUTILS PURS (utilisables partout)
+│   │   ├── publication.js      ← quand le bouton « Publier » est possible (canPublish)
+│   │   ├── reminder.js         ← fenêtre du rappel : du 27 à 9 h au 28 à 9 h, heure d’Ottawa
 │   │   ├── activities.js       ← liste fixe des activités (menu + contrôle serveur)
 │   │   ├── addresses.js        ← vues (resolveView, viewPath) et retour (loginPath, afterLogin)
 │   │   ├── navigation.js       ← libellés des sections, entrées de la barre du bas (navItems)
@@ -151,6 +161,9 @@ planning_serein/
 │   ├── password-change-hooks.test.mjs ← useAuthForm (étape de changement) et usePasswordReset
 │   ├── push-subscriptions.test.mjs ← routes /api/push : activation, rapprochement, désactivation
 │   ├── notifications-publication.test.mjs ← publication : envoi inscrit, auteur exclu, « publié » / « mis à jour »
+│   ├── notifications-reminder-conflict.test.mjs ← rappel du 27 et alerte de conflit
+│   ├── return-refresh.test.mjs ← actualisation au retour et « Réessayer »
+│   ├── published-version.test.mjs ← version publiée gardée pendant une retouche ou un conflit, migration
 │   ├── notifications-delivery.test.mjs ← envoi (faux service push), relance, échéance, passage périodique
 │   ├── helpers/push-service.mjs ← faux abonnements, clés VAPID de test, faux service push
 │   ├── push-device.test.mjs    ← usePushSubscription, pushDevice et déconnexion (banc helpers/push-browser.mjs)

@@ -1,0 +1,30 @@
+/* Cibles tactiles du téléphone (C6) : tout ce qu'on touche mesure au moins 44 × 44 px, sur tous les écrans.
+   Règle commune, importée en dernier : la hauteur vaut pour tout nouveau bouton. min-width et min-height
+   l'emportent toujours sur width et height, quel que soit le sélecteur qui les fixe. */
+@media (max-width: 760px) {
+  button,
+  input,
+  select,
+  .primary,
+  .secondary {
+    min-height: 44px;
+  }
+
+  /* Largeur : seulement les boutons réduits à une icône ou à un mot court. Posée sur tous, elle remplacerait
+     la largeur minimale automatique, et les boutons de .actions rétréciraient sous leur texte. */
+  .close,
+  .toast-close,
+  .nav-arrow,
+  .task .remove {
+    min-width: 44px;
+  }
+
+  /* Marque et liens de texte des pages d'accueil, de connexion et d'erreur. */
+  a.brand,
+  .auth-card a:not(.wide) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

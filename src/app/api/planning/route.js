@@ -4,8 +4,8 @@
  *
  * GET /api/planning?month=AAAA-MM
  * - L'admin voit toute l'équipe : participants, déclarations, absences et tâches.
- * - Un participant ne voit que ses propres données, et ses tâches seulement
- *   une fois le planning publié.
+ * - Un participant ne voit que ses propres données, et ses tâches telles que publiées la dernière fois,
+ *   même pendant une retouche (AD-6).
  */
 
 export const runtime = 'nodejs';
@@ -14,11 +14,20 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma.js';
 import { requireUser } from '@/lib/auth.js';
 import { isValidMonth } from '@/lib/validation.js';
-import { monthRange, dayText, timeText, participantFacts, taskConflict } from '@/lib/planning.js';
+import {
+  monthRange,
+  dayText,
+  taskFields,
+  participantFacts,
+  taskConflict,
+  publishedTasksOf,
+} from '@/lib/planning.js';
 
 /**
  * @param {import("next/server").NextRequest} request
- * @returns {Promise<NextResponse>} { month, published, members, declarations, absences, tasks }
+ * @returns {Promise<NextResponse>} { month, published, has_published_version, members,
+ *   declarations, absences, tasks }. published : aucune retouche depuis la publication (administrateur) ;
+ *   une version publiée existe (participant).
  */
 export async function GET(request) {
   try {
@@ -43,7 +52,8 @@ export async function GET(request) {
       async (tx) => {
         // Étape 3 : état de publication du mois
         const schedule = await tx.schedule.findUnique({ where: { team_id_month: { team_id, month } } });
-        const published = Boolean(schedule?.published_at);
+        const has_published_version = Boolean(schedule?.published_tasks);
+        const published = isAdmin ? Boolean(schedule?.published_at) : has_published_version;
 
         // Étape 4 : lecture des données
         const members = isAdmin
@@ -65,32 +75,31 @@ export async function GET(request) {
           orderBy: { day: 'asc' },
         });
 
-        const tasks =
-          isAdmin || published
-            ? await tx.task.findMany({
-                where: { team_id, day: monthRange(month), ...(isAdmin ? {} : { participant_id: user.id }) },
-                include: { participant: participantFacts(month) },
-                orderBy: [{ day: 'asc' }, { start_time: 'asc' }],
-              })
-            : [];
+        // L'administrateur travaille sur les tâches en cours ; le participant lit la copie publiée.
+        const draft = isAdmin
+          ? await tx.task.findMany({
+              where: { team_id, day: monthRange(month) },
+              include: { participant: participantFacts(month) },
+              orderBy: [{ day: 'asc' }, { start_time: 'asc' }],
+            })
+          : [];
+        const tasks = isAdmin
+          ? draft.map((t) => ({
+              ...taskFields(t),
+              name: t.participant.name,
+              conflict: taskConflict(t, month),
+            }))
+          : publishedTasksOf(schedule, user);
 
         // Les relations des tâches sont lues dans le même instantané.
         return {
           month,
           published,
+          has_published_version,
           members,
           declarations,
           absences: absences.map((a) => ({ ...a, day: dayText(a.day) })),
-          tasks: tasks.map((t) => ({
-            id: t.id,
-            participant_id: t.participant_id,
-            day: dayText(t.day),
-            start: timeText(t.start_time),
-            end: timeText(t.end_time),
-            title: t.title,
-            name: t.participant.name,
-            conflict: taskConflict(t, month),
-          })),
+          tasks,
         };
       },
       { isolationLevel: 'RepeatableRead' },

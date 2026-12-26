@@ -13,7 +13,7 @@ import NobodyAvailable from './NobodyAvailable.jsx';
  */
 export default function TaskDialog({ day, onClose, onSaved }) {
   const dialog = useRef(null);
-  const { form, members, summary, loading, busy, error, change, submit } = useTaskForm(day, onSaved);
+  const { form, members, summary, loading, busy, error, change, submit, retry } = useTaskForm(day, onSaved);
   // showModal() ouvre le <dialog> natif en mode modal : fond assombri et focus gardé dedans.
   useEffect(() => {
     dialog.current.showModal();
@@ -33,7 +33,7 @@ export default function TaskDialog({ day, onClose, onSaved }) {
       </button>
       <p className="eyebrow">ORGANISER L’ÉQUIPE</p>
       <h2 id="task-title">Attribuer une tâche</h2>
-      <Feedback error={error} />
+      <Feedback error={error} onRetry={retry} />
       <form onSubmit={submit}>
         <label>
           Activité

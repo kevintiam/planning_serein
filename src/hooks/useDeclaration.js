@@ -14,11 +14,15 @@ export function useDeclaration(user, month, data, reload) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Dernier envoi en échec (true = validation, false = brouillon), pour « Réessayer ».
+  const [failedConfirm, setFailedConfirm] = useState(false);
   const [message, setMessage] = useState('');
   // Avertissement : l'enregistrement a rendu incompatible une tâche déjà attribuée.
   const [warning, setWarning] = useState('');
-  // À chaque chargement des données, on repart des absences enregistrées sur le serveur.
+  // À chaque chargement des données, on repart des absences enregistrées sur le serveur, sauf si des jours
+  // viennent d'être cochés : une actualisation lancée au retour ne doit pas effacer la saisie.
   useEffect(() => {
+    if (dirty && data) return;
     setDays(data?.absences.filter((row) => row.user_id === user.id).map((row) => row.day) || []);
     setDirty(false);
   }, [data, user.id, month]);
@@ -70,15 +74,16 @@ export function useDeclaration(user, month, data, reload) {
           ? 'Disponibilités validées et transmises.'
           : 'Brouillon enregistré. Pensez à valider le mois.',
       );
-      // Le serveur signale qu'une tâche déjà attribuée n'est plus compatible : planning dépublié.
+      // Le serveur signale qu'une tâche déjà attribuée n'est plus compatible. La version publiée, s'il y en a une, reste visible.
       if (result.conflict) {
         setWarning(
-          'Ce changement touche une tâche qui vous était déjà attribuée : le planning de l’équipe ' +
-            'repasse en préparation jusqu’à ce que l’administrateur le corrige.',
+          'Ce changement touche une tâche qui vous était déjà attribuée : l’administrateur doit corriger ' +
+            `le planning.${data?.published ? ' D’ici là, la dernière version publiée reste affichée.' : ''}`,
         );
       }
     } catch (err) {
       setError(err.message);
+      setFailedConfirm(confirm);
     } finally {
       setBusy(false);
     }
@@ -100,5 +105,6 @@ export function useDeclaration(user, month, data, reload) {
     // Sélectionne ou retire tous les lundis, mardis… du mois.
     toggleWeek: (weekday) => edit((old) => toggleWeekday(month, old, weekday)),
     save,
+    retry: () => save(failedConfirm),
   };
 }

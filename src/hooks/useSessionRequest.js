@@ -5,12 +5,18 @@ import { usePathname, useRouter } from 'next/navigation';
 import { loginPath } from '../domain/addresses.js';
 import { clearInvitation } from './useInvitation.js';
 
+/** Réseau coupé : fetch rejette une TypeError au texte anglais, propre au navigateur. Le type est gardé. */
+const offline = (error) => {
+  if (!(error instanceof TypeError)) throw error;
+  throw new TypeError('Connexion impossible. Vérifiez votre réseau.');
+};
+
 export function useSessionRequest() {
   const router = useRouter();
   const path = usePathname();
   return useCallback(
     async (url, options) => {
-      const response = await fetch(url, options);
+      const response = await fetch(url, options).catch(offline);
       options?.signal?.throwIfAborted();
       if (response.status === 401) {
         clearInvitation();

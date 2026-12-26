@@ -45,7 +45,9 @@ Un mois terminé (dans tous les fuseaux horaires) est refusé avec 400.
 
 Réponse : `{ "saved": true, "conflict": false }`. `conflict: true` signifie que
 la modification rend incompatible une tâche déjà attribuée à ce participant :
-le planning du mois repasse alors en brouillon. Sinon, la publication est conservée.
+le planning du mois repasse alors en brouillon pour l'administrateur ; les participants gardent la
+dernière version publiée. Sinon, la publication est conservée. Chaque jour qui devient ainsi en conflit avec une
+tâche publiée envoie une alerte aux administrateurs abonnés.
 
 ## Exemple : créer une tâche
 
@@ -66,7 +68,9 @@ l'absence et les chevauchements dans une transaction avant l'insertion.
 ## Publication et notification
 
 `POST /api/publish` (`{ "month": "2026-11" }`) répond toujours `{ "published": true }`, ou 409 si une tâche
-est en conflit. Si le mois n'était pas publié au début de la transaction, la même transaction inscrit une
+est en conflit. Elle enregistre la copie des tâches que les participants voient jusqu'à la publication
+suivante, même pendant une retouche. `GET /api/planning` renvoie `published` (administrateur : aucune retouche
+depuis la publication ; participant : une version publiée existe) et `has_published_version`. Si le mois n'était pas publié au début de la transaction, la même transaction inscrit une
 notification pour tous les abonnements des comptes de l'équipe, sauf ceux de l'auteur (l'administrateur
 qui publie). Republier un mois déjà publié n'inscrit rien ; une modification de tâche ou une remise en
 brouillon n'en inscrit jamais. L'envoi part juste après la réponse ; ce qui n'a pas pu partir est relancé
@@ -88,6 +92,13 @@ Contenu reçu par le service worker, rien de plus :
 (`schedules.first_published_at`, jamais effacée). Le même `tag` remplace, sur l'appareil, la notification
 précédente du même mois.
 
+Deux autres contenus ont la même forme :
+
+| type | Destinataires | body | url | tag |
+| --- | --- | --- | --- | --- |
+| `rappel` | participants | Déclarez vos indisponibilités de décembre 2026 | `/participant/disponibilites/2026-12` | `rappel:2026-12` |
+| `conflit` | administrateurs | Conflit dans le planning : Alex, lundi 9 novembre 2026 | `/admin/planning/2026-11` | `conflit:<participant>:2026-11-09` |
+
 ## Passage périodique des notifications
 
 `GET /api/cron/notifications`, appelé chaque heure par cron-job.org avec l'en-tête
@@ -95,6 +106,8 @@ précédente du même mois.
 
 - `CRON_SECRET` non configuré sur le serveur : 503 `{ "error": "Passage périodique non configuré." }`, rien n'est fait.
 - En-tête absent ou secret faux (comparaison à temps constant) : 401 `{ "error": "Accès refusé." }`, rien n'est fait.
+- Du 27 à 9 h au 28 à 9 h (heure d'Ottawa), il inscrit d'abord le rappel du mois suivant, une fois par équipe. Si
+  cette inscription échoue, les autres envois partent, puis la réponse est 500.
 - Sinon, il envoie par lots (10 envois simultanés au plus, 10 s par requête) toutes les livraisons non
   terminées, jamais tentées comprises, sans lancer de lot après 20 s. Il abandonne sans envoi celles dont
   l'échéance est passée ou dont l'abonnement a disparu, puis purge les envois échus depuis plus de 30 jours.

@@ -123,15 +123,20 @@ model Task {
   @@map("tasks")
 }
 
-// État du planning d'un mois : published_at rempli = visible par les participants.
+// État du planning d'un mois : published_at rempli = publié et sans retouche depuis (vide = brouillon).
 // first_published_at : première publication, jamais effacée (AD-6) ; seule source du libellé
 // « publié » (vide avant la publication) ou « mis à jour ».
+// published_tasks : copie des tâches de la dernière publication, gardée pendant un brouillon ; seule
+// source des tâches vues par un participant (publishedTasksOf, src/lib/planning.js).
+// version_published_at : date de cette copie, gardée pendant un brouillon (clé des alertes de conflit).
 model Schedule {
-  team_id            String    @db.Uuid
-  month              String    @db.Char(7)
-  published_at       DateTime? @db.Timestamptz
-  first_published_at DateTime? @db.Timestamptz
-  team               Team      @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  team_id              String    @db.Uuid
+  month                String    @db.Char(7)
+  published_at         DateTime? @db.Timestamptz
+  first_published_at   DateTime? @db.Timestamptz
+  published_tasks      Json?
+  version_published_at DateTime? @db.Timestamptz
+  team                 Team      @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([team_id, month])
   @@map("schedules")

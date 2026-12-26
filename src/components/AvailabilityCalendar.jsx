@@ -6,7 +6,7 @@ import Feedback from './Feedback.jsx';
  * @param declaration état et actions renvoyés par useDeclaration
  */
 export default function AvailabilityCalendar({ month, declaration }) {
-  const { days, toggle, toggleWeek, save, busy, confirmed, dirty, error, message, warning, closed } =
+  const { days, toggle, toggleWeek, save, busy, confirmed, dirty, error, message, warning, closed, retry } =
     declaration;
   const today = todayKey();
   // Verrouillé pendant un envoi, ou définitivement si le mois est terminé.
@@ -22,6 +22,7 @@ export default function AvailabilityCalendar({ month, declaration }) {
       </div>
       <Feedback
         error={error}
+        onRetry={retry}
         message={message}
         warning={closed ? 'Ce mois est terminé : sa déclaration ne peut plus être modifiée.' : warning}
       />

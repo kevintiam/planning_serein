@@ -151,7 +151,8 @@ test('Planning : isolation de deux équipes et mutations concurrentes', async (t
         const participant = await call(db.planning, team.participant.token, {
           url: '/api/planning?month=2099-11',
         });
-        assert.deepEqual(participant.data.tasks, []);
+        // Publication passée la première : sa version reste visible ; sinon elle a été refusée.
+        assert.equal(participant.data.tasks.length, publication.status === 200 ? 1 : 0);
       },
     );
   } finally {

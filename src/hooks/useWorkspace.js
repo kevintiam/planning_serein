@@ -6,6 +6,7 @@ import { usePlanning } from './usePlanning.js';
 import { useDeclaration } from './useDeclaration.js';
 import { usePasswordReset } from './usePasswordReset.js';
 import { usePushSubscription } from './usePushSubscription.js';
+import { useReturnRefresh } from './useReturnRefresh.js';
 import { currentMonth, shiftMonth } from '../domain/calendar.js';
 import { viewPath } from '../domain/addresses.js';
 /**
@@ -45,8 +46,13 @@ export function useWorkspace(user, section, month) {
     if (!allowLeave()) return;
     startTransition(() => router.push(viewPath(user.role, next.section, next.month), { scroll: false }));
   };
+  // Retour dans l'application : mois relu, sauf pendant une action, une navigation ou une saisie.
+  const idle = !(planning.busy || planning.loading || pending || declaration.busy || passwordReset.busy);
+  useReturnRefresh(planning.refresh, idle && !declaration.dirty);
   return {
     ...planning,
+    // Première erreur à afficher, avec son action « Réessayer » ({} s'il n'y en a pas).
+    failure: [planning, declaration, passwordReset, notifications].find((source) => source.error) ?? {},
     // Chargement du mois ou navigation en cours : « Chargement du mois… » et contrôles désactivés.
     loading: planning.loading || pending,
     declaration,
@@ -71,9 +77,10 @@ export function useWorkspace(user, section, month) {
       await planning.invite();
       setInviteAsked(false);
     },
-    // Après la création d'une tâche : recharger le mois et fermer la fenêtre.
+    // Après la création d'une tâche : recharger le mois et fermer la fenêtre, même si la lecture échoue
+    // (la tâche existe : la renvoyer serait refusé).
     taskSaved: async () => {
-      await planning.reload();
+      await planning.reloadAfterAction();
       setTaskDay('');
     },
   };

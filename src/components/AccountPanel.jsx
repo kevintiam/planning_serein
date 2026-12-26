@@ -63,7 +63,7 @@ export default function AccountPanel({
         {/* Cet appareil seulement ; rien sans clé de notification. */}
         <NotificationSetting notifications={notifications} />
         {/* Échec de l'interrupteur, affiché ici : le message (Toast) passerait sous le panneau. */}
-        <Feedback error={notifications.error} />
+        <Feedback error={notifications.error} onRetry={notifications.retry} />
         <button
           type="button"
           className="account-signout"

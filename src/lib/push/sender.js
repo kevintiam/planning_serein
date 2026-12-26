@@ -1,9 +1,9 @@
 /**
  * @module lib/push/sender
  * @description Envoi des notifications (AD-1, AD-3, AD-5, AD-8) : seul module qui appelle web-push.
- * Seules les routes API (publication, passage périodique) l'appellent, en runtime Node.
+ * Seules les routes API (publication, déclaration, passage périodique) l'appellent, en runtime Node.
  *
- * - sendSoon(jobId)          : envoi immédiat juste après la réponse (after()) ; hors contexte de requête,
+ * - sendSoon(jobIds)         : envoi immédiat juste après la réponse (after()) ; hors contexte de requête,
  *                              une ligne de journal, et le passage périodique reprendra les livraisons.
  * - deliverJob(jobId)        : envoie les livraisons non terminées d'un envoi.
  * - deliverPending(deadline) : passage périodique : toutes les livraisons non terminées, par lots, sans
@@ -125,6 +125,8 @@ async function reserve(id) {
 function inAudience(job, subscription) {
   if (subscription.user.team_id !== job.team_id) return false;
   if (job.audience === 'tous_sauf_auteur') return subscription.user_id !== job.author_id;
+  if (job.audience === 'participants') return subscription.user.role === 'participant';
+  if (job.audience === 'administrateur') return subscription.user.role === 'admin';
   return false;
 }
 
@@ -191,7 +193,13 @@ async function attempt(id, vapid, jobs) {
 
   const subscription = await prisma.pushSubscription.findUnique({
     where: { endpoint: delivery.endpoint },
-    select: { endpoint: true, p256dh: true, auth: true, user_id: true, user: { select: { team_id: true } } },
+    select: {
+      endpoint: true,
+      p256dh: true,
+      auth: true,
+      user_id: true,
+      user: { select: { team_id: true, role: true } },
+    },
   });
   if (!subscription || !inAudience(job, subscription)) return record(delivery, 'abandonnee');
 
@@ -247,11 +255,12 @@ async function run(jobId, deadline) {
 }
 
 /**
- * Envoie les livraisons d'un envoi (envoi immédiat après la publication).
+ * Envoie les livraisons d'un envoi (envoi immédiat).
+ * @param {number} [deadline] - instant (ms) après lequel aucun lot n'est lancé
  * @returns {Promise<{ sent: number, retried: number, abandoned: number }>}
  */
-export function deliverJob(jobId) {
-  return run(jobId, Date.now() + IMMEDIATE_BUDGET_MS);
+export function deliverJob(jobId, deadline = Date.now() + IMMEDIATE_BUDGET_MS) {
+  return run(jobId, deadline);
 }
 
 /**
@@ -270,16 +279,21 @@ export async function deliverPending(deadline) {
 }
 
 /**
- * Envoi immédiat, juste après la réponse de la publication (after()). Hors contexte de requête (tests,
+ * Envoi immédiat, juste après la réponse de la publication ou de la déclaration (after()). Les envois se
+ * suivent dans un budget commun ; le passage périodique reprend le reste. Hors contexte de requête (tests,
  * script), after() lève une erreur : une ligne de journal suffit, la livraison reste en attente.
+ * @param {string[]} jobIds
  */
-export function sendSoon(jobId) {
+export function sendSoon(jobIds) {
   try {
-    after(() =>
-      deliverJob(jobId).catch((error) => {
+    after(async () => {
+      const deadline = Date.now() + IMMEDIATE_BUDGET_MS;
+      try {
+        for (const jobId of jobIds) await deliverJob(jobId, deadline);
+      } catch (error) {
         console.error('Erreur de l’envoi immédiat des notifications :', error.code || error.name);
-      }),
-    );
+      }
+    });
   } catch {
     console.error('Envoi immédiat indisponible : le passage périodique reprendra les livraisons.');
   }

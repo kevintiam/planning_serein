@@ -30,7 +30,10 @@ mois terminés refusés, changement d’invitation et limite de tentatives
   adjacent, et une publication simultanée à une nouvelle absence.
 - `planning-snapshot.test.mjs` force une écriture entre la lecture de publication
   et celle des tâches, avec un double de base qui simule les instantanés PostgreSQL.
-  La réponse conserve les seules tâches déjà publiées ; la suivante voit le brouillon.
+  La réponse conserve les seules tâches déjà publiées ; la suivante montre le brouillon à l'administrateur,
+  et toujours la version publiée au participant.
+- `published-version.test.mjs` vérifie la version publiée conservée : retouche, conflit, mois vidé,
+  publication suivante, et reprise des mois déjà publiés par la migration.
 - `planning-hooks.test.mjs` remplace les primitives React et le routeur, puis
   exécute les vrais hooks : le code d'invitation reste accessible après un échec
   du rechargement, et le mois précédent reste ouvert jusqu'à 12 h UTC le premier

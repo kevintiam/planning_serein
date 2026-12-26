@@ -78,6 +78,8 @@ limite ; les JSON ne contiennent pas de commentaires non valides.
 - `prisma/migrations/20261221000000_envois_notifications/migration.sql` : colonne
   `schedules.first_published_at` et tables `notification_jobs` et `notification_deliveries`
   (envois des notifications de publication et leurs livraisons).
+- `prisma/migrations/20261226000000_version_publiee/migration.sql` : colonne
+  `schedules.published_tasks` et sa date (copie du planning publié, vue par les participants pendant les retouches).
 
 Avant de déployer une version qui contient une nouvelle migration, appliquez `npm run db:migrate`
 sur la base de production.
@@ -134,7 +136,8 @@ côté serveur au moment de l'enregistrement.
 Un planning publié reste publié quand un participant modifie sa déclaration, sauf
 si la modification rend incompatible une tâche qui lui est déjà attribuée (absence
 ce jour-là ou mois dévalidé). Le planning repasse alors en brouillon ; l'admin
-résout le conflit puis republie. Un mois terminé n'est plus modifiable.
+résout le conflit puis republie. Pendant ce temps, comme pendant toute retouche, les
+participants voient toujours la dernière version publiée. Un mois terminé n'est plus modifiable.
 L'admin peut aussi télécharger le programme du mois en PDF d'une page (« Exporter (PDF) »),
 au format du document Programme-COM : une colonne par date qui a des tâches, une ligne par
 activité, les prénoms en majuscules (initiale du nom en gras pour les homonymes).

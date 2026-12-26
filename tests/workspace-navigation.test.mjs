@@ -28,6 +28,9 @@ const runtime = {
   useCallback(fn) {
     return fn;
   },
+  useRef(initial) {
+    return runtime.useState({ current: initial })[0];
+  },
   useSyncExternalStore(subscribe, read) {
     return read();
   },
@@ -58,7 +61,7 @@ globalThis.workspaceRouter = {
 };
 const moduleUrl = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
 const react = moduleUrl(
-  'export const { useState, useEffect, useCallback, useTransition, useSyncExternalStore } = globalThis.workspaceHookRuntime;',
+  'export const { useState, useEffect, useCallback, useRef, useTransition, useSyncExternalStore } = globalThis.workspaceHookRuntime;',
 );
 const router = moduleUrl(
   'export const useRouter = () => globalThis.workspaceRouter, usePathname = globalThis.workspaceRouter.usePathname;',

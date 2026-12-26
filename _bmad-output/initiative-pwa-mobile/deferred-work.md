@@ -77,3 +77,7 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-barre-du-bas.md`
   summary: En paysage, sur les iPhone à encoche (812 à 932 px, au-dessus du seuil téléphone), la barre latérale fixe dépasse la hauteur de l’écran ; le réglage des notifications et « Se déconnecter » sont inaccessibles (pas de défilement dans `.sidebar`).
   evidence: Revue du 2026-12-21, constat 2 (medium). Antérieur à la barre du bas : `sidebar.css` en `position: fixed; inset: 0 auto 0 0`, sans `overflow`, soit environ 600 px de contenu pour 375 à 430 px de haut. Le plan de la barre du bas interdit de changer la barre latérale au-dessus de 760 px. Piste : `overflow-y: auto` sur `.sidebar`, ou un seuil en hauteur (`max-height`) qui bascule vers la barre du bas.
+
+- source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-ecrans-participant.md`
+  summary: Dans la grille du mois, sur ordinateur aussi, l’activité s’écrit lettre par lettre et les initiales sortent de la pastille.
+  evidence: Vu à 1280 px avant et après le changement. L’horaire ne se coupe pas et ne laisse qu’environ 20 px à l’activité ; « .task span » (calendar.css) l’emporte sur `.task-avatar` (tasks.css). Le plan interdisait de changer l’ordinateur. Piste : horaire sous l’activité, et sélecteurs « .task .task-avatar ».
