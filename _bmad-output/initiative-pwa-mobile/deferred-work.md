@@ -81,3 +81,7 @@
 - source_plan: `_bmad-output/initiative-pwa-mobile/plan-pwa-ecrans-participant.md`
   summary: Dans la grille du mois, sur ordinateur aussi, l’activité s’écrit lettre par lettre et les initiales sortent de la pastille.
   evidence: Vu à 1280 px avant et après le changement. L’horaire ne se coupe pas et ne laisse qu’environ 20 px à l’activité ; « .task span » (calendar.css) l’emporte sur `.task-avatar` (tasks.css). Le plan interdisait de changer l’ordinateur. Piste : horaire sous l’activité, et sélecteurs « .task .task-avatar ».
+
+- source_plan: none
+  summary: Réglé le 2026-12-26 (branche `fix/petits-defauts`) : activité lettre par lettre dans la grille du mois, barre latérale inaccessible en paysage, session ouverte pendant une réinitialisation, attente non bornée de `forgetDevice()`, faille `cross-spawn` (7.1.2). Le code d’invitation était déjà effacé à l’ouverture de la connexion.
+  evidence: Tests ajoutés (`desktop-layout`, `password-reset`, `push-device`). Restent ouverts : invite d’installation Android perdue avant l’hydratation (à mesurer sur un téléphone lent) et `mysql2`, dépendance de l’outil Prisma non utilisée ici (PostgreSQL).

@@ -219,6 +219,20 @@ test('Notifications côté navigateur : activation, rapprochement, désactivatio
         assert.deepEqual(redirects, ['/connexion']);
       },
     );
+
+    await t.test('Déconnexion : un navigateur qui ne répond pas ne la retient que 5 secondes', async (t) => {
+      const silent = { serviceWorker: { getRegistration: () => new Promise(() => {}) } };
+      Object.defineProperty(globalThis, 'navigator', { value: silent, configurable: true, writable: true });
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      let done = false;
+      const forgotten = forgetDevice().then(() => (done = true));
+      t.mock.timers.tick(4999);
+      await Promise.resolve();
+      assert.equal(done, false);
+      t.mock.timers.tick(1);
+      await forgotten;
+      assert.equal(done, true);
+    });
   } finally {
     restore();
   }

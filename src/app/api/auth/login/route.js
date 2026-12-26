@@ -13,7 +13,7 @@
 export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
-import { createSession, verifyLogin, signedIn } from '@/lib/auth.js';
+import { createLoginSession, verifyLogin, signedIn } from '@/lib/auth.js';
 import { isValidEmail, cleanText } from '@/lib/validation.js';
 
 /**
@@ -43,8 +43,12 @@ export async function POST(request) {
       );
     }
 
-    // Étape 4 : session + cookie
-    return signedIn(user, await createSession(user.id));
+    // Étape 4 : session + cookie, sauf si le mot de passe a été réinitialisé pendant la vérification
+    const token = await createLoginSession(user);
+    if (!token) {
+      return NextResponse.json({ error: 'Courriel ou mot de passe incorrect.' }, { status: 401 });
+    }
+    return signedIn(user, token);
   } catch (error) {
     console.error('Erreur lors de la connexion :', error.code || error.name);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });
