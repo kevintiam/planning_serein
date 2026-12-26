@@ -164,6 +164,7 @@ planning_serein/
 │   ├── notifications-reminder-conflict.test.mjs ← rappel du 27 et alerte de conflit
 │   ├── return-refresh.test.mjs ← actualisation au retour et « Réessayer »
 │   ├── published-version.test.mjs ← version publiée gardée pendant une retouche ou un conflit, migration
+│   ├── desktop-layout.test.mjs ← tâches lisibles dans une case étroite, barre latérale qui défile
 │   ├── notifications-delivery.test.mjs ← envoi (faux service push), relance, échéance, passage périodique
 │   ├── helpers/push-service.mjs ← faux abonnements, clés VAPID de test, faux service push
 │   ├── push-device.test.mjs    ← usePushSubscription, pushDevice et déconnexion (banc helpers/push-browser.mjs)

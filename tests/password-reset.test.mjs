@@ -228,6 +228,24 @@ test('Réinitialisation par l’administrateur, puis changement obligatoire du p
       },
     );
 
+    await t.test('Réinitialisation pendant une connexion : l’ancien mot de passe n’ouvre rien', async () => {
+      const { createLoginSession } = await import('../src/lib/auth.js');
+      const c = await team();
+      // Compte lu et mot de passe vérifié par la connexion, puis réinitialisation avant la session.
+      const verified = await account(c.participant.id);
+      assert.equal((await resetFor(c.admin, c.participant.id)).status, 200);
+      assert.equal(await createLoginSession(verified), null);
+      // Même refus si seul le hachage a changé (scripts/reset-password.mjs) ; le compte à jour, lui, se connecte.
+      await prisma.user.update({
+        where: { id: c.participant.id },
+        data: { must_change_password: false, password_hash: 'nouveau' },
+      });
+      assert.equal(await createLoginSession(verified), null);
+      assert.equal(await sessions(c.participant.id), 0);
+      assert.ok(await createLoginSession(await account(c.participant.id)));
+      assert.equal(await sessions(c.participant.id), 1);
+    });
+
     await t.test('Changement sans réinitialisation en attente : 400, rien ne change', async () => {
       const result = await replace(NEW, 'encore une autre phrase');
       assert.equal(result.status, 400);
