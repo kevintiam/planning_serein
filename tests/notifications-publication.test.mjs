@@ -37,7 +37,10 @@ test('Publication : un envoi par publication, auteur exclu, libellé « publié 
     const { deliverJob, setTransport } = await import('../src/lib/push/sender.js');
     const publish = (who) => call(db.publish, who.token, { method: 'POST', body: { month: MONTH } });
     const jobs = (teamId) =>
-      prisma.notificationJob.findMany({ where: { team_id: teamId }, orderBy: { created_at: 'asc' } });
+      prisma.notificationJob.findMany({
+        where: { team_id: teamId, type: 'publication' },
+        orderBy: { created_at: 'asc' },
+      });
     const deliveries = (jobId) => prisma.notificationDelivery.findMany({ where: { job_id: jobId } });
     const schedule = (teamId) =>
       prisma.schedule.findUnique({ where: { team_id_month: { team_id: teamId, month: MONTH } } });
@@ -130,8 +133,8 @@ test('Publication : un envoi par publication, auteur exclu, libellé « publié 
     );
 
     await t.test('Conflit : publication refusée (409), aucun envoi', async () => {
-      // P se déclare absent le jour de sa tâche : conflit, brouillon, et aucune route autre que la publication
-      // n'inscrit d'envoi.
+      // P se déclare absent le jour de sa tâche : conflit, brouillon : aucun envoi « publication » (l'alerte de
+      // conflit est testée dans notifications-reminder-conflict.test.mjs).
       const declared = await call(db.declarations, P.token, {
         method: 'PUT',
         body: { month: MONTH, days: ['2099-11-09'], confirm: true },

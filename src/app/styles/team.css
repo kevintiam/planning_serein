@@ -1,0 +1,67 @@
+/* « Mon équipe » sur téléphone (TeamTable.jsx) : une fiche par personne au lieu d'un tableau de 793 px.
+   Le libellé de chaque ligne vient de data-label. Seuil unique : voir tokens.css. */
+@media (max-width: 760px) {
+  .team-table,
+  .team-table tbody,
+  .team-table tr {
+    display: block;
+  }
+
+  /* En-têtes de colonnes : hors de l'écran, encore lus par les lecteurs d'écran. */
+  .team-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .team-table tbody tr {
+    padding: 16px;
+  }
+
+  .team-table tbody tr + tr {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .team-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 7px 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .team-table td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  /* Identité en tête de fiche, bouton d'accès en pied, sur toute la largeur. */
+  .team-table td:first-child {
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .team-table .team-access {
+    padding: 10px 0 0;
+  }
+
+  .team-table .team-access button {
+    width: 100%;
+  }
+}
+
+/* Une page imprimée étroite reprend les fiches : toujours sans bouton de réinitialisation. */
+@media print {
+  .team-table .team-access {
+    display: none;
+  }
+}

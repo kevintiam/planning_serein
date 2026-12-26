@@ -68,6 +68,25 @@ export function toggleWeekday(month, selected, weekday) {
   days.forEach((day) => (remove ? next.delete(day) : next.add(day)));
   return [...next].sort();
 }
+/** Date lisible sans l'année, par exemple « lundi 4 janvier » (liste du téléphone, alerte de conflit). */
+export const dayLabel = (day) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+/**
+ * Tâches regroupées par jour, dans l'ordre des dates puis des heures. Les jours sans tâche sont absents,
+ * sauf ceux de `always`.
+ * @param tasks tâches du mois ({ day: 'AAAA-MM-JJ', start: 'HH:MM', … }), non modifiées
+ * @param always jours à garder même vides (tout le mois pour l'administrateur), dans l'ordre
+ * @returns [{ day, label, tasks }]
+ */
+export function tasksByDay(tasks, always = []) {
+  const days = new Map(always.map((day) => [day, []]));
+  const sorted = [...tasks].sort((a, b) => `${a.day} ${a.start}`.localeCompare(`${b.day} ${b.start}`));
+  for (const task of sorted) {
+    if (!days.has(task.day)) days.set(task.day, []);
+    days.get(task.day).push(task);
+  }
+  return [...days].map(([day, dayTasks]) => ({ day, label: dayLabel(day), tasks: dayTasks }));
+}
 /** Nombre de participants disponibles par jour : déclaration validée et pas d'absence ce jour-là.
     Les horaires des tâches ne sont pas pris en compte ici (le dialogue les vérifie). */
 export function dailyAvailability(month, members, declarations, absences) {

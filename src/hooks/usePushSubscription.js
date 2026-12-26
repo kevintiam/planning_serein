@@ -33,7 +33,7 @@ const onDevice = (promise) =>
 /**
  * @param user compte vérifié par la page serveur
  * @returns {{ available: boolean, status: string, offer: boolean, busy: boolean, error: string,
- *   enable: () => Promise<void>, disable: () => Promise<void>, dismissOffer: () => void }}
+ *   retry: () => Promise<void>, enable: () => Promise<void>, disable: () => Promise<void>, dismissOffer: () => void }}
  */
 export function usePushSubscription(user) {
   const request = useSessionRequest();
@@ -141,7 +141,10 @@ export function usePushSubscription(user) {
     setReplaced(false);
   }
 
+  // « Réessayer » : l'action en échec est celle que l'état permet encore (il n'a pas changé).
+  const retry = () => (active ? disable() : enable());
+
   const view =
     key && device ? notificationView({ ...device, active, replaced }) : { status: 'checking', offer: false };
-  return { available: Boolean(key), ...view, busy, error, enable, disable, dismissOffer };
+  return { available: Boolean(key), ...view, busy, error, retry, enable, disable, dismissOffer };
 }

@@ -68,6 +68,16 @@
   color: var(--ink);
 }
 
+/* « Réessayer », dans un message flottant ou dans la page (Feedback.jsx). */
+.toast-body .retry {
+  margin-top: 10px;
+}
+
+.notice .retry {
+  flex: none;
+  margin-left: auto;
+}
+
 /* Thèmes par type */
 .toast-success {
   border-left: 4px solid var(--forest);

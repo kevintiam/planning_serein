@@ -13,23 +13,26 @@ export function usePasswordReset(view) {
   const [target, setTarget] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Participant de la dernière demande en échec, pour « Réessayer ».
+  const [failed, setFailed] = useState(null);
   // Dernier provisoire reçu { name, password, view }.
   const [result, setResult] = useState(null);
 
   /** Envoi après confirmation ; un 401 passe par la redirection commune de useSessionRequest. */
-  async function confirm() {
-    if (!target || busy) return;
+  async function send(member) {
+    if (!member || busy) return;
     setBusy(true);
     setError('');
     try {
-      const { password } = await request(`/api/members/${encodeURIComponent(target.id)}/password`, {
+      const { password } = await request(`/api/members/${encodeURIComponent(member.id)}/password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}',
       });
-      setResult({ name: target.name, password, view });
+      setResult({ name: member.name, password, view });
     } catch (err) {
       setError(err.message);
+      setFailed(member);
     } finally {
       setTarget(null);
       setBusy(false);
@@ -47,7 +50,8 @@ export function usePasswordReset(view) {
       setTarget({ id: member.id, name: member.name });
     },
     cancel: () => setTarget(null),
-    confirm,
+    confirm: () => send(target),
+    retry: () => send(failed),
     // « Fermer » : le provisoire est oublié.
     close: () => setResult(null),
   };

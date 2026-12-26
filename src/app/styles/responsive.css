@@ -97,33 +97,43 @@
   h1 {
     font-size: 34px;
   }
+  /* Colonnes à la largeur du mot le plus long (« indisponibilités », « Brouillon ») : rien n'est coupé
+     dès 360 px. min-content explicite, car .stats article est en overflow: hidden. */
   .stats {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
     gap: 8px;
   }
   .stats article {
-    padding: 14px 12px 16px 14px;
+    padding: 14px 8px 16px 12px;
   }
   .stats span {
     font-size: 10px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em;
   }
   .stats strong {
     font-size: 32px;
   }
   .stats .status-text {
-    font-size: 22px;
+    font-size: 20px;
   }
   .month-bar {
     flex-wrap: wrap;
     padding: 16px;
   }
+  /* Titre du mois sur sa ligne (« septembre 2027 » en entier), flèches et « Aujourd'hui » dessous. */
   .month-nav {
+    flex-wrap: wrap;
+    row-gap: 10px;
     width: 100%;
   }
   .month-nav h2 {
-    flex: 1;
+    flex: 1 0 100%;
     min-width: 0;
-    font-size: 22px;
+    margin-right: 0;
+    font-size: 24px;
+  }
+  .month-nav .month-today-btn {
+    margin-left: auto;
   }
   .actions:empty {
     display: none;

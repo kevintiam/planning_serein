@@ -1,14 +1,17 @@
 'use client';
-/** Notifications flottantes (toasts) : disparition automatique et aucune perturbation du flux. */
+/** Notifications flottantes (toasts) : disparition automatique, sauf une erreur qui propose « Réessayer ». */
 import { useEffect, useState } from 'react';
 
 /**
  * Affiche des alertes flottantes discrètes avec barre de progression et fermeture manuelle.
- * @param {{ error?: string, message?: string, warning?: string, onClear?: () => void }} props
+ * @param {{ error?: string, message?: string, warning?: string, onClear?: () => void,
+ *   onRetry?: () => void }} props onRetry : relance ce que l'erreur a empêché
  */
-export default function Toast({ error, message, warning, onClear }) {
+export default function Toast({ error, message, warning, onClear, onRetry }) {
   const [visible, setVisible] = useState(false);
   const [current, setCurrent] = useState({ text: '', type: '' });
+  // Une erreur que l'on peut réessayer reste jusqu'à sa fermeture : 4,5 s ne suffisent pas pour agir.
+  const lasting = Boolean(error && onRetry);
 
   useEffect(() => {
     const text = error || message || warning;
@@ -17,6 +20,7 @@ export default function Toast({ error, message, warning, onClear }) {
     if (text) {
       setCurrent({ text, type });
       setVisible(true);
+      if (lasting) return;
       const timer = setTimeout(() => {
         setVisible(false);
         onClear?.();
@@ -25,7 +29,8 @@ export default function Toast({ error, message, warning, onClear }) {
     } else {
       setVisible(false);
     }
-  }, [error, message, warning, onClear]);
+    // Sans onClear, recréée à chaque rendu : un message fermé reviendrait à la moindre actualisation.
+  }, [error, message, warning, lasting]);
 
   if (!visible || !current.text) return null;
 
@@ -66,6 +71,11 @@ export default function Toast({ error, message, warning, onClear }) {
       </div>
       <div className="toast-body">
         <p className="toast-text">{current.text}</p>
+        {current.type === 'error' && onRetry && (
+          <button type="button" className="secondary retry" onClick={onRetry}>
+            Réessayer
+          </button>
+        )}
       </div>
       <button
         type="button"
@@ -78,7 +88,7 @@ export default function Toast({ error, message, warning, onClear }) {
       >
         ×
       </button>
-      <div className="toast-progress" aria-hidden="true" />
+      {!lasting && <div className="toast-progress" aria-hidden="true" />}
     </aside>
   );
 }

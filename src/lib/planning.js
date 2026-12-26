@@ -73,7 +73,42 @@ export function taskConflict(task, month) {
   );
 }
 
-/** Repasse le planning du mois en brouillon (dépublié) après toute modification. */
+/** Tâche de la base → champs renvoyés au navigateur et gardés dans la copie publiée. */
+export const taskFields = (task) => ({
+  id: task.id,
+  participant_id: task.participant_id,
+  day: dayText(task.day),
+  start: timeText(task.start_time),
+  end: timeText(task.end_time),
+  title: task.title,
+});
+
+/**
+ * Seule lecture des tâches qu'un participant voit (AD-6) : la copie de la dernière publication, jamais les
+ * tâches en cours de retouche. Les conflits sont l'affaire de l'administrateur : toujours faux ici.
+ * @param schedule ligne du mois, ou null
+ * @param {{ id: string, name: string }} user participant connecté
+ * @returns {object[]} ses tâches ; liste vide si le mois n'a jamais été publié
+ */
+export function publishedTasksOf(schedule, user) {
+  return (schedule?.published_tasks ?? [])
+    .filter((task) => task.participant_id === user.id)
+    .map((task) => ({ ...task, name: user.name, conflict: false }));
+}
+
+/**
+ * Jours où une tâche publiée, toujours au planning, est en conflit : ceux que l'administrateur verra signalés
+ * en ouvrant le mois. Une tâche ajoutée depuis la publication, ou déjà retirée, ne compte pas (AD-8).
+ * @param tasks tâches en cours avec leur participant (participantFacts)
+ * @returns {string[]} jours « AAAA-MM-JJ », sans doublon, dans l'ordre
+ */
+export function publishedConflictDays(schedule, tasks, month) {
+  const published = new Set((schedule?.published_tasks ?? []).map((task) => task.id));
+  const broken = tasks.filter((task) => published.has(task.id) && taskConflict(task, month));
+  return [...new Set(broken.map((task) => dayText(task.day)))].sort();
+}
+
+/** Repasse le mois en brouillon après une modification. La copie publiée reste : les participants la voient. */
 export function markDraft(tx, teamId, month) {
   return tx.schedule.upsert({
     where: { team_id_month: { team_id: teamId, month } },

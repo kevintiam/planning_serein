@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useWorkspace } from '../hooks/useWorkspace.js';
 import MonthBar from './MonthBar.jsx';
+import MonthStats from './MonthStats.jsx';
 import AvailabilityCalendar from './AvailabilityCalendar.jsx';
 import PlanningCalendar from './PlanningCalendar.jsx';
 import { dailyAvailability } from '../domain/calendar.js';
@@ -122,7 +123,8 @@ export default function Workspace({ user, section, month }) {
           </div>
           {/* Notifications flottantes discrètes pour un retour d'action sans saut de page. */}
           <Toast
-            error={model.error || model.declaration.error || passwordReset.error || model.notifications.error}
+            error={model.failure.error}
+            onRetry={model.failure.retry}
             message={exportedMsg || model.message || model.declaration.message}
             warning={model.declaration.warning}
             onClear={() => setExportedMsg('')}
@@ -136,24 +138,7 @@ export default function Workspace({ user, section, month }) {
           {/* Réinitialisation d'un mot de passe : confirmation, puis provisoire affiché une seule fois. */}
           <PasswordResetBox reset={passwordReset} />
           {/* Trois indicateurs du mois, différents pour l’admin et le participant. */}
-          {data && (
-            <div className="stats">
-              <article>
-                <span>{admin ? 'Participants' : 'Mes indisponibilités'}</span>
-                <strong>{admin ? data.members.length : data.absences.length}</strong>
-              </article>
-              <article>
-                <span>{admin ? 'Déclarations validées' : 'Mes tâches publiées'}</span>
-                <strong>
-                  {admin ? data.declarations.filter((row) => row.confirmed_at).length : data.tasks.length}
-                </strong>
-              </article>
-              <article>
-                <span>Planning du mois</span>
-                <strong className="status-text">{data.published ? 'Publié' : 'Brouillon'}</strong>
-              </article>
-            </div>
-          )}
+          {data && <MonthStats data={data} admin={admin} />}
           {/* Panneau principal : navigation entre les mois, puis contenu de l’onglet. */}
           <section className="panel">
             {/* En-tête visible uniquement lors de l'impression papier ou PDF */}
@@ -202,13 +187,9 @@ export default function Workspace({ user, section, month }) {
                   )}
                 </>
               )}
-              {/* Publication impossible sans tâche, déjà publiée, ou avec des conflits. */}
+              {/* Quand publier est possible : canPublish, src/domain/publication.js. */}
               {admin && section === 'planning' && (
-                <button
-                  className="primary"
-                  onClick={model.publish}
-                  disabled={busy || loading || !data?.tasks.length || data?.published || conflicts}
-                >
+                <button className="primary" onClick={model.publish} disabled={!model.canPublish}>
                   Publier le planning du mois
                 </button>
               )}
@@ -218,7 +199,12 @@ export default function Workspace({ user, section, month }) {
                 Chargement du mois…
               </p>
             ) : !data ? (
-              <p className="empty">Impossible de charger le planning. Réessayez en rechargeant la page.</p>
+              <div className="empty">
+                <p>Impossible de charger le planning.</p>
+                <button type="button" className="secondary" onClick={model.refresh}>
+                  Réessayer
+                </button>
+              </div>
             ) : section === 'disponibilites' ? (
               <AvailabilityCalendar month={month} declaration={model.declaration} />
             ) : section === 'equipe' ? (
@@ -253,6 +239,7 @@ export default function Workspace({ user, section, month }) {
                 <PlanningCalendar
                   month={month}
                   tasks={displayedTasks}
+                  published={data.published}
                   admin={admin}
                   availability={availability}
                   onDay={model.setTaskDay}

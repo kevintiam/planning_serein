@@ -32,6 +32,9 @@ const runtime = {
   useCallback(fn) {
     return fn;
   },
+  useRef(initial) {
+    return runtime.useState({ current: initial })[0];
+  },
   useSyncExternalStore(subscribe, read) {
     return read();
   },
@@ -39,7 +42,7 @@ const runtime = {
 globalThis.pushHookRuntime = runtime;
 const moduleUrl = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
 const react = moduleUrl(
-  'export const { useState, useEffect, useCallback, useSyncExternalStore } = globalThis.pushHookRuntime;',
+  'export const { useState, useEffect, useCallback, useRef, useSyncExternalStore } = globalThis.pushHookRuntime;',
 );
 const router = moduleUrl('export const { useRouter, usePathname } = globalThis.pushHookRuntime;');
 const loader = registerHooks({

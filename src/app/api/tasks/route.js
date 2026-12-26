@@ -4,7 +4,7 @@
  *
  * POST   /api/tasks — corps { participantId, day, start, end, title } → { id }
  * DELETE /api/tasks — corps { id } → { deleted: true }
- * Toute modification repasse le planning du mois en brouillon.
+ * Toute modification repasse le planning du mois en brouillon ; les participants gardent la version publiée.
  */
 
 export const runtime = 'nodejs';

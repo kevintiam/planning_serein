@@ -22,6 +22,9 @@ export function useTaskForm(initialDay, onSaved) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Liste des personnes illisible : « Réessayer » la redemande (attempt relance l'effet).
+  const [listFailed, setListFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // Recharge la liste des personnes disponibles dès que la date ou l'horaire change.
   // La personne choisie est effacée : elle n'est peut-être plus libre sur le nouveau créneau.
   useEffect(() => {
@@ -30,6 +33,7 @@ export function useTaskForm(initialDay, onSaved) {
     setSummary(null);
     setLoading(true);
     setError('');
+    setListFailed(false);
     setForm((old) => ({ ...old, participantId: '' }));
     // Horaire incomplet ou fin avant le début : inutile d'interroger le serveur.
     if (!form.day || !form.start || form.end <= form.start) {
@@ -44,18 +48,21 @@ export function useTaskForm(initialDay, onSaved) {
         setSummary(result.summary ?? null);
       })
       .catch((err) => {
-        if (err.name !== 'AbortError') setError(err.message);
+        if (err.name === 'AbortError') return;
+        setError(err.message);
+        setListFailed(true);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [form.day, form.start, form.end, request]);
+  }, [form.day, form.start, form.end, request, attempt]);
   /** Crée la tâche ; en cas d'erreur, la fenêtre reste ouverte avec le message. */
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError('');
+    setListFailed(false);
     try {
       // POST /api/tasks avec les valeurs du formulaire (useState).
       await request('/api/tasks', {
@@ -77,6 +84,8 @@ export function useTaskForm(initialDay, onSaved) {
     busy,
     error,
     submit,
+    // Absent après un envoi refusé : le bouton du formulaire sert déjà à réessayer, sans perdre la saisie.
+    retry: listFailed ? () => setAttempt((count) => count + 1) : undefined,
     // Met à jour le champ modifié grâce à son attribut name.
     change: (event) => setForm((old) => ({ ...old, [event.target.name]: event.target.value })),
   };

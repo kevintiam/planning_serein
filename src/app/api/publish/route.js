@@ -5,7 +5,8 @@
  * POST /api/publish — corps { month }
  * Refusé (409) tant qu'une tâche est en conflit (déclaration dévalidée ou absence ce jour-là).
  *
- * Seul point qui publie (AD-6) : si le mois n'était pas publié au début de la transaction, la même
+ * Seul point qui publie (AD-6) : la transaction enregistre la copie des tâches que liront les participants,
+ * jusqu'à la publication suivante, même si le mois repasse en brouillon. Si le mois n'était pas publié au début de la transaction, la même
  * transaction inscrit l'envoi « publication » (auteur exclu), puis l'envoi part juste après la réponse.
  * Republier un mois déjà publié répond de même et n'inscrit rien (C2).
  */
@@ -16,7 +17,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma.js';
 import { requireUser } from '@/lib/auth.js';
 import { isValidMonth } from '@/lib/validation.js';
-import { monthRange, participantFacts, taskConflict, lockMonth } from '@/lib/planning.js';
+import { monthRange, taskFields, participantFacts, taskConflict, lockMonth } from '@/lib/planning.js';
 import { enqueuePublication } from '@/lib/push/jobs.js';
 import { sendSoon } from '@/lib/push/sender.js';
 
@@ -49,16 +50,30 @@ export async function POST(request) {
       const tasks = await tx.task.findMany({
         where: { team_id: user.team_id, day: monthRange(month) },
         include: { participant: participantFacts(month) },
+        orderBy: [{ day: 'asc' }, { start_time: 'asc' }],
       });
       if (tasks.some((t) => taskConflict(t, month))) return { published: false };
 
       const published_at = new Date();
+      const published_tasks = tasks.map(taskFields);
       // first_published_at n'est posée qu'une fois : jamais remplacée ni effacée.
       const first = !before?.first_published_at;
       await tx.schedule.upsert({
         where: { team_id_month: { team_id: user.team_id, month } },
-        create: { team_id: user.team_id, month, published_at, first_published_at: published_at },
-        update: { published_at, ...(first && { first_published_at: published_at }) },
+        create: {
+          team_id: user.team_id,
+          month,
+          published_at,
+          first_published_at: published_at,
+          published_tasks,
+          version_published_at: published_at,
+        },
+        update: {
+          published_at,
+          published_tasks,
+          version_published_at: published_at,
+          ...(first && { first_published_at: published_at }),
+        },
       });
       // Déjà publié au début de la transaction : aucune notification (rejouer la publication n'envoie rien).
       if (before?.published_at) return { published: true, jobId: null };
@@ -79,7 +94,7 @@ export async function POST(request) {
       );
     }
     // Transaction validée : l'envoi part juste après la réponse, qui ne change pas.
-    if (outcome.jobId) sendSoon(outcome.jobId);
+    if (outcome.jobId) sendSoon([outcome.jobId]);
     return NextResponse.json({ published: true });
   } catch (error) {
     console.error('Erreur lors de la publication :', error.code || error.name);

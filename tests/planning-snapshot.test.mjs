@@ -7,8 +7,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NextRequest } from 'next/server';
 
-test('Une tâche ajoutée après la lecture de publication reste invisible au participant', async () => {
-  const user = { id: 'participant', team_id: 'team', role: 'participant', team: { name: 'Équipe' } };
+// prisma.js garde le premier client chargé : ce relais transmet chaque appel au double du test en cours.
+let currentPrisma;
+const relay = new Proxy({}, { get: (_, name) => currentPrisma[name] });
+
+/** Deux lectures de suite, la retouche étant validée pendant la première. */
+async function readTwice(role) {
+  const user = { id: 'participant', team_id: 'team', role, team: { name: 'Équipe' } };
   const month = '2099-11';
   const task = (id, start) => ({
     id,
@@ -19,20 +24,22 @@ test('Une tâche ajoutée après la lecture de publication reste invisible au pa
     title: id,
     participant: { name: 'Participant', declarations: [{ month, confirmed_at: new Date() }], absences: [] },
   });
-  let state = { published_at: new Date(), tasks: [task('déjà-publiée', 10)] };
+  const copy = [{ id: 'déjà-publiée', participant_id: user.id }];
+  let state = { published_at: new Date(), published_tasks: copy, tasks: [task('déjà-publiée', 10)] };
   let committed = false;
   // Chaque lecture choisit son état dans la base courante ou dans l'instantané de transaction.
   const client = (read) => ({
     schedule: {
       findUnique: async () => {
-        const published_at = read().published_at;
+        const { published_at, published_tasks } = read();
         if (!committed) {
           committed = true;
-          state = { published_at: null, tasks: [...state.tasks, task('nouveau-brouillon', 12)] };
+          state = { ...state, published_at: null, tasks: [...state.tasks, task('nouveau-brouillon', 12)] };
         }
-        return { published_at };
+        return { published_at, published_tasks };
       },
     },
+    user: { findMany: async () => [] },
     declaration: { findMany: async () => [{ user_id: user.id, confirmed_at: new Date() }] },
     absence: { findMany: async () => [] },
     task: { findMany: async () => read().tasks },
@@ -46,30 +53,38 @@ test('Une tâche ajoutée après la lecture de publication reste invisible au pa
     },
   };
   const previous = globalThis.prisma;
-  globalThis.prisma = fakePrisma;
+  currentPrisma = fakePrisma;
+  globalThis.prisma = relay;
   try {
     const { GET } = await import('../src/app/api/planning/route.js');
     const request = () =>
       new NextRequest(`http://localhost/api/planning?month=${month}`, {
         headers: { cookie: 'planning_session=test' },
       });
-    const response = await GET(request());
-    assert.equal(response.status, 200);
-    const result = await response.json();
-    assert.equal(committed, true);
-    assert.equal(state.published_at, null);
-    assert.equal(result.published, true);
-    assert.deepEqual(
-      result.tasks.map((t) => t.id),
-      ['déjà-publiée'],
-    );
-    // La requête suivante voit le brouillon et masque toutes les tâches.
-    const next = await GET(request());
-    assert.equal(next.status, 200);
-    assert.equal((await next.json()).published, false);
-    assert.deepEqual((await (await GET(request())).json()).tasks, []);
+    const views = [];
+    for (let i = 0; i < 2; i++) {
+      const response = await GET(request());
+      assert.equal(response.status, 200);
+      const { published, tasks } = await response.json();
+      views.push({ published, tasks: tasks.map((t) => t.id) });
+      assert.equal(committed, true);
+      assert.equal(state.published_at, null);
+    }
+    return views;
   } finally {
     if (previous === undefined) delete globalThis.prisma;
     else globalThis.prisma = previous;
   }
+}
+
+test('Administrateur : jamais l’état « publié » avec une tâche ajoutée depuis', async () => {
+  assert.deepEqual(await readTwice('admin'), [
+    { published: true, tasks: ['déjà-publiée'] },
+    { published: false, tasks: ['déjà-publiée', 'nouveau-brouillon'] },
+  ]);
+});
+
+test('Participant : la version publiée avant et après la retouche, jamais la tâche ajoutée', async () => {
+  const kept = { published: true, tasks: ['déjà-publiée'] };
+  assert.deepEqual(await readTwice('participant'), [kept, kept]);
 });

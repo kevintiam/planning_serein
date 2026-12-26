@@ -1,0 +1,148 @@
+/* Liste par jour du planning (PlanningAgenda.jsx) : téléphone seulement, seuil unique de tokens.css.
+   Au-dessus de 760 px et sur papier, la grille du mois (calendar.css) reste seule. */
+.planning-agenda {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* La grille de 700 px laisse la place à la liste (les deux rôles). */
+  .calendar-scroll.has-agenda {
+    display: none;
+  }
+
+  .planning-agenda {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .planning-agenda > li {
+    padding: 14px 16px 16px;
+  }
+
+  .planning-agenda > li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .planning-agenda h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 18px;
+  }
+
+  .planning-agenda time::first-letter {
+    text-transform: uppercase;
+  }
+
+  .planning-agenda time {
+    display: block;
+  }
+
+  /* Aujourd'hui : même vert que la pastille de la grille. */
+  .planning-agenda > .today {
+    box-shadow: inset 3px 0 0 var(--forest);
+  }
+
+  .agenda-today {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--forest);
+    color: var(--on-forest);
+    font: 600 12px/1.4 var(--body);
+  }
+
+  /* Administrateur : la ligne du jour est un bouton d'un bord à l'autre, puis viennent les tâches. */
+  .planning-agenda > li:has(.agenda-day) {
+    padding: 0 16px;
+  }
+
+  .planning-agenda > li:has(.task):has(.agenda-day) {
+    padding-bottom: 14px;
+  }
+
+  .agenda-day {
+    width: calc(100% + 32px);
+    min-height: 52px;
+    margin-inline: -16px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+  }
+
+  .agenda-day > time {
+    margin-right: auto;
+  }
+
+  .agenda-day .day-count {
+    flex: none;
+    font-family: var(--body);
+  }
+
+  .agenda-add {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: var(--on-forest);
+    font: 600 17px/1 var(--body);
+  }
+
+  .planning-agenda .task:first-of-type {
+    margin-top: 4px;
+  }
+
+  /* Toute la largeur est disponible : activité et horaire en plus grand que dans une case. */
+  .planning-agenda .task {
+    padding: 12px 14px;
+  }
+
+  .planning-agenda .task-pill {
+    font-size: 13px;
+  }
+
+  .planning-agenda .task-time {
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* « .task span » (calendar.css) l'emporte sur .task-avatar (tasks.css) : la pastille est rétablie ici. */
+  .planning-agenda .task-avatar {
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    color: #ffffff;
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .planning-agenda .task-name {
+    font-size: 13px;
+  }
+
+  .agenda-empty {
+    padding: 32px 16px;
+    text-align: center;
+  }
+}
+
+/* Papier : la grille du mois, même si la page imprimée est étroite. */
+@media print {
+  .planning-agenda {
+    display: none !important;
+  }
+
+  .calendar-scroll.has-agenda {
+    display: block !important;
+  }
+}

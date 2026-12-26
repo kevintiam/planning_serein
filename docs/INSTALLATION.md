@@ -51,7 +51,8 @@ Chaque publication d'un mois envoie une notification aux appareils abonnés de l
 l'administrateur qui publie : « Le planning de <mois> est publié », puis « … a été mis à jour » quand
 le mois est republié après une remise en brouillon. L'envoi part juste après la publication. Ce qui n'a pas pu partir (appareil ou
 service push indisponible) est relancé par le passage périodique `GET /api/cron/notifications`, pendant
-72 heures. Ce passage exige un secret :
+72 heures. Le même passage envoie le rappel du 27 à 9 h (heure d'Ottawa) aux participants. Les administrateurs
+reçoivent une alerte quand une déclaration crée un conflit avec le planning publié. Ce passage exige un secret :
 
 4. Générez `CRON_SECRET` (32 octets aléatoires) et copiez-le dans `.env` :
 
@@ -75,8 +76,8 @@ service push indisponible) est relancé par le passage périodique `GET /api/cro
 8. Un autre créneau chevauchant cet horaire ne doit plus proposer Bob.
 9. Publiez le mois : Bob voit sa tâche dans son espace.
 10. Avec Bob, cochez un autre jour comme indisponible : le planning reste publié.
-11. Avec Bob, cochez le jour de sa tâche : le planning retourne en brouillon, un
-    avertissement l'explique à Bob, et l'admin voit la tâche en conflit.
+11. Avec Bob, cochez le jour de sa tâche : le planning retourne en brouillon pour l'admin,
+    qui voit la tâche en conflit ; un avertissement l'explique à Bob, qui voit toujours la version publiée.
 
 ## 4. Mettre en production
 
@@ -92,7 +93,10 @@ Le projet se déploie sur un hébergeur Next.js Node compatible PostgreSQL
   `20261218120000_abonnements_notifications` (table `push_subscriptions`) : sans elle,
   l'activation des notifications et le rapprochement à l'ouverture de l'espace échouent. Et de
   `20261221000000_envois_notifications` (colonne `schedules.first_published_at`, tables
-  `notification_jobs` et `notification_deliveries`) : sans elle, la publication échoue.
+  `notification_jobs` et `notification_deliveries`) : sans elle, la publication échoue. Et de
+  `20261226000000_version_publiee` (colonnes `schedules.published_tasks` et
+  `version_published_at`) : sans elle, le planning ne s'affiche plus. Ne publiez aucun mois entre cette migration et le déploiement : l'ancien code n'enregistre pas la
+  copie, et les participants ne verraient pas cette publication (pour corriger : retouchez puis republiez).
 - Notifications, dans cet ordre :
   1. **Migration** : `npm run db:migrate` sur la base de production (`20261221000000_envois_notifications`).
   2. **Code** : déployez la version qui envoie les notifications à la publication. Ne publiez aucun mois
@@ -112,7 +116,12 @@ Le projet se déploie sur un hébergeur Next.js Node compatible PostgreSQL
 
      Le premier appel manuel (« Test run ») doit répondre 200 avec `{ "sent", "retried", "abandoned",
      "remaining" }`. Un 401 signale un secret différent ; un 503, un `CRON_SECRET` absent du déploiement.
-  Changer `CRON_SECRET` impose de mettre à jour la tâche cron-job.org en même temps.
+  5. **Rappel du 27** : créez une seconde tâche cron-job.org, avec la même adresse, le même en-tête et le même délai,
+     exécutée **le 27 de chaque mois à 9 h 00**, fuseau horaire **America/Toronto**. La tâche horaire la rattrape
+     pendant 24 heures. `vercel.json` déclare en plus un appel de secours, le 27 à 14 h UTC : Vercel l'active au
+     déploiement de production et envoie lui-même `CRON_SECRET`.
+
+  Changer `CRON_SECRET` impose de mettre à jour les deux tâches cron-job.org en même temps.
 - Prévisualisations Vercel : ni notifications, ni base de production. Ne déclarez pour Preview aucune
   clé de notification ni `CRON_SECRET` : une prévisualisation n'affiche alors aucune interface de
   notification, n'envoie rien et refuse le passage périodique (503). Donnez à Preview un `DATABASE_URL` et un `DATABASE_URL_UNPOOLED` pointant vers une
