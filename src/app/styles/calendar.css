@@ -209,22 +209,6 @@
   color: var(--sage-ink);
 }
 
-.task b,
-.task span {
-  display: block;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.task b {
-  margin-top: 2px;
-  color: var(--ink);
-}
-
-.task span {
-  color: var(--muted);
-}
-
 .task .remove {
   margin-top: 6px;
   padding: 0;

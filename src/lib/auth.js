@@ -58,6 +58,23 @@ export async function createSession(userId, db = prisma) {
 }
 
 /**
+ * Session d'une connexion, seulement si le compte est resté tel que verifyLogin l'a lu. La comparaison bcrypt
+ * dure ≈ 0,25 s : une réinitialisation validée entre-temps a fermé les sessions, et l'ancien mot de passe ne doit
+ * pas en rouvrir une. La mise à jour sans effet verrouille la ligne : l'une passe entièrement après l'autre.
+ * @param {{ id: string, password_hash: string }} user - utilisateur lu par verifyLogin, sans changement demandé
+ * @returns {Promise<string|null>} le jeton, ou null si le mot de passe vérifié n'est plus valable
+ */
+export function createLoginSession(user) {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.user.updateMany({
+      where: { id: user.id, password_hash: user.password_hash, must_change_password: false },
+      data: { must_change_password: false },
+    });
+    return count ? createSession(user.id, tx) : null;
+  });
+}
+
+/**
  * Contrôle commun à la connexion et au changement du mot de passe provisoire : mêmes compteurs.
  * 1. Limites sur 15 minutes : 10 par courriel (force brute sur un compte) et 100 par adresse IP
  *    (même mot de passe essayé sur beaucoup de comptes ; large pour un réseau partagé).

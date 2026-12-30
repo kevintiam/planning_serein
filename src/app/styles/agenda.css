@@ -116,14 +116,10 @@
     color: var(--ink);
   }
 
-  /* « .task span » (calendar.css) l'emporte sur .task-avatar (tasks.css) : la pastille est rétablie ici. */
   .planning-agenda .task-avatar {
-    display: inline-grid;
     width: 22px;
     height: 22px;
-    color: #ffffff;
     font-size: 10px;
-    line-height: 1;
   }
 
   .planning-agenda .task-name {

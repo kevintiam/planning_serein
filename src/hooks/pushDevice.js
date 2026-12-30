@@ -121,10 +121,19 @@ export function rememberCheck(userId, result) {
 /**
  * Déconnexion (AD-4) : supprime la ligne de cet appareil pour le compte encore connecté, puis désabonne
  * le navigateur. fetch simple, sans redirection sur 401 : aucune erreur (réseau, 401, navigateur sans
- * service worker) n'empêche la déconnexion, et l'attente est bornée.
+ * service worker) n'empêche la déconnexion. L'attente entière est bornée : unsubscribe() contacte le service
+ * push et peut rester sans réponse sur un réseau lent ; il se termine alors après la déconnexion.
  */
 export async function forgetDevice() {
   check = null;
+  let timer;
+  const limit = new Promise((resolve) => (timer = setTimeout(resolve, FORGET_TIMEOUT_MS)));
+  await Promise.race([unsubscribeDevice(), limit]);
+  clearTimeout(timer);
+}
+
+/** Suppression de la ligne, puis désabonnement ; ne rejette jamais. */
+async function unsubscribeDevice() {
   try {
     const current = await globalThis.navigator?.serviceWorker?.getRegistration('/');
     const subscription = await current?.pushManager?.getSubscription();

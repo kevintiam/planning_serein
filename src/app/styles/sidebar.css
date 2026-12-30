@@ -18,6 +18,9 @@
   color: #e9efe6;
   background: radial-gradient(120% 60% at 0% 0%, #1d4a3c 0, transparent 60%), var(--forest-night);
   border-right: 1px solid #ffffff10;
+  /* Écran bas (téléphone à l'horizontale) : « Se déconnecter » reste accessible en faisant défiler. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sidebar .brand {
